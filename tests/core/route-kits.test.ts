@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createRun, dispatchCommand } from "@/core/run";
-import { generateCandidates } from "@/core/candidates";
+import { generateCandidates, getDominantRoute } from "@/core/candidates";
 import { applyRouteKit, ROUTE_KITS } from "@/content/route-kits";
 import { getBuildFit } from "@/content/build-fit";
 import { routeReadiness } from "@/app/route-readiness";
@@ -46,11 +46,15 @@ describe("route starters and readable builds", () => {
     expect(settlementEventLabel(state, event)).toBe(eventLabel(event));
     expect(state.reels.map((strip) => strip.length)).toEqual(service === "security" ? [13, 13, 13] : [12, 12, 12]);
     if (service === "chapel") expect(state.reels.map((s) => s.filter((symbol) => symbol === "seven").length)).toEqual([4, 4, 4]);
-    if (service === "repair") expect(state.reels.map((s) => s.filter((symbol) => symbol === "cherry").length)).toEqual([6, 6, 6]);
+    if (service === "repair") {
+      expect(state.reels.map((s) => s.filter((symbol) => symbol === "bell").length)).toEqual([4, 4, 4]);
+      expect(getDominantRoute(state)).toBe("neutral");
+      expect(routeReadiness(state).badge).toBe("铃铛 → 百搭");
+    }
   });
   it.each(services)("offers an opening connection for %s, preserving three unique choices", (service) => {
     const state = send(initialFor(service), { type: "SELECT_SERVICE", serviceId: service });
-    const expected = { kitchen: ["cherry-pitter", "lemon-crate"], chapel: ["triple-blessing"], security: ["shock-absorber"], repair: ["cherry-pitter", "cherry-press"] }[service];
+    const expected = { kitchen: ["cherry-pitter", "lemon-crate"], chapel: ["triple-blessing"], security: ["shock-absorber"], repair: ["midnight-bell", "carbon-copy"] }[service];
     for (let seed = 0; seed < 8; seed++) {
       const result = generateCandidates({ ...state, phase: "CHOOSING_UPGRADE", baseSpinsInShift: 3, rng: { value: seed } });
       expect(expected).toContain(result.candidates.synergy);
@@ -60,7 +64,7 @@ describe("route starters and readable builds", () => {
   });
   it("replays, exports and imports the starter and the first settled spin", () => {
     const session = openArchiveSession(initialFor("chapel"));
-    for (const command of [{ type: "SELECT_SERVICE", serviceId: "chapel" }, { type: "LIGHT_CANDLE" }, { type: "PRAY", symbol: "seven" },
+    for (const command of [{ type: "SELECT_SERVICE", serviceId: "chapel" }, { type: "PRAY", symbol: "seven" },
       { type: "SPIN" }, { type: "REELS_STOPPED" }, { type: "ACCEPT_OUTCOME" }, { type: "PRESENTATION_COMPLETE" }] satisfies GameCommand[]) {
       const before = session.record.snapshot;
       const result = dispatchCommand(before, command);
@@ -104,8 +108,11 @@ describe("route starters and readable builds", () => {
     expect(routeReadiness(state)).toMatchObject({ badge: "果桶 2/3", next: expect.stringContaining("+¥120") });
     expect(routeReadiness(state).detail).toContain("也不代表下一转一定能开桶");
     expect(state).toEqual(before);
-    expect(routeReadiness(send(initialFor("security"), { type: "SELECT_SERVICE", serviceId: "security" })).badge).toBe("裂纹 3 · 保护 1");
-    const candle = send(send(initialFor("chapel"), { type: "SELECT_SERVICE", serviceId: "chapel" }), { type: "LIGHT_CANDLE" });
+    expect(routeReadiness(send(initialFor("security"), { type: "SELECT_SERVICE", serviceId: "security" })).badge).toBe("两处裂纹可回收");
+    const chapel = send(initialFor("chapel"), { type: "SELECT_SERVICE", serviceId: "chapel" });
+    expect(routeReadiness(chapel)).toMatchObject({ badge: "恶兆 2/3", next: expect.stringContaining("+¥20") });
+    expect(routeReadiness({ ...chapel, omen: 3 }).badge).toBe("恶兆就绪 · 中7送转");
+    const candle = send({ ...chapel, partSlots: [{ id: "votive-candle", level: 1 }, null, null, null, null] }, { type: "LIGHT_CANDLE" });
     expect(routeReadiness(candle)).toMatchObject({ badge: "烛台已存 2", next: expect.stringContaining("+¥40") });
     expect(decodeRunStateV2({ ...state, routeKits: false })).toBeNull();
     expect(isGameEventV2({ type: "STARTER_GRANTED", sequence: 1, partId: "votive-candle", tips: -1, omen: 0, cracks: 0 })).toBe(false);
@@ -115,5 +122,7 @@ describe("route starters and readable builds", () => {
       partSlots: [{ id: "triple-blessing", level: 1 }, null, null, null, null] };
     expect(routeReadiness(state).next).toContain("当前服务不能祈祷");
     expect(routeReadiness({ ...state, partSlots: [{ id: "shock-absorber", level: 1 }, null, null, null, null] }).next).toContain("当前服务不能踹击");
+    expect(routeReadiness({ ...state, partSlots: [{ id: "omen-collector", level: 1 }, null, null, null, null] }).loop).toContain("当前服务不能祈祷");
+    expect(routeReadiness({ ...state, partSlots: [{ id: "scrap-magnet", level: 1 }, null, null, null, null] }).next).toContain("当前服务不能踹击");
   });
 });

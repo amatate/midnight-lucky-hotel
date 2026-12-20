@@ -8,6 +8,8 @@ import sources from "@/i18n/messages.json";
 import english from "@/i18n/en.json";
 import { createRun, dispatchCommand } from "@/core/run";
 import { describeUpgrade } from "@/app/player-copy";
+import { routeReadiness } from "@/app/route-readiness";
+import { ROUTE_KITS } from "@/content/route-kits";
 import { UPGRADE_IDS } from "@/content/upgrades";
 import { feedbackIssueUrl } from "@/app/feedback";
 import { ARCHIVE_KEY } from "@/persistence/archives";
@@ -30,6 +32,19 @@ it("uses URL, then saved preference, then browser language", () => {
   expect(initialLanguage("", "en-US")).toBe("zh");
   expect(initialLanguage("?lang=en&seed=8", "zh-CN")).toBe("en");
   expect(initialLanguage("?lang=unknown", "en-US")).toBe("zh");
+});
+it("translates every new route starter and live readiness hint", () => {
+  setLanguage("en", false);
+  for (const service of ["kitchen", "chapel", "security", "repair"] as const) {
+    let seed = 8;
+    while (!createRun(seed).serviceCandidates.includes(service)) seed++;
+    const selected = dispatchCommand(createRun(seed), { type: "SELECT_SERVICE", serviceId: service });
+    expect(selected.ok).toBe(true);
+    expect(translate(ROUTE_KITS[service].summary)).not.toMatch(/\p{Script=Han}/u);
+    for (const omen of [0, 2, 3, 11]) for (const value of Object.values(routeReadiness({ ...selected.state, omen }))) {
+      expect(translate(value), value).not.toMatch(/\p{Script=Han}/u);
+    }
+  }
 });
 it("switches lobby and collection, persists choice and searches English names", () => {
   render(<App seed={8} />);

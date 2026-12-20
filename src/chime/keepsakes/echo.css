@@ -1,0 +1,38 @@
+.ce-invite {
+  display:grid;gap:4px;padding:10px 12px;border:1px solid #90794f;border-radius:10px;
+  background:linear-gradient(115deg,#3a2920,#221f1a 69%);color:#f3e6ca;
+  font:14px/1.4 system-ui,sans-serif;
+}
+.ce-host { display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center }
+.ce-host .cs-portrait {
+  display:block;position:relative;isolation:isolate;margin:0;border:2px solid #af905b;border-radius:24px 24px 4px 4px;
+  width:100%;height:auto;aspect-ratio:4/5;overflow:hidden;background:linear-gradient(#37221b,#88684a);
+}
+.ce-host .cs-portrait svg,.ce-host .mio-bust {
+  display:block;position:absolute;inset:0;max-width:none;width:100%;height:100%;
+  image-rendering:pixelated;margin:0;box-shadow:none;border:0;
+}
+.ce-host .mio-bust img {position:absolute;top:-2%;left:-50%;width:200%;height:auto;max-width:none}
+.ce-host p { margin:3px 0;font:14px/1.35 system-ui,sans-serif;color:#fff2d5 }
+.ce-host strong,.ce-invite>b { color:#ffdc94;font:16px/1.2 var(--type) }
+.ce-invite>b { border-top:1px dashed #bba57566;padding-top:6px }
+.ck-player button.ce-play {
+  display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:6px 9px;
+  background:linear-gradient(120deg,#3e2d22,#221e19);font:16px/1.1 var(--type);color:#ffdc94;
+  border:1px solid #d4ae68;border-radius:6px;
+}
+.ck-player .ce-play small {font:14px/1.25 var(--type);color:inherit;text-align:right}
+.ck-player .ce-play[aria-pressed=true] {background:#304831;color:#fff5c6}
+.ck-proof[data-echo] .ck-controls {gap:4px}
+.ck-proof[data-echo] .ck-controls button {padding-inline:4px;line-height:1.1}
+.ck-proof .ck-controls button.ce-sample {background:linear-gradient(#563927,#2b241c);color:#ffde97}
+.c-page[data-page="bill"] .c-ticket-picker button[data-echo] {position:relative;border-color:#cba359}
+.c-ticket-picker button .ce-mark {font:15px/1 var(--type);color:#ffd589;margin-right:4px}
+.c-ticket-picker button .ce-mark[data-unison=true] {color:#acffed;text-shadow:0 1px 2px #271900}
+.c-page .ce-caption {font-size:14px;line-height:1.4;color:#f9da97}
+.c-page .ce-caption b {font-weight:700;color:#d9ffe8}
+.c-score .ce-found {color:#ffdf88}
+
+.ce-center {display:flex;align-items:center;gap:7px;color:#baf3d8}
+.ce-center .symbol-face {flex:0 0 26px;width:26px;height:26px;padding:2px;border-radius:4px;background:#efe0b9}
+.ce-center .symbol-face img,.ce-center .symbol-face svg {display:block;width:100%;height:100%;object-fit:contain}

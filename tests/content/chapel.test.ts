@@ -287,8 +287,8 @@ describe("chapel prayer", () => {
   });
 
   it.each([
-    [1, 185, 115],
-    [2, 255, 185]
+    [1, 195, 125],
+    [2, 265, 195]
   ] as const)("applies martyr level %i to every seven line while other seven parts use only the first", (martyrLevel, total, part) => {
     const grid: Grid = [
       ["seven", "seven", "blank"],
@@ -446,8 +446,8 @@ describe("martyr coin service", () => {
 
 describe("chapel part settlement", () => {
   it.each([
-    [1, 3, 50, 15],
-    [2, 3, 65, 30],
+    [1, 3, 65, 30],
+    [2, 3, 95, 60],
     [1, 0, 35, 0]
   ] as const)("omen collector level %i with %i omen pays %i total and attributes %i to the part", (level, omen, total, part) => {
     const draw = makeDraw(sevenLineGrid);

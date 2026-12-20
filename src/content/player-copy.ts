@@ -197,10 +197,10 @@ const UPGRADE_COPY = {
     targetHint: "选择要加入幸运7的转轮。"
   },
   "omen-collector": {
-    effect: "每转第一条幸运7中奖线消耗全部恶兆，额外支付恶兆层数 × 0.5 × 当前下注。",
-    levelTwoEffect: "L2：系数从 0.5 × 当前下注提高为 1 × 当前下注。",
+    effect: "付费停轮没有幸运7中奖线，积攒1层恶兆。每转第一条幸运7中奖线消耗全部恶兆，额外支付恶兆层数 × 1 × 当前下注；付费转兑现至少3层，再送1次免费转。",
+    levelTwoEffect: "L2：每层恶兆改付 2 × 当前下注；奖励转条件不变。",
     synergy: "祈祷失败和什一税箱积累恶兆，七之净化提高幸运7兑现机会。",
-    risk: "没有幸运7中奖线就无法兑现；一旦触发会清空全部恶兆。",
+    risk: "没有幸运7中奖线就无法兑现；触发会清空全部恶兆。免费转不蓄力，也不再赠转；祈祷失败另攒1层。裂纹停工时不生效。",
     targetHint: null
   },
   "triple-blessing": {
@@ -232,10 +232,10 @@ const UPGRADE_COPY = {
     targetHint: "选择要加入永久裂纹的转轮。"
   },
   "scrap-magnet": {
-    effect: "字面裂纹连线支付 4 × 当前下注，并移除组成连线的实体裂纹；本部件免疫裂纹失效。",
-    levelTwoEffect: "L2：每条字面裂纹连线改为支付 6 × 当前下注。",
+    effect: "字面裂纹连线支付 4 × 当前下注，并移除组成连线的实体裂纹。未连线时也能回收2处实体裂纹，支付 2 × 当前下注；移除后补位、重查新中奖线。本部件免疫裂纹失效。",
+    levelTwoEffect: "L2：每条字面裂纹连线改付 6 × 当前下注；散落回收改付 3 × 当前下注。",
     synergy: "保安室和松动弹簧制造裂纹，维修间能控制未连线的残余裂纹。",
-    risk: "只有三个字面裂纹同线才付钱；裂纹仍可能禁用其他非免疫部件，消除后不追溯恢复本转效果。",
+    risk: "散落回收每转一次，百搭不算裂纹；同一处实体不重复计数。裂纹仍可能禁用其他部件，消除后不追溯恢复本转效果。",
     targetHint: null
   },
   "loose-spring": {
@@ -338,12 +338,12 @@ const UPGRADE_DECISION_COPY = {
   leftovers: { decisionEffect: "本班第 1 份食物回到最短轮", triggerCondition: "需要深夜厨房", immediateCost: "最短轮会变长" },
   "seven-purification": { decisionEffect: "把一轮的 1 个樱桃或柠檬换成幸运7", triggerCondition: "目标轮必须有水果", immediateCost: "被替换水果永久减少" },
   "tithe-box": { decisionEffect: "付 ¥10，向一轮加入幸运7并获得 1 恶兆", triggerCondition: null, immediateCost: "立即支付 ¥10，转轮变长" },
-  "omen-collector": { decisionEffect: "幸运7中奖时，把全部恶兆换成奖励", triggerCondition: "每转首次幸运7线", immediateCost: null },
+  "omen-collector": { decisionEffect: "没中7就蓄力；攒3层后中7，额外加钱再送一转", triggerCondition: "付费转蓄力，首次幸运7线兑现", immediateCost: null },
   "triple-blessing": { decisionEffect: "首次幸运7线复制 1 次", triggerCondition: "每转一次", immediateCost: "本班首次触发：最长轮 +1 临时空白，换班清除" },
   "midnight-bell": { decisionEffect: "首次铃铛线把铃铛变百搭并重算", triggerCondition: "必须有字面铃铛", immediateCost: null },
   "martyr-coin": { decisionEffect: "献祭余额，本班幸运7线额外复制", triggerCondition: "首转前启用", immediateCost: "支付向上取整的 10% 余额，最多标准下注 ×2" },
   "artificial-crack": { decisionEffect: "向一轮加入裂纹，下班专注上限 +1", triggerCondition: null, immediateCost: "永久加入 1 个裂纹" },
-  "scrap-magnet": { decisionEffect: "裂纹同线，奖励 4×下注并移除它们", triggerCondition: "必须是实体裂纹", immediateCost: null },
+  "scrap-magnet": { decisionEffect: "两处裂纹也能回收，补位后继续查奖", triggerCondition: "实体裂纹；同线回收奖金更高", immediateCost: null },
   "loose-spring": { decisionEffect: "踹击前进 2 格，损伤仍为 1 裂纹", triggerCondition: "需要保安室，先看预览", immediateCost: "每次踹击永久加入 1 裂纹" },
   "blank-capacitor": { decisionEffect: "付费转累计 3 个可见空白，赠 1 次免费转", triggerCondition: "每转最多赠 1 次，余数保留；免费转不充能", immediateCost: null },
   "warranty-fraud": { decisionEffect: "其他部件首次被裂纹禁用，奖励 3×下注", triggerCondition: "自己失效不算", immediateCost: null },
@@ -480,8 +480,8 @@ function equippedImpact(state: RunState, part: PartInstance): string {
       return `本班还可返回 ${remaining} 份食物；已返回 ${state.shiftFlags.returnedFoodCount} 份。${status}`;
     }
     case "omen-collector": {
-      const payout = state.omen * (part.level === 1 ? 0.5 : 1) * bet;
-      return `当前 ${state.omen} 层恶兆；触发时可额外赔付 ¥${money(payout)} 并清空恶兆。${status}`;
+      const payout = state.omen * part.level * bet;
+      return `当前 ${state.omen} 层恶兆；触发时可额外赔付 ¥${money(payout)} 并清空恶兆。付费转兑现至少3层还送1转；免费转不蓄力、不赠转。${status}`;
     }
     case "triple-blessing": {
       const blanks = (state.blockReelAdditions ?? []).reduce((n, strip) => n + strip.length, 0);

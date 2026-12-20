@@ -54,16 +54,16 @@ export function GameGuide(): React.JSX.Element {
       <p>小费可优先留 3 枚精修核心，剩菜打包延长食物循环。食物不是必买：没多少中奖能力或买完付不起下一转时，先留下注钱。</p>
     </details>
     <details><summary>小教堂：追幸运7，没中也能攒恶兆</summary>
-      <p>新版小教堂开局每轮已有 4 个永久幸运7，并带 2 恶兆、2 小费和烛台。可以先点烛拿一笔，再用祈祷追幸运7；第一班强化会出现三重祝福，装上后幸运7首条连线可再领一次。之后补图案或升核心，不必只堆倍率。</p>
+      <p>{t("小教堂开局带恶兆收集器、2恶兆、2小费，每轮有4个永久幸运7。付费停轮没中7就攒1层；第一条幸运7线消耗全部恶兆，每层额外付1倍下注，L2付2倍。付费转一次兑现至少3层，还送1次免费转；免费转不蓄力、不再赠转。可以攒好后再祈祷，但不保证中奖。", "Chapel starts with Omen Collector, 2 omens, 2 tips and four permanent Sevens per reel. A paid stop with no Seven win stores one omen. The first Seven line spends all omens for 1× bet each, or 2× at L2. Redeem at least three on a paid spin for a bonus spin. Free spins neither charge nor award another spin. You can save prayer for a charged payout, but it never guarantees a win.")}</p>
       <p>先用七之净化增加幸运7，再用三重祝福或殉道者硬币增加连线奖金。祈祷没中目标连线时会攒恶兆，有收集器或烛台才能换成钱。祈祷每班一次，不必第一转就用。</p>
       <p>祈祷花 1 干预点，下一转每轮临时多 2 个目标图案，并非保底中奖；用过就不能停轮后再救。殉道者必须首转前献祭，费用是向上取整的余额 10%，最多本关标准下注的 2 倍；启用后本班幸运7线复制 L1 一次 / L2 两次。</p>
       <p>三重祝福只复制每转第一条幸运7线：L1 复制一次，L2 两次；本班首次触发时，仅给最长轮加 1 个临时空白，两级代价相同，本班不再追加，下一班／下一段清除。多条幸运7线主要靠殉道者放大，不是把总奖金再乘三。空白电容可承接本班付费转中的空白；午夜钟声转百搭辅助命中。没有足够幸运7密度时，先补符号再堆复制器。</p>
       <h3>还愿烛台：花小费，把恶兆换成钱</h3><p>转动前花 1 小费，存入最多 3 恶兆。下一次烛台正常工作时，每层付 2 / 4 倍下注，不要求中7。恶兆和小费立即扣除，已存部分不能再被收集器领取；若因裂纹停工，存量跨转、跨班保留，替换部件则丢失。点烛不占干预，可与祈祷同转使用。要稳拿一笔，还是把小费留给精修，由你决定。</p>
     </details>
     <details><summary>故障线、维修线和信息工具</summary>
-      <h3>故障利用：把损伤变成收入</h3><p>保安室预览踹击救线 → 废料磁铁收集字面裂纹三连 → 保修欺诈从其他部件失效拿班内一次赔付。磁铁和保修欺诈免疫裂纹，可以先拿核心再扩充。仅有保修欺诈、没有其他会坏的部件时不赔。</p>
-      <p>磁铁每条裂纹线付 4 / 6 倍下注并移除裂纹。弹簧以相同损伤踹得更远；电容提供有上限的免费转；马达从第 2 个核心效果起付 0.25 / 0.5 倍下注，第 6 个仅向裂纹最少的一轮新增 1 裂纹。需要保护的非免疫核心靠左放；维修／修枝控制废符号。此路线仍依赖预览和管理，不能把每条裂纹都当成收益。</p>
-      <h3>稳定维修：多一次挽救中奖的机会</h3><p>多一点干预点、锁轮救场、修枝剪提纯、保险丝兜底。不是独立高倍收入线，适合搭配水果或小教堂。保险丝低于最低下注时一次性补 1 / 2 次最低下注，至少 ¥20 / ¥40；保证再下注的机会，不保证中奖，也不保证凑足客房全部下注的备付金。</p>
+      <h3>故障利用：把损伤变成收入</h3><p>{t("保安室开局送废料磁铁，每轮加入1个永久裂纹。先看踹击预览，可以救普通中奖，也可以凑两处裂纹。裂纹被回收后，后面的图案补上，可能再中一条新线。磁铁和保修欺诈免疫裂纹；其他部件仍可能停工，第一次强化可以补减震飞轮。", "Security starts with Scrap Magnet and one permanent Crack per reel. Preview a kick to rescue a normal win or collect two Cracks. Salvage removes them, reveals the symbols behind them and may form a new winning line. Magnet and Warranty Fraud resist Cracks, but other parts still need protection. Your first upgrade can add Shock Absorber.")}</p>
+      <p>{t("磁铁每条实际裂纹线付4/6倍下注；没连成线时，也能回收两处实体裂纹，付2/3倍下注，散落回收每转限一次。移除裂纹后重查新奖，已付过的同图案同线不重复付。回收会消耗机器里的裂纹，要靠踹击、人为裂纹或马达补材料；百搭不能代替裂纹。", "The magnet pays 4×/6× bet per actual Crack line. Without a line, it salvages two physical Cracks for 2×/3× bet, once per spin. It then checks the refilled board; the same symbol on an already paid line does not pay twice. Salvage consumes permanent Cracks, so replenish them with kicks, Artificial Crack or the motor. Wilds do not count as Cracks.")}</p>
+      <h3>{t("铃铛维修：把中奖留在机器里", "Bell workshop: make wins improve your machine")}</h3><p>{t("维修间开局送午夜钟声，每轮有4个铃铛。保留好的一轮、重转另外两轮，争取铃铛线；每转第一次铃铛中奖会将线上1个铃铛永久变百搭并重查新奖，L2变2个。先用复写纸补铃铛，或升级钟声，再试干预继电器、沙拉和马达。百搭能补普通线，却不能代替沙拉里的真实食材。", "Repair starts with Midnight Bell and four Bells per reel. Hold a good reel and re-spin the other two to chase a Bell line. The first Bell win each spin permanently turns one Bell into a Wild, or two at L2, then checks for new wins. Add Bells with Carbon Copy or upgrade Midnight Bell; later try Intervention Relay, Salad or the motor. Wilds complete ordinary lines but cannot replace Salad ingredients.")}</p>
       <p>减震飞轮让少量裂纹也有用：L1 抵消 1 个裂纹停工，按最多 1 个可见实体裂纹付 2 倍下注；L2 抵消 2 个，按最多 2 个各付 4 倍。自己免疫，不消除裂纹。它能护住其他部件，但停工变少，骗保触发也可能变少；裂纹太多仍要清理。</p>
       <h3>免费工坊与旧版会计工具</h3><p>工坊免费查看每轮图案数量、概率与部件配合，还能用独立种子试转，不消耗正式局资源。旧存档里的会计工具仍保留高级估值功能，但新候选不再提供它们；试机结果不是长期回报率或下一转的保证。</p>
     </details>

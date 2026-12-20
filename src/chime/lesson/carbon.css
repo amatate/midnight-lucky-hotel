@@ -1,0 +1,63 @@
+.c-page button.carbon-stub {
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:7px;
+  padding:9px 11px;text-align:left;border:1px solid #dec286;border-radius:4px;
+  background:repeating-linear-gradient(0deg,#6a77841a 0 1px,transparent 1px 21px),linear-gradient(111deg,#fff1c7,#ecd6a7);
+  font:14px/1.35 var(--type);color:#392d1c;
+  box-shadow:0 2px #1a2c2e,0 4px #9fb9bc,0 6px #121917;
+}
+.c-page button.carbon-stub b{display:block;color:#2f474d;font:17px/1.2 var(--type)}
+.c-page button.carbon-stub strong{padding-left:7px;white-space:nowrap;border-left:1px dashed #8b774c;color:#703914}
+.carbon .cs-portrait .mio-bust{width:100%;height:100%;max-width:none;position:relative;display:block;margin:0}
+.carbon .mio-bust img{position:absolute;width:160%;max-width:none;height:auto;left:-26%;top:0}
+.carbon .cex-tabs del{text-decoration:none;color:#d5cab0}
+.carbon .cex-tabs button[aria-pressed=true] del{color:#625130}
+.carbon .cex-tabs button b{font-size:18px}
+.carbon .cb-skip{color:#ffd1a0}
+.cb-verdict{
+ display:flex;justify-content:space-between;align-items:center;gap:2px 6px;flex-wrap:wrap;
+ padding:5px 8px;border-left:3px solid var(--rim);background:#091512;
+ color:#e2c791;font-size:14px
+}
+.cb-verdict b{font:19px/1.1 var(--wl-num);color:#ffe8b2}
+.cb-verdict strong{font-weight:400;color:#ffcb8e}
+.cb-verdict small{width:100%;font-size:14px}
+.carbon[data-won=true] .cb-verdict{background:#173832;border-left-color:#99d7ae}
+.carbon[data-won=true] .cb-verdict strong{color:#caffcb}
+.cb-detail{font-size:14px;color:#f4e3c7}
+.carbon-check{display:grid;gap:10px;padding:12px 4px}
+.carbon-check button{min-height:44px;touch-action:manipulation;color:#fff1bd;border:1px solid #a18c58;border-radius:5px;background:#132c28}
+.chime-content .carbon .wl-controls>button:only-child{grid-column:1/-1}
+.chime-content .carbon .cex-voice b{display:inline;margin-right:8px}
+@media(max-height:750px),(max-width:360px){
+  .carbon .cex-voice,.carbon .cex-tabs button,.carbon .cex-pedal button{font-size:14px}
+  .cb-verdict{padding:4px;font-size:13px}
+  .cb-verdict b{font-size:17px}
+  .carbon .cex-tabs button b{font-size:16px}
+}
+
+/* A compact header leaves the old receipt numbers and footnote visible,
+   keeping the nudge buttons at full thumb size. */
+@media(max-height:650px){
+  .help-window:has(.carbon){padding:4px 8px max(5px,env(safe-area-inset-bottom))}
+  .help-window:has(.carbon) .help-heading{padding-bottom:0}
+  .chime-content .cex-stage.carbon{gap:4px;padding:2px 0 3px}
+  .chime-content .cex-stage.carbon .wl-board{height:clamp(106px,20dvh,126px)}
+  .chime-content .carbon .cex-voice{padding:0 4px;line-height:1.2}
+  .chime-content .carbon .cex-voice .cs-portrait{height:40px;width:34px}
+  .chime-content .carbon .cex-tabs button{padding:1px}
+  .chime-content .carbon .cb-verdict{padding-block:3px}
+  .chime-content .carbon .cb-detail{line-height:1.15}
+  .chime-content .carbon .wl-controls button{font-size:14px}
+}
+
+/* Read across the three meters to see a charge arrive before it is spent. */
+.carbon .cex-tabs button small{
+  display:block;line-height:1.08;font-size:13px;color:#aee1cf;font-variant-numeric:tabular-nums
+}
+.carbon .cex-tabs button[aria-pressed=true] small{color:#184439}
+@media(max-height:650px){
+  .chime-content .cex-stage.carbon .wl-board{height:clamp(99px,18dvh,116px)}
+  .carbon .cex-tabs button small{font-size:12px}
+  .carbon .cex-tabs button b{font-size:15px}
+  .chime-content .carbon .cex-tabs button{line-height:1.05}
+}

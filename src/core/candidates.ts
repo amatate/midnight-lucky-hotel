@@ -133,7 +133,7 @@ export function assignCandidateRoles(state: RunState, eligible: readonly Upgrade
     kitchen: ["cherry-pitter", "lemon-crate"],
     chapel: ["triple-blessing"],
     security: ["shock-absorber"],
-    repair: ["cherry-pitter", "cherry-press"]
+    repair: ["midnight-bell", "carbon-copy"]
   };
   const starter = state.routeKits && state.shift === 1 && !state.exitUnlocked && state.service !== null
     && state.acquiredUpgrades[0] === ROUTE_KITS[state.service].part

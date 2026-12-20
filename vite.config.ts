@@ -23,7 +23,7 @@ export default defineConfig({
   // These are local source modules, not dependencies. Prebundling them would
   // create a second language store and make dev mode ignore the UI preference.
   optimizeDeps: { exclude: ["@/i18n/jsx-runtime", "@/i18n/jsx-dev-runtime"] },
-  define: { __RULES_FINGERPRINT__: JSON.stringify("rules-" + rulesFingerprint), __BUILD_VERSION__: JSON.stringify("playtest-2026.11.18-hotel-ledger") },
+  define: { __RULES_FINGERPRINT__: JSON.stringify("rules-" + rulesFingerprint), __BUILD_VERSION__: JSON.stringify("playtest-2026.12.19-chime-c10") },
   plugins: [
     {
       name: "restart-on-rule-change",
@@ -49,20 +49,15 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
+      // Workbox already picks up the SVG icons and both WOFF2 files via globPatterns.
+      includeManifestIcons: false,
       includeAssets: [
-        "icons/icon-192.svg",
-        "icons/icon-512.svg",
-        "fonts/SmileySans-Oblique.woff2",
-        "fonts/BarlowCondensed-SemiBold.woff2",
         "assets/classic/cabinet-enamel-v1.webp",
         "assets/classic/diamond-crest-v1.webp",
         "art/cabinet-frame-v1.png",
         "art/hotel-lobby-v1.png",
-        "art/concierge/mio-welcome-v1.webp",
-        "art/concierge/mio-smile-v1.webp",
-        "art/concierge/mio-thinking-v1.webp",
-        "art/concierge/mio-delighted-v1.webp",
         ...["welcome", "smile", "thinking", "delighted", "concerned", "proud"].map(pose => `art/concierge/mio-${pose}-v2.webp`),
+        ...["rika", "suzu", "akane"].map(actor => `art/story/${actor}-v1.webp`),
         ...["cherry", "lemon", "bell", "seven", "wild", "blank", "food", "crack"].map(symbol => `art/reels/${symbol}-v2.webp`),
         "art/installed-parts-v1.png",
         "art/hotel-icons-v1.webp",
@@ -88,7 +83,7 @@ export default defineConfig({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,woff2}", "assets/chime-*.webp"],
         // Optional WASM-backed coin effects must not inflate every player's initial offline download.
         // First use needs a connection; later uses can be served from this bounded runtime cache.
         globIgnores: ["**/coin-scene-*.js"],
@@ -110,6 +105,6 @@ export default defineConfig({
     setupFiles: ["src/test/setup.ts"],
     testTimeout: 30_000,
     clearMocks: true,
-    exclude: ["e2e/**", ...configDefaults.exclude]
+    exclude: ["e2e/**", "output/qa/**", ...configDefaults.exclude]
   }
 });

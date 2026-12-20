@@ -28,6 +28,8 @@ export interface PullLeverProps {
   readonly onPull: () => void;
   readonly costLabel?: string;
   readonly statusLabel?: string;
+  readonly buttonLabel?: string;
+  readonly english?: boolean;
 }
 
 function clampProgress(distance: number): number {
@@ -53,7 +55,7 @@ function emitDetent(gesture: Gesture): void {
   vibrateLeverDetent();
 }
 
-export function PullLever({ disabled = false, reducedMotion, onPull, costLabel, statusLabel }: PullLeverProps): React.JSX.Element {
+export function PullLever({ english = false, disabled = false, reducedMotion, onPull, costLabel, statusLabel, buttonLabel }: PullLeverProps): React.JSX.Element {
   const costId = useId();
   const statusId = useId();
   const gestureRef = useRef<Gesture | null>(null);
@@ -129,7 +131,7 @@ export function PullLever({ disabled = false, reducedMotion, onPull, costLabel, 
   const inputDisabled = disabled || busyRef.current;
 
   return (
-    <section className={`pull-control${reducedMotion ? " reduce-motion" : ""}`} aria-label="拉杆控制" data-lever-state={visual.motion} style={style}>
+    <section className={`pull-control${reducedMotion ? " reduce-motion" : ""}`} aria-label={english ? "Lever controls" : "拉杆控制"} data-lever-state={visual.motion} style={style}>
       <div
         className="lever-track"
         data-testid="pull-gesture"
@@ -137,7 +139,7 @@ export function PullLever({ disabled = false, reducedMotion, onPull, costLabel, 
         data-lever-state={visual.motion}
         data-actuation={visual.actuation}
         data-reduced-motion={reducedMotion}
-        aria-label="向下拉动区域"
+        aria-label={english ? "Pull down" : "向下拉动区域"}
         aria-disabled={inputDisabled}
         style={style}
         onPointerDown={(event) => {
@@ -166,12 +168,12 @@ export function PullLever({ disabled = false, reducedMotion, onPull, costLabel, 
         <span aria-hidden="true" className="lever-detent" />
         <span aria-hidden="true" className="lever-shaft" />
         <span aria-hidden="true" className="lever-knob" />
-        <small>向下拉</small>
+        <small>{english ? "Pull ↓" : "向下拉"}</small>
       </div>
       <button
         className="pull-button"
         type="button"
-        aria-label="拉动老虎机"
+        aria-label={buttonLabel ?? "拉动老虎机"}
         aria-describedby={[costLabel ? costId : null, disabled && statusLabel ? statusId : null].filter(Boolean).join(" ") || undefined}
         data-thumb-control="true"
         disabled={inputDisabled}
@@ -184,7 +186,7 @@ export function PullLever({ disabled = false, reducedMotion, onPull, costLabel, 
           if (freshPress && event.detail < 2) triggerPull("button");
         }}
       >
-        <strong id={statusId}>{disabled && statusLabel ? statusLabel : "拉动一转"}</strong>
+        <strong id={statusId}>{disabled && statusLabel ? statusLabel : buttonLabel ?? "拉动一转"}</strong>
         {costLabel && <small id={costId}>{costLabel}</small>}
         <span className="pull-button-indicator" aria-hidden="true"><i /></span>
       </button>

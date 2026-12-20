@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { ChimeBoundary } from "@/chime/ChimeBoundary";
 import { downloadText, money } from "@/app/archive-copy";
 import { ArchiveViewer } from "@/app/components/ArchiveViewer";
 import { describeUpgrade } from "@/app/player-copy";
@@ -27,6 +28,23 @@ import { KeepsakeArt, RouteBadge, UpgradeArt } from "@/app/components/UiArtwork"
 import { StayPanel } from "@/story/StayPanel";
 import { stayLocation } from "@/story/stay-copy";
 import { freshHotelSeed } from "@/app/hotel-opening";
+import { StoryAccess } from "@/story/StoryAccess";
+import { STORY_KEY } from "@/story/story-journal";
+
+function BackupEntry({ english, onBack, onRestored }: { english: boolean; onBack: () => void; onRestored: () => void }) {
+  // Leave legacy archives usable even if the optional transfer module fails.
+  // Re-opening History after reconnecting should not reuse a rejected lazy load.
+  const [ChimeBackup] = useState(() => lazy(() => import("@/chime/backup/ChimeBackup").then(m => ({ default: m.ChimeBackup }))));
+  const [Transfer] = useState(() => lazy(() => import("@/transfer/DeviceTransfer").then(m => ({ default: m.DeviceTransfer }))));
+  return <>
+    <ChimeBoundary english={english} onBack={onBack}>
+      <Suspense fallback={null}><Transfer english={english} /></Suspense>
+    </ChimeBoundary>
+    <ChimeBoundary english={english} onBack={onBack}>
+      <ChimeBackup english={english} onRestored={onRestored} />
+    </ChimeBoundary>
+  </>;
+}
 
 interface FrontDeskProps {
   readonly library: ArchiveLibrary | null;
@@ -34,13 +52,35 @@ interface FrontDeskProps {
   readonly defaultSeed: number | null;
   readonly onLibrary: (library: ArchiveLibrary) => void;
   readonly onPlay: (entry: "new" | "resume") => void;
+  readonly onChime?: () => void;
   readonly onClassic?: (options?: { machine?: MachineId; welcome?: "lesson" | "ledger" }) => void;
 }
 const SECTION_LABELS = { lobby: "前台", quests: "住客手册", collection: "收藏图鉴", history: "历史与存档", settings: "玩法与设置" } as const;
 
-export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onClassic }: FrontDeskProps): React.JSX.Element {
+export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onClassic, onChime }: FrontDeskProps): React.JSX.Element {
   const english = getLanguage() === "en";
   const t = (zh: string, en: string) => english ? en : zh;
+  const [restored, setRestored] = useState(0);
+  const [visit, setVisit] = useState<ReturnType<typeof import("@/chime/reception").chimeWelcome>>(null);
+  useEffect(() => {
+    if (!onChime) return;
+    let mounted = true;
+    const refresh = () => {
+      void import("@/chime/reception").then(({ chimeWelcome }) => {
+        if (mounted) setVisit(chimeWelcome(english));
+      }).catch(() => { if (mounted) setVisit(null); });
+    };
+    refresh();
+    const sync = (e: StorageEvent) => { if (!e.key || e.key.includes(".chime.")) refresh(); };
+    window.addEventListener("storage",sync);
+    return () => { mounted = false; window.removeEventListener("storage",sync); };
+  },[english,onChime,restored]);
+  const entry = onChime && <button type="button" className="lobby-chime-entry" onClick={onChime}>
+    <small>{visit ? t("留声房卡","SINGING KEYS")+"　"+visit.keys+"/7" : t("故事模式 · 6 张转券", "STORY · 6 TICKETS")}</small>
+    <strong>{t("第十三声","The Thirteenth Chime")}</strong>
+    <span>{!visit ? t("入住标准房", "Check in") : visit.checkout ? t("退房记录", "Check-out")
+      : <>{t("继续", "Resume")}<br />{visit.name}</>}<i aria-hidden="true"> ›</i></span>
+  </button>;
   const [section, setSection] = useState<keyof typeof SECTION_LABELS>("lobby");
   const [seed, setSeed] = useState(defaultSeed === null ? "" : String(defaultSeed));
   const [notice, setNotice] = useState("");
@@ -67,7 +107,8 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
     else if (quest.action === "ledger") onClassic?.({ machine: "original", welcome: "ledger" });
     else if (quest.action === "tour") onClassic?.({ machine: MACHINE_IDS.find(id => !guestbook.played.includes(id)) ?? "original" });
     else if (quest.action === "collection") goSection("collection");
-    else { goSection("lobby"); setNotice(t("在下方开始或继续酒店闯关，转动、改造，再挑战客房。", "Start or continue a hotel run below. Spin, upgrade, then challenge the rooms.")); }
+    else { goSection("lobby"); setNotice(onChime ? t("在下方「原版入住」开始新局或继续游戏。", "Scroll to Original stay to start or resume a game.")
+      : t("在下方开始或继续酒店闯关，转动、改造，再挑战客房。", "Start or continue a hotel run below. Spin, upgrade, then challenge the rooms.")); }
   };
   const collect = (quest: GuestQuest) => {
     try { setGuestbook(claimQuest(quest.id, library)); setGuestError(""); setReward(quest); }
@@ -85,12 +126,12 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
     if (library === null || !validSeed(chosenSeed)) { setNotice("请输入有效整数种子。"); return; }
     const favorites = library.favoriteSeeds.includes(chosenSeed) ? library.favoriteSeeds.filter((value) => value !== chosenSeed) : [...library.favoriteSeeds, chosenSeed];
     if (favorites.length > 256) { setNotice("最多收藏 256 个种子。"); return; }
-    perform(() => writeLibrary({ ...library, favoriteSeeds: favorites }), "种子收藏已更新。");
+    perform(() => writeLibrary({ ...library, favoriteSeeds: favorites }, library), "种子收藏已更新。");
   };
   const toggleUpgrade = (id: UpgradeId) => {
     if (library === null) return;
     const favorites = library.favoriteUpgrades.includes(id) ? library.favoriteUpgrades.filter((value) => value !== id) : [...library.favoriteUpgrades, id];
-    perform(() => writeLibrary({ ...library, favoriteUpgrades: favorites }), "图鉴收藏已更新。");
+    perform(() => writeLibrary({ ...library, favoriteUpgrades: favorites }, library), "图鉴收藏已更新。");
   };
   const copySeed = async (chosenSeed: number) => {
     try { await navigator.clipboard.writeText(String(chosenSeed)); setNotice("已复制种子 " + chosenSeed); }
@@ -100,7 +141,7 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
     try { downloadText("midnight-local-backup.json", JSON.stringify({
       format: "midnight-raw-backup", archive: localStorage.getItem(ARCHIVE_KEY),
       runV2: localStorage.getItem(RUN_STORAGE_KEY), runV1: localStorage.getItem(LEGACY_RUN_STORAGE_KEY),
-      guestbook: localStorage.getItem(GUESTBOOK_KEY)
+      guestbook: localStorage.getItem(GUESTBOOK_KEY), story: localStorage.getItem(STORY_KEY)
     }, null, 2)); } catch { setNotice("浏览器不允许读取存储，无法导出原始备份。"); }
   };
   const setPreference = (key: string, checked: boolean, update: (value: boolean) => void) => {
@@ -121,17 +162,26 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
       <p className="frontdesk-notice" role="status">{notice}</p>
 
       {section === "lobby" && <div className="lobby-arrival">
-        <ConciergeDesk book={guestbook} hasRun={active !== null} state={active?.snapshot} onTasks={() => goSection("quests")} onMeet={() => { if (!noteGuestActivity("met")) setGuestError("storage"); }} />
-        {guestError && <p className="archive-warning" role="alert">{guestWarning}</p>}
-        {active === null || active.snapshot.stay ? <button type="button" className="reception-next-goal" onClick={() => goSection("quests")}><span className="reception-goal-mark" aria-hidden="true">☾</span><span><small>{t("长住心愿", "YOUR HOTEL JOURNEY")}</small><strong>{t("住进长夜皇家套房", "Reach the Royal Midnight Suite")}</strong></span><span>{guestbook.roomCards?.length ?? 0}/7 <b aria-hidden="true">›</b></span></button>
-          : nextQuest && <button type="button" className="reception-next-goal" onClick={() => goSection("quests")}><span className="reception-goal-mark" aria-hidden="true"><KeepsakeArt id={nextQuest.id} /></span><span><small>{nextQuest.kind === "short" ? t("今夜小目标", "TONIGHT'S GOAL") : t("长住心愿", "YOUR NEXT CHAPTER")}</small><strong>{nextQuest.title[english ? 1 : 0]}</strong></span><span>{questProgress(nextQuest, guestbook)}/{nextQuest.target} <b aria-hidden="true">›</b></span></button>}
+        <ConciergeDesk separateStay={!!onChime} greeting={visit?.greeting ?? (onChime && !active ? t(
+          "客人，钟只响了半声。六盘攒够 32 交房费，您挑一盘，我给您烫张会唱歌的房卡。",
+          "Hear that half chime, dear guest? Six spins to earn 32 for the room. Pick one and I’ll press it into a singing key."
+        ) : undefined)} book={guestbook} hasRun={active !== null} state={active?.snapshot} onTasks={() => goSection("quests")} onMeet={() => { if (!noteGuestActivity("met")) setGuestError("storage"); }} />
+        {entry}
         <div className="lobby-playdesk">
         {onClassic && <button type="button" className="lobby-classic-entry" onClick={() => onClassic()}>
           <strong>{t("经典机台", "Classic machine")}</strong>
           <small>{t("四台机械 · 随时停下 · 独立筹码", "Four cabinets · play at your pace · separate credits")}</small><span aria-hidden="true">↗</span>
         </button>}
-        <div className="reception-hotel-run">
-        <section className="frontdesk-hero"><p className="eyebrow">{active === null ? "THE NIGHT IS YOURS" : "YOUR ROOM IS WAITING"}</p><h2>{active === null ? "好运，等待开场" : "接着玩，机器还热着"}</h2>
+        <div className="lobby-older">
+          {onChime && <h3>{t("原版入住 · 独立存档","Original stay · separate save")}</h3>}
+        <StoryAccess state={active?.snapshot} />
+        {guestError && <p className="archive-warning" role="alert">{guestWarning}</p>}
+        {active === null || active.snapshot.stay ? <button type="button" className="reception-next-goal" onClick={() => goSection("quests")}><span className="reception-goal-mark" aria-hidden="true">☾</span><span><small>{t("长住心愿", "YOUR HOTEL JOURNEY")}</small><strong>{t("住进长夜皇家套房", "Reach the Royal Midnight Suite")}</strong></span><span>{guestbook.roomCards?.length ?? 0}/7 <b aria-hidden="true">›</b></span></button>
+          : nextQuest && <button type="button" className="reception-next-goal" onClick={() => goSection("quests")}><span className="reception-goal-mark" aria-hidden="true"><KeepsakeArt id={nextQuest.id} /></span><span><small>{nextQuest.kind === "short" ? t("今夜小目标", "TONIGHT'S GOAL") : t("长住心愿", "YOUR NEXT CHAPTER")}</small><strong>{nextQuest.title[english ? 1 : 0]}</strong></span><span>{questProgress(nextQuest, guestbook)}/{nextQuest.target} <b aria-hidden="true">›</b></span></button>}
+        </div>
+        <div className="reception-hotel-run" role="group" aria-labelledby="hotel-run-title">
+        <section className="frontdesk-hero"><p className="eyebrow">{active === null ? "THE NIGHT IS YOURS" : "YOUR ROOM IS WAITING"}</p>
+          <h2 id="hotel-run-title">{onChime ? t("原版入住", "Original stay") : active === null ? "好运，等待开场" : "接着玩，机器还热着"}</h2>
           {active !== null ? <><div className="lobby-current-run"><span>{active.snapshot.stay ? stayLocation(active.snapshot, english) : active.snapshot.hotel?.challenge != null
             ? HOTEL_ROOMS[active.snapshot.hotel.challenge.tier].name + (active.snapshot.hotel.challenge.rounds ? ` · 回合 ${active.snapshot.hotel.challenge.rounds.current}/3` : "")
             : active.snapshot.afterHoursLevel > 0 ? "加班第 " + active.snapshot.afterHoursLevel + " 段" : "第 " + active.snapshot.shift + " 班"} · 已转 {active.snapshot.nextSpinOrdinal - 1} 次</span><strong className="frontdesk-balance">{money(active.snapshot.bankroll)}</strong></div>
@@ -141,7 +191,7 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
             }}>按新版续玩（保留旧局）</button>}
             <button className="primary-button lobby-enter-button" type="button" disabled={active.rulesVersion !== RULES_VERSION} onClick={() => onPlay("resume")}>继续游戏<span aria-hidden="true">↗</span></button>
             <details className="lobby-run-details"><summary>本局档案 · 种子 {active.snapshot.initialSeed}</summary><p translate="no">{active.name}</p><div className="frontdesk-actions"><button type="button" onClick={() => setSelected(active)}>查看本局日志</button><button type="button" onClick={() => void copySeed(active.snapshot.initialSeed)}>复制当前种子</button></div></details>
-          </> : <p className="lobby-premise">{t("¥100 入住。玩房内的机台，完成任务，付房费、收房卡，一层层住上去。", "Check in with ¥100. Play each room's cabinet, finish its task, pay the room fee and collect its keycard on your way upstairs.")}</p>}
+          </> : <p className="lobby-premise">{t("带着 ¥100 入住。改造机台，完成任务，付房费拿房卡。", "Start with ¥100. Upgrade the cabinet, finish the task and pay your room fee to earn a keycard.")}</p>}
         </section>
         <form className={"new-run-form" + (active !== null ? " has-current-run" : "")} onSubmit={(event) => { event.preventDefault(); if (seed.trim() === "") { begin(freshHotelSeed(active?.snapshot.initialSeed)); return; } if (!validSeed(Number(seed))) { setNotice("种子必须是 0 到 4294967295 之间的整数。"); return; } begin(Number(seed)); }}>
           <button className={active === null ? "primary-button lobby-enter-button" : "lobby-new-night"} type="submit" disabled={library === null}>开始新局{active === null && <span aria-hidden="true">↗</span>}</button>
@@ -159,10 +209,13 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
       </div>}
       {section === "quests" && <>
         {active?.snapshot.stay && <><StayPanel state={active.snapshot} guidanceOnly /><button type="button" className="primary-button" disabled={active.rulesVersion !== RULES_VERSION} onClick={() => onPlay("resume")}>{t("回房处理任务与房费", "Return to your room")}</button></>}
+        {entry}
+        <StoryAccess state={active?.snapshot} />
         <GuestbookPage book={guestbook} onClaim={collect} onGo={goQuest} error={guestError ? guestWarning : ""} />
       </>}
 
       {section === "history" && <>
+        {onChime && <BackupEntry english={english} onBack={() => goSection("lobby")} onRestored={() => setRestored(n => n + 1)} />}
         <div className="frontdesk-actions"><h2>历史与存档</h2><label className="file-import">导入复盘包<input aria-label="导入复盘包" type="file" accept=".json,application/json" disabled={library === null} onChange={async (event) => {
           const file = event.target.files?.[0]; event.target.value = "";
           if (file === undefined || library === null) return;
@@ -177,7 +230,7 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
           <p className="eyebrow">{run.id === library.activeId ? "当前局" : run.origin === "backup" ? "手动备份" : "历史档案"} · {new Date(run.updatedAt).toLocaleString(getLanguage() === "en" ? "en-US" : "zh-CN")}</p>
           <h3 translate="no">{run.name}</h3><p>{money(run.snapshot.bankroll)} · 种子 {run.snapshot.initialSeed} · {run.snapshot.nextSpinOrdinal - 1} 转 · {run.entries.length} 条日志</p>
           <div className="frontdesk-actions"><button type="button" onClick={() => setSelected(run)}>查看日志</button><button type="button" onClick={() => downloadText("night-" + run.snapshot.initialSeed + "-" + run.id + ".json", exportArchive(run))}>导出</button>
-            <button type="button" aria-pressed={run.favorite} onClick={() => perform(() => writeLibrary({ ...library, runs: library.runs.map((item) => item.id === run.id ? { ...item, favorite: !item.favorite } : item) }), "收藏已更新。")}>{run.favorite ? "取消收藏本局" : "收藏本局"}</button>
+            <button type="button" aria-pressed={run.favorite} onClick={() => perform(() => writeLibrary({ ...library, runs: library.runs.map((item) => item.id === run.id ? { ...item, favorite: !item.favorite } : item) }, library), "收藏已更新。")}>{run.favorite ? "取消收藏本局" : "收藏本局"}</button>
             <button type="button" onClick={() => { setSeed(String(run.snapshot.initialSeed)); setSection("lobby"); }}>使用此种子</button>
             <button type="button" disabled={run.rulesVersion !== RULES_VERSION} onClick={() => { if (perform(() => restoreArchive(library, run), "已创建续玩分支，原档案仍保留。")) onPlay("resume"); }}>恢复为续玩分支</button></div>
           {run.rulesVersion !== RULES_VERSION && <p className="fine-print">规则版本不同：原档案只读。新版续玩不重新计算旧成绩，只从迁移检查点开始核验。</p>}
@@ -207,10 +260,10 @@ export function FrontDesk({ library, error, defaultSeed, onLibrary, onPlay, onCl
       {section === "settings" && <>
         <section className="archive-card"><p className="eyebrow">WELCOME TO THE NIGHT SHIFT</p><h2>玩法与背景</h2><GameGuide /></section>
         <section className="archive-card"><h2>体验设置</h2><label className="inline-check"><input type="checkbox" checked={reduceMotion} onChange={(event) => setPreference("midnight-lucky-hotel.reduce-flash", event.target.checked, setReduceMotion)} />减少动态与闪烁</label><p className="fine-print">减少动态不会改变中奖结果。系统减少动态设置也会被尊重。</p><AudioSettings /></section>
-        <section className="archive-card"><h2>本地数据</h2><p>所有记录保存在当前浏览器。清理网站数据会丢失本地存档，请定期导出。容量不足时会提示并暂停自动推进，不自动删除旧记录。</p><button type="button" onClick={exportRaw}>导出全部原始备份</button><p className="fine-print">原始备份用于留底和排错；跨浏览器游玩请在历史中导出单局复盘包。规则版本：{RULES_VERSION}</p></section>
+        <section className="archive-card"><h2>本地数据</h2><p>所有记录保存在当前浏览器。清理网站数据会丢失本地存档，请定期导出。容量不足时会提示并暂停自动推进，不自动删除旧记录。</p><button type="button" onClick={exportRaw}>{t("导出原版排错备份","Export original stay diagnostics")}</button><p className="fine-print">{t("只含原版主档、旧快照、手册和原版剧情。换设备请到「存档」里选「整店搬家」。规则版本：","Only the original library, checkpoints, guestbook and early story. To move devices open Saves → Move to a new device. Rules: ")}{RULES_VERSION}</p></section>
       </>}
       {error !== null && <button type="button" onClick={exportRaw}>导出原始备份（不覆盖数据）</button>}
-      <footer className="frontdesk-footer"><FeedbackButton seed={active?.snapshot.initialSeed ?? null} /><p>试玩原型 · 无真实货币 · 无账号或云同步</p><p>存档只在当前浏览器和站点保存。从本地版换到网页版，请先导出本局，再在这里导入。</p></footer>
+      <footer className="frontdesk-footer"><FeedbackButton seed={active?.snapshot.initialSeed ?? null} /><p>试玩原型 · 无真实货币 · 无账号或云同步</p><p>{t("存档只在当前浏览器和站点保存。换设备或网址前，先到「存档」导出整店。","Saves are local to this browser and site. Export all in Saves before switching.")}</p></footer>
       {menu}
       {reward && <GuestReward quest={reward} onClose={() => setReward(null)} />}
     </section>

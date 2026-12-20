@@ -47,14 +47,29 @@ function scrapMagnet(part: PartInstance, context: ResolveContext, signal: Resolv
     qualifyingLines += 1;
     for (const [reel, row] of line.cells) cells.push(authorized.physicalCell(reel, row));
   }
-  if (qualifyingLines === 0) return [];
+  if (qualifyingLines === 0) {
+    // Two scattered physical cracks are a smaller salvage, once per settlement.
+    // Deduplicate short strips: the same physical stop cannot count twice.
+    const scattered = new Map<string, ReturnType<typeof authorized.physicalCell>>();
+    for (const reel of [0, 1, 2] as const) for (const row of [0, 1, 2] as const) {
+      if (context.grid[reel][row] !== "crack") continue;
+      const cell = authorized.physicalCell(reel, row);
+      if (cell.symbol === "crack") scattered.set(`${cell.reel}:${cell.entryId}`, cell);
+    }
+    if (scattered.size < 2 || !authorized.claimTrigger("scrap-magnet-scattered")) return [];
+    return [
+      { type: "ADD_PAYOUT", source: "part", amount: (part.level === 1 ? 2 : 3) * context.currentBet },
+      { type: "REMOVE_PHYSICAL_CELLS", cells: [...scattered.values()].slice(0, 2) },
+      { type: "REEVALUATE_LINES" }
+    ];
+  }
 
   const amount = (part.level === 1 ? 4 : 6) * context.currentBet;
   const payouts = Array.from(
     { length: qualifyingLines },
     (): Effect => ({ type: "ADD_PAYOUT", amount, source: "part" })
   );
-  return [...payouts, { type: "REMOVE_PHYSICAL_CELLS", cells }];
+  return [...payouts, { type: "REMOVE_PHYSICAL_CELLS", cells }, { type: "REEVALUATE_LINES" }];
 }
 
 function blankCapacitor(part: PartInstance, context: ResolveContext, signal: ResolveSignal): readonly Effect[] {

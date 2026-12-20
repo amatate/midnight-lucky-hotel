@@ -83,7 +83,7 @@ describe("build diversity rules", () => {
     expect(dispatchCommand(lit, { type: "LIGHT_CANDLE" }).ok).toBe(false);
     const settled = fixed(lit, solid("seven"));
     expect(partPayout(settled, "votive-candle")).toBe(120);
-    expect(partPayout(settled, "omen-collector")).toBe(20);
+    expect(partPayout(settled, "omen-collector")).toBe(40);
     expect(settled.state.omen).toBe(0);
     expect(settled.state.counters.votiveCharge).toBe(0);
   });

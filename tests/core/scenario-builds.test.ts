@@ -44,11 +44,11 @@ describe("deterministic route scenarios", () => {
 
     const settled = send(scenario, { type: "ACCEPT_OUTCOME" });
     expect(settled.events).toContainEqual(expect.objectContaining({ type: "LINE_WIN", symbol: "seven", amount: 35 }));
-    expect(settled.events).toContainEqual(expect.objectContaining({ type: "PAYOUT_ADDED", amount: 15, source: "part" }));
+    expect(settled.events).toContainEqual(expect.objectContaining({ type: "PAYOUT_ADDED", partId: "omen-collector", amount: 30, source: "part" }));
     expect(settled.events).toContainEqual(expect.objectContaining({ type: "PAYOUT_ADDED", amount: 35, source: "part" }));
     expect(settled.events).toContainEqual(expect.objectContaining({ type: "RESOURCE_CHANGED", resource: "omen", delta: -3 }));
     expect(settled.state.omen).toBe(0);
-    expect(settled.state.attribution).toMatchObject({ base: 35, part: 50 });
+    expect(settled.state.attribution).toMatchObject({ base: 35, part: 65 });
   });
 
   it("violent kick commits damage, disables vulnerable parts and still pays immune parts", () => {

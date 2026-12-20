@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FrontDesk } from "@/app/components/FrontDesk";
-import { readLibrary } from "@/persistence/archives";
+import { initializeLibrary, readLibrary, startArchivedRun } from "@/persistence/archives";
+import { CHIME_SAVE, openStay, saveSession } from "@/chime/journal";
 import { GUESTBOOK_KEY, noteGuestActivity, readGuestbook } from "@/meta/guestbook";
 import { setLanguage } from "@/i18n/language";
 
@@ -12,6 +13,39 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); setLanguage("zh", false); });
 const front = (onClassic = vi.fn()) => render(<FrontDesk library={readLibrary()} error={null} defaultSeed={8} onLibrary={() => {}} onPlay={() => {}} onClassic={onClassic} />);
+
+it.each(["zh", "en"] as const)("distinguishes the Chime check-in, original new game and tutorial (%s)", lang => {
+  setLanguage(lang, false);
+  const en = lang === "en", chime = vi.fn(), play = vi.fn(), classic = vi.fn();
+  render(<FrontDesk library={readLibrary()} error={null} defaultSeed={8} onLibrary={vi.fn()} onPlay={play} onClassic={classic} onChime={chime} />);
+  const original = screen.getByRole("group", {name: en ? "Original stay" : "原版入住"});
+  expect(within(original).getByRole("button", {name: en ? "New game" : "开始新局"})).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", {name: en ? /The Thirteenth Chime.*Check in/ : /第十三声.*入住标准房/}));
+  expect(chime).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole("button", {name: en ? "Original guide" : "原版手册"}));
+  const first = screen.getByRole("heading", {name: en ? "Your first spin" : "学会第一转"});
+  fireEvent.click(within(first.closest("li")!).getByRole("button", {name: en ? /Go explore/ : /去完成/}));
+  expect(classic).toHaveBeenCalledWith({machine:"original", welcome:"lesson"});
+  expect(play).not.toHaveBeenCalled();
+  expect(readLibrary().runs).toHaveLength(0);
+});
+
+it("keeps both resumes and the unclaimed stamp accessible when both stays exist", async () => {
+  const library = startArchivedRun(initializeLibrary(), 7, true);
+  saveSession(openStay(8,"kitchen"), null);
+  const saved = localStorage.getItem(CHIME_SAVE);
+  noteGuestActivity("ledger");
+  const chime = vi.fn(), play = vi.fn();
+  render(<FrontDesk library={library} error={null} defaultSeed={null} onLibrary={vi.fn()} onPlay={play} onChime={chime} />);
+  fireEvent.click(await screen.findByRole("button", {name:/第十三声.*继续.*标准房/}));
+  expect(chime).toHaveBeenCalledOnce();
+  expect(play).not.toHaveBeenCalled();
+  fireEvent.click(within(screen.getByRole("group", {name:"原版入住"})).getByRole("button", {name:"继续游戏"}));
+  expect(play).toHaveBeenCalledWith("resume");
+  expect(screen.getByRole("button", {name:"领取纪念章"})).toBeVisible();
+  expect(localStorage.getItem(CHIME_SAVE)).toBe(saved);
+  expect(readLibrary().activeId).toEqual(library.activeId);
+});
 
 it("opens an explicit lesson from the first quest without starting a hotel run", () => {
   const open = vi.fn(); front(open);

@@ -1,0 +1,56 @@
+.cp-street {
+  --wall:#132d35;
+  --copper:#a68b66;
+  --ink:#90acae;
+  --glass:#091a26;
+  --trim:#658486;
+  display:block;
+  width:100%;
+  min-width:0;
+  height:auto;
+  aspect-ratio:24/5;
+  overflow:hidden;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 48% 125%,#e5a168 0%,#3d7682 41%,transparent 73%),
+    linear-gradient(#0c1930,#284360 48%,#476878);
+}
+.cp-street [data-line="middle"],.cp-street [data-line="diagonal-down"] {
+  --wall:#1b3a42;
+}
+.cp-street [data-state="lit"] {
+  --ink:#125652;
+  --glass:#d9f6dd;
+  --trim:#81d5be;
+  --glow:#87efd277;
+}
+.cp-street [data-state="preview"] {
+  --ink:#bdfde5;
+  --glass:#19524d;
+  --trim:#afffe1;
+}
+.cp-street [data-state="gold"] {
+  --ink:#67350e;
+  --glass:#ffdc76;
+  --trim:#fff5ad;
+  --glow:#ffc445db;
+  --copper:#ffd167;
+}
+.cp-street .cp-street-window {
+  fill:var(--glass);
+  stroke:var(--trim);
+  stroke-width:1.5;
+}
+.cp-street:not([data-compact]) :is([data-state="lit"],[data-state="gold"]) .cp-street-window {
+  filter:drop-shadow(0 0 3px var(--glow));
+}
+.cp-street .cp-street-mark {
+  fill:none;
+  stroke:var(--ink);
+  stroke-width:3;
+  stroke-linecap:round;
+}
+.cp-street [data-state="gold"] .cp-street-window { stroke-width:3; }
+.cp-street [data-state="preview"] .cp-street-window { stroke-dasharray:4 2.25; }
+.cp-street [data-state="preview"] .cp-street-mark { stroke-linecap:butt; stroke-dasharray:5 2.5; }
+.cp-street .cp-street-moon { fill:#ffe187; filter:drop-shadow(0 0 3px #ffbd53); }
+.cp-street[data-compact] .cp-street-mark { stroke-width:4; }

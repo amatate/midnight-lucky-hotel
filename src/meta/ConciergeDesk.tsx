@@ -9,7 +9,7 @@ import { mioBrief } from "@/story/stay-copy";
 import { RoomCardCollection } from "@/story/StayPanel";
 import { MIO_BIO, MIO_CHAT } from "@/story/mio-character";
 
-export function ConciergeDesk({ book, onTasks, onMeet, hasRun, state }: { readonly book: Guestbook; readonly onTasks: () => void; readonly onMeet: () => void; readonly hasRun: boolean; readonly state?: RunState | undefined }): React.JSX.Element {
+export function ConciergeDesk({ book, onTasks, onMeet, hasRun, state, greeting, separateStay }: { readonly greeting?: string | undefined; readonly separateStay?: boolean; readonly book: Guestbook; readonly onTasks: () => void; readonly onMeet: () => void; readonly hasRun: boolean; readonly state?: RunState | undefined }): React.JSX.Element {
   const english = useLanguage() === "en"; const t = (zh: string, en: string) => english ? en : zh;
   const [topic, setTopic] = useState(0);
   const ready = QUESTS.filter(q => !book.claimed.includes(q.id) && questProgress(q, book) >= q.target).length;
@@ -20,7 +20,7 @@ export function ConciergeDesk({ book, onTasks, onMeet, hasRun, state }: { readon
       : t("客人，欢迎！我是前台澪，房卡和账本都归我管。带着 ¥100 从标准房开始，完成任务、交好房费就能领房卡。皇家套房的水晶灯可漂亮了——咳，先看今晚的任务。", "Welcome, dear guest! I am Mio; keycards and accounts are my department. Start with ¥100 in the Standard Room, complete the task and pay the fee for its card. The Royal Suite has lovely chandeliers—ahem. Tonight's task first."),
     ...MIO_CHAT.map(line => line.text[english ? 1 : 0])
   ];
-  const expression: MioExpression = topic === 0 && state?.stay ? mioBrief(state, english).expression : topic > 0 ? MIO_CHAT[topic - 1]!.expression : ready ? "delighted" : "welcome";
+  const expression: MioExpression = topic === 0 && greeting ? "welcome" : topic === 0 && state?.stay ? mioBrief(state, english).expression : topic > 0 ? MIO_CHAT[topic - 1]!.expression : ready ? "delighted" : "welcome";
   return <section className="concierge-scene" aria-label={t("与前台澪交谈", "Talk to Mio at reception")}>
     <div className="concierge-stage">
       <div className="concierge-scene-copy"><p>AFTER HOURS · 1313</p><h2>{t("深夜好。", "Good evening.")}<br />{t("这里总有一盏灯。", "The light is still on.")}</h2><span>{t("澪 · 夜班接待员", "MIO · NIGHT RECEPTION")}</span></div>
@@ -29,8 +29,9 @@ export function ConciergeDesk({ book, onTasks, onMeet, hasRun, state }: { readon
     </div>
     <div className="concierge-dialogue">
       <div className="concierge-speaker"><span>{t("澪", "Mio")}</span><small>{t("夜班前台", "RECEPTION")}</small><span aria-hidden="true">☾</span></div>
-      <p aria-live="polite">{lines[topic]}</p>
-      <div className="concierge-dialogue-actions"><button type="button" onClick={onTasks}>{ready ? t("领取纪念章", "Collect keepsakes") : t("今晚做什么？", "What can I do tonight?")} <span aria-hidden="true">↗</span></button>
+      <p aria-live="polite">{topic===0&&greeting?greeting:lines[topic]}</p>
+      <div className="concierge-dialogue-actions"><button type="button" onClick={onTasks}>{ready ? t("领取纪念章", "Collect keepsakes")
+        : separateStay ? t("原版手册", "Original guide") : t("今晚做什么？", "What can I do tonight?")} <span aria-hidden="true">↗</span></button>
         <button type="button" onClick={() => { onMeet(); setTopic((topic + 1) % lines.length); }}>{t("和澪聊聊", "Talk to Mio")} <span aria-hidden="true">…</span></button></div>
     </div>
   </section>;

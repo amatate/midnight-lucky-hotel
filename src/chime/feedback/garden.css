@@ -1,0 +1,89 @@
+/* Two jewels wired in series in the brass fee plate. */
+.cg-lights {
+  --glass:#aaf7c8; --rim:#a38a58; --socket:#0a1612;
+  display:grid; gap:3px; min-width:0;
+  font:clamp(12px,3.4vw,15px)/1.1 var(--type); color:#f3e2bc;
+}
+.cg-lights>small {font:inherit; font-size:13px;}
+.cg-wire {display:flex; position:relative; gap:8px; isolation:isolate; align-items:center;}
+.cg-wire::before {content:""; position:absolute; inset:48% 8% auto; border-bottom:2px solid var(--rim);z-index:-1;}
+.cg-wire>span {
+  flex:1 0 auto; display:flex; gap:4px; padding:3px 4px; align-items:center; justify-content:center;
+  background:linear-gradient(#112721,var(--socket)); white-space:nowrap;
+  border-radius:16px; border:1px solid #80704f; color:#e5d5b1;
+}
+.cg-wire i {
+  box-sizing:content-box;width:8px; height:8px; border-radius:50%; border:1px solid var(--rim);
+  background:#070e0d;box-shadow:inset 1px 2px 2px #000a;
+}
+.cg-wire [data-on]{color:var(--glass);border-color:var(--glass);background:linear-gradient(#19523b,#10392f);}
+.cg-wire [data-on] i {
+  background:radial-gradient(at 33% 28%,#fff 10%,#aaffc2 32%,#18c987);
+  box-shadow:0 0 6px #96ffbc99;
+}
+.cg-lights[data-pair] .cg-wire::before {border-color:var(--glass);box-shadow:0 0 4px #95efb8;}
+.cg-lights[data-pair] small {color:var(--glass);}
+.cg-lights[data-banked] {--glass:#ffe293;}
+.cg-lights[data-banked] .cg-wire [data-on] {background:#47361a;}
+.cg-lights[data-banked] .cg-wire [data-on] i {background:radial-gradient(at 33% 28%,white,#ffd77b 66%);}
+@media(prefers-reduced-motion:no-preference) {
+  .chime:not([data-reduce]) .cg-wire [data-on] i {animation:cg-spark .25s ease-out;}
+}
+@keyframes cg-spark {from{transform:scale(.65)} 55%{transform:scale(1.28)} to{transform:none}}
+@media(max-width:359px),(max-height:650px){
+  .cg-lights .cg-wire>span {gap:2px; padding:2px 3px;}
+  .cg-lights .cg-wire {gap:5px;}
+}
+
+.cg-dial {
+  display:grid; grid-template-columns:51px 1fr; align-items:center; gap:8px;
+  font:15px/1.25 var(--type);
+}
+.cg-dial b {font-weight:400; color:#c9ffdb;}
+.c-mission .cg-dial p {line-height:1.28;color:#f7e3ba;}
+.c-mission .cg-dial button {grid-column:1/-1; font-size:16px; padding:4px;}
+.c-mission .cg-dial[data-compact] {grid-template-columns:44px 1fr;}
+.c-mission .cg-dial[data-compact] button {grid-column:auto;}
+.cg-earned {font:15px/1.3 var(--type); color:#b0fbcb;}
+.cg-drawing {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:3px; aspect-ratio:1;
+  background:#0b201c; padding:4px; border:1px solid #c4a972; border-radius:7px;
+}
+.cg-drawing i {border:1px solid #937e5e;background:#1a3229;border-radius:3px;}
+.cg-drawing [data-via] {
+  border-color:#e2e9ae; background:radial-gradient(at 35% 28%,#eeffbd,#29bc8f 66%);
+  box-shadow:0 0 7px #87f3ac77;
+}
+
+.c-page button.cg-slip {
+  display:flex; gap:7px; align-items:center; padding:4px 8px; text-align:left;
+  background:linear-gradient(104deg,#164234,#12231e); border:1px dashed #9ac798;
+  color:#ffebbd; font:15px/1.2 var(--type);
+}
+.cg-slip b{font:21px/1 var(--num);color:#a5f6c9;}
+.cg-slip strong{margin-left:auto;white-space:nowrap;font-weight:400;color:#b8edce;}
+
+.cex-stage .cg-lights {grid-template-columns:auto 1fr;align-items:center;gap:12px;margin-inline:6px;}
+.cg-remix {
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:9px; align-items:center;
+  background:linear-gradient(108deg,#133a2d,#0a1714); padding:5px;
+}
+.cg-remix button {
+  min-height:44px; font:15px/1.15 var(--type);color:#fce9b6;
+  background:linear-gradient(#3c5141,#132d25); border:1px solid #b79d69;border-radius:6px;
+  touch-action:manipulation;
+}
+.cg-remix button span {white-space:nowrap;display:inline-block;}
+.cg-remix button[aria-pressed=true] {color:#20322a;background:linear-gradient(#fff0be,#d9b873);}
+.ck-reprise .wl-controls[data-ring]{grid-template-columns:repeat(3,minmax(0,1fr));}
+.help-window:has(.ck-reprise[data-garden]) {padding:10px; max-width:464px;}
+.help-window:has(.ck-reprise[data-garden]) .help-heading {padding-bottom:2px;}
+.help-window:has(.ck-reprise[data-garden]) .eyebrow {display:none;}
+.help-window:has(.ck-reprise[data-garden]) .help-footnote {margin-top:4px;}
+@media(max-width:380px),(max-height:750px){
+  .weld-lesson.ck-reprise[data-garden] {gap:5px;}
+  .ck-reprise[data-garden] .wl-board {height:142px;}
+  .ck-reprise[data-garden] .cc-note {min-height:48px;}
+  .ck-reprise[data-garden] .wl-intro b {font-size:17px;}
+  .ck-reprise[data-garden] .wl-intro output {font-size:31px;}
+}

@@ -5,3 +5,7 @@ dist/
 test-results/
 output/playwright/
 .playwright-cli/
+
+# Isolated local release snapshots include their own source trees.
+output/qa/rc-*/
+output/qa/old-*/

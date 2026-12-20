@@ -37,6 +37,7 @@ import { counterSnapshot, presentedCounters, settlementEntry } from "@/presentat
 import { PartInstallFeedback, captureInstallOrigin, type InstallOrigin } from "@/app/components/PartInstallFeedback";
 import type { MachineEstimate } from "@/sim/types";
 import { StayPanel } from "@/story/StayPanel";
+import { StoryAccess } from "@/story/StoryAccess";
 import { stayLocation, stayPhaseLabel } from "@/story/stay-copy";
 import { getLanguage } from "@/i18n/language";
 import { firstUpgradeNote, isFirstTicket } from "@/app/first-upgrade";
@@ -373,6 +374,7 @@ export function GameScreen({ seed, initialState, onHome, entry = "resume" }: Gam
             />
           </>
         )}
+        {game.state.stay && <StoryAccess state={game.state} />}
       </section>}
 
       <div className="game-feedback" aria-live="assertive">

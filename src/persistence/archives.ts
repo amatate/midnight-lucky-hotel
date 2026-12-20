@@ -6,6 +6,7 @@ import { getFreeAfterHoursLevel } from "@/core/progression";
 import type { CommandError, RunState, UpgradeId } from "@/core/types";
 import { isGameCommand, isGameEventV2, isPlainRecord } from "@/persistence/codec-shared";
 import { decodeRunStateV2 } from "@/persistence/schema-v2";
+import { pending as transferPending } from "@/transfer/transaction";
 import { loadRun, saveRun } from "@/persistence/storage";
 
 declare const __RULES_FINGERPRINT__: string;
@@ -23,6 +24,7 @@ const PRE_ROUTE_KITS_RULES = "rules-1f79cf61a16111a4";
 const LOCAL_TOOL_COPY_RULES = "rules-26033f2e5a3a637b";
 const PRE_STAY_RULES = "rules-a3d7519aafedd7f5";
 const PRE_WORKBENCH_RULES = "rules-845e52cdfe9b1204";
+const PRE_ROUTE_PLAY_RULES = "rules-74eda14ad8885eba";
 const LOG_FIELDS = [
   "hotel", "stay", "freeAfterHoursLevel", "blockStartBankroll", "workshop", "workbench", "expenses", "blockReelAdditions",
   "phase", "shift", "afterHoursLevel", "baseSpinsInShift", "bankroll", "shiftWager", "shiftPayout",
@@ -89,6 +91,10 @@ export const validSeed = (value: unknown): value is number => Number.isInteger(v
 function parse(textValue: string): unknown {
   if (new Blob([textValue]).size > MAX_ARCHIVE_BYTES) throw new Error("档案超过 10 MB，请按单局导出后再导入。");
   try {
+    // Ordinary archives cannot spell a reserved ASCII field other than
+    // literally or with a Unicode escape. Keep the strict reviver for both,
+    // even if only a single letter of a field name was escaped.
+    if (!/\\u|"(?:__proto__|constructor|prototype)"\s*:/.test(textValue)) return JSON.parse(textValue);
     return JSON.parse(textValue, (key: string, value: unknown) => {
       if (["__proto__", "constructor", "prototype"].includes(key)) throw new Error("档案包含非法字段。");
       return value;
@@ -149,41 +155,65 @@ function makeRecord(state: RunState, origin: RunArchive["origin"], name: string)
   };
 }
 
-/** Read only. Legacy keys remain untouched and are treated as an explicit checkpoint. */
+/** Decode just the supplied archive. No storage lookup or implicit legacy migration. */
+export function parseArchiveLibrary(raw: string): ArchiveLibrary {
+  const parsed = parse(raw);
+  if (!isLibrary(parsed)) throw new Error("档案损坏或版本不支持。原始数据未覆盖，请先导出原始备份。");
+  return parsed;
+}
+
+// Private evidence of the exact bytes read by *this* editor. Never bind
+// imported previews, and never use a global "last good revision" across tabs.
+interface Base {raw:string|null; revision:number}
+const bases = new WeakMap<ArchiveLibrary, Base>();
+function remember(library:ArchiveLibrary,raw:string|null) {
+  bases.set(library,{raw,revision:library.revision});
+  return library;
+}
+function inherit(next:ArchiveLibrary,source:ArchiveLibrary) {
+  const base=bases.get(source);
+  if(base) bases.set(next,base);
+  return next;
+}
+
+/** With no library, the old v1 loader may also persist a v2 compatibility mirror. */
 export function readLibrary(): ArchiveLibrary {
   const raw = localStorage.getItem(ARCHIVE_KEY);
-  if (raw !== null) {
-    const parsed = parse(raw);
-    if (!isLibrary(parsed)) throw new Error("档案损坏或版本不支持。原始数据未覆盖，请先导出原始备份。");
-    return parsed;
-  }
+  if (raw !== null) return remember(parseArchiveLibrary(raw), raw);
   const legacy = loadRun();
   if (!legacy.ok) {
     if (legacy.reason !== "MISSING") throw new Error("旧存档无法读取，未覆盖原始数据。请先导出原始备份。");
-    return emptyLibrary();
+    return remember(emptyLibrary(), null);
   }
   const record = makeRecord(legacy.state, "legacy", "更新前的游戏 · 检查点");
-  return { ...emptyLibrary(), activeId: record.id, runs: [record], discovered: [...new Set(legacy.state.acquiredUpgrades)] };
+  return remember({ ...emptyLibrary(), activeId: record.id, runs: [record], discovered: [...new Set(legacy.state.acquiredUpgrades)] }, null);
 }
 
-/** One atomic write. Never evicts history; a stale tab cannot overwrite a newer library. */
-export function writeLibrary(library: ArchiveLibrary): ArchiveLibrary {
-  if (!isLibrary(library)) throw new Error("档案校验失败，当前内存进度保留，请导出检查。");
-  const currentRaw = localStorage.getItem(ARCHIVE_KEY);
-  const current: unknown = currentRaw === null ? null : parse(currentRaw);
-  if (current !== null && !isLibrary(current)) throw new Error("已保存的档案损坏，未覆盖原始数据。请先导出原始备份。");
-  if (current !== null && (!isPlainRecord(current) || current.revision !== library.revision)) {
-    throw new Error("另一个标签页已更新档案。请先导出本页进度，再刷新；未覆盖另一页的数据。");
-  }
-  if (current === null && library.revision !== 0) throw new Error("本地档案已在别处移除。请先导出本页进度。");
+/** One atomic replacement; no pruning or deferred commits. localStorage
+ * has no cross-tab lock: recheck the exact source immediately before writing. */
+export function writeLibrary(library: ArchiveLibrary, source: ArchiveLibrary = library): ArchiveLibrary {
+  if (!isLibrary(library) || !Number.isSafeInteger(library.revision + 1)) throw new Error("档案校验失败，当前内存进度保留，请导出检查。");
   const next = { ...library, revision: library.revision + 1 };
   const raw = JSON.stringify(next);
   if (new Blob([raw]).size > MAX_ARCHIVE_BYTES) throw new Error("档案容量已满。请导出备份；没有删除任何历史记录。");
+
+  const base = bases.get(source);
+  const current = localStorage.getItem(ARCHIVE_KEY);
+  if (current === null && library.revision !== 0) throw new Error("本地档案已在别处移除。请先导出本页进度。");
+  // For a detached value (e.g. an older caller), retain the full read check.
+  const revision = base ? base.revision : current === null ? 0 : parseArchiveLibrary(current).revision;
+  if (library.revision !== revision || (base && current !== base.raw) ||
+      localStorage.getItem(transferPending) !== null || (!base && localStorage.getItem(ARCHIVE_KEY) !== current)) {
+    throw new Error("另一个标签页已更新档案。请先导出本页进度，再刷新；未覆盖另一页的数据。");
+  }
   try { localStorage.setItem(ARCHIVE_KEY, raw); }
   catch { throw new Error("自动保存失败：浏览器空间不足或禁止存储。内存进度仍在，请立即导出备份。"); }
+  if (localStorage.getItem(ARCHIVE_KEY) !== raw) {
+    throw new Error("另一个标签页已更新档案。请先导出本页进度，再刷新；未覆盖另一页的数据。");
+  }
   const active = activeRecord(next);
   if (active !== null) saveRun(active.snapshot); // Compatibility mirror, never the authoritative archive.
-  return next;
+  return remember(next, raw);
 }
 
 export function initializeLibrary(): ArchiveLibrary {
@@ -192,18 +222,18 @@ export function initializeLibrary(): ArchiveLibrary {
 }
 
 function replaceRecord(library: ArchiveLibrary, record: RunArchive): ArchiveLibrary {
-  return {
+  return inherit({
     ...library,
     runs: library.runs.some((run) => run.id === record.id)
       ? library.runs.map((run) => run.id === record.id ? record : run) : [...library.runs, record],
     discovered: [...new Set([...library.discovered, ...record.snapshot.acquiredUpgrades])]
-  };
+  }, library);
 }
 
 export function startArchivedRun(library: ArchiveLibrary, seed: number, stay = false): ArchiveLibrary {
   if (!validSeed(seed)) throw new Error("种子必须是 0 到 4294967295 之间的整数。");
   const record = makeRecord(createRun(seed, stay), "new", (stay ? "入住旅程 · " : "新夜班 · ") + seed);
-  return writeLibrary({ ...replaceRecord(library, record), activeId: record.id });
+  return writeLibrary({ ...replaceRecord(library, record), activeId: record.id }, library);
 }
 
 export function restoreArchive(library: ArchiveLibrary, source: RunArchive): ArchiveLibrary {
@@ -211,13 +241,13 @@ export function restoreArchive(library: ArchiveLibrary, source: RunArchive): Arc
   const verification = verifyArchive(source);
   if (!verification.startsWith("核验通过")) throw new Error("档案未通过一致性核验，不能恢复。" + verification);
   const record: RunArchive = { ...source, id: newId(), name: source.name.slice(0, 65) + " · 续玩", parentId: source.id, origin: "restored", createdAt: timestamp(), updatedAt: timestamp() };
-  return writeLibrary({ ...replaceRecord(library, record), activeId: record.id });
+  return writeLibrary({ ...replaceRecord(library, record), activeId: record.id }, library);
 }
 
 /** Explicit opt-in checkpoint migration, never a replay of old commands under new rules. */
 export function canMigrateArchive(source: RunArchive): boolean {
   const state = source.snapshot;
-  if ([LOCAL_TOOL_COPY_RULES, PRE_STAY_RULES, PRE_WORKBENCH_RULES].includes(source.rulesVersion) && source.rulesVersion !== RULES_VERSION && state.hotel !== undefined) return true;
+  if ([LOCAL_TOOL_COPY_RULES, PRE_STAY_RULES, PRE_WORKBENCH_RULES, PRE_ROUTE_PLAY_RULES].includes(source.rulesVersion) && source.rulesVersion !== RULES_VERSION && state.hotel !== undefined) return true;
   if (!["rules-76b3ccda2416e7f9", "rules-705e0a792a2c3847", PRE_ROOM_EXPANSION_RULES, PRE_BUILD_DIVERSITY_RULES, PRE_GARDEN_ROUNDS_RULES, PRE_JOURNEY_RULES, PRE_ROUTE_KITS_RULES].includes(source.rulesVersion)
     || source.rulesVersion === RULES_VERSION || state.hotel === undefined) return false;
   if ([PRE_JOURNEY_RULES, PRE_ROUTE_KITS_RULES].includes(source.rulesVersion) && state.phase === "CHOOSING_SERVICE") return true;
@@ -234,10 +264,10 @@ export function canMigrateArchive(source: RunArchive): boolean {
 
 export function migrateArchive(library: ArchiveLibrary, source: RunArchive): ArchiveLibrary {
   if (!isRecord(source) || !canMigrateArchive(source)) throw new Error("仅支持已知旧版本的安全检查点迁移；原档案没有改变。");
-  if ([LOCAL_TOOL_COPY_RULES, PRE_STAY_RULES, PRE_WORKBENCH_RULES].includes(source.rulesVersion)) {
+  if ([LOCAL_TOOL_COPY_RULES, PRE_STAY_RULES, PRE_WORKBENCH_RULES, PRE_ROUTE_PLAY_RULES].includes(source.rulesVersion)) {
     if (decodeRunStateV2(source.snapshot) === null) throw new Error("迁移检查点校验失败，原档案没有改变。");
     const record: RunArchive = { ...makeRecord(source.snapshot, "restored", source.name.slice(0, 60) + " · 新版续玩"), parentId: source.id };
-    return writeLibrary({ ...replaceRecord(library, record), activeId: record.id });
+    return writeLibrary({ ...replaceRecord(library, record), activeId: record.id }, library);
   }
   let bankroll = source.initialState.bankroll;
   let opening = source.initialState.blockStartBankroll;
@@ -266,16 +296,15 @@ export function migrateArchive(library: ArchiveLibrary, source: RunArchive): Arc
   };
   if (decodeRunStateV2(snapshot) === null) throw new Error("迁移检查点校验失败，原档案没有改变。");
   const record: RunArchive = { ...makeRecord(snapshot, "restored", source.name.slice(0, 60) + " · 新版续玩"), parentId: source.id };
-  return writeLibrary({ ...replaceRecord(library, record), activeId: record.id });
+  return writeLibrary({ ...replaceRecord(library, record), activeId: record.id }, library);
 }
 
-export function openArchiveSession(state: RunState): ArchiveSession {
-  const library = readLibrary();
+export function openArchiveSession(state: RunState, library: ArchiveLibrary = readLibrary()): ArchiveSession {
   const active = activeRecord(library);
   if (active !== null && !equal(active.snapshot, state)) throw new Error("页面与存档进度不一致，请返回前台重新载入。");
   if (active !== null && active.rulesVersion !== RULES_VERSION) throw new Error("规则版本不同，请在前台查看旧局或开始新局。");
   const record = active ?? makeRecord(state, "new", "夜班 · " + state.initialSeed);
-  return { library: { ...replaceRecord(library, record), activeId: record.id }, record, warning: null };
+  return { library: inherit({ ...replaceRecord(library, record), activeId: record.id }, library), record, warning: null };
 }
 
 export function stateChanges(before: RunState, after: RunState): ActionEntry["changes"] {

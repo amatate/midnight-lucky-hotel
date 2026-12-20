@@ -1,0 +1,21 @@
+.cr-keys {display:grid;gap:7px}
+.cr-keys small {font:13px/1.4 system-ui;color:#e7cd9d}
+.cr-combinations {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.c-mission .cr-combinations button {
+  display:grid;gap:1px;justify-items:center;padding:6px 1px 7px;
+  border:1px solid #b59861;border-radius:15px 15px 4px 4px;
+  background:linear-gradient(#503349,#2b2226);font:15px/1.14 var(--type);
+}
+.c-mission .cr-combinations button[aria-pressed=true] {
+  background:linear-gradient(120deg,#fae6ac,#cb9c58);color:#291d20;
+  border-color:#ffdf93;box-shadow:inset 0 0 0 2px #251112,inset 0 0 0 3px #e7c688;
+}
+.cr-combinations i {font:700 12px/1.6 Georgia,serif}
+.cr-tasks {display:grid;gap:3px}
+.cr-tasks>div {display:flex;align-items:baseline;gap:5px;justify-content:space-between;font:15px/1.35 var(--type)}
+.cr-tasks span {text-align:right}
+.cr-tasks b {flex:none;color:#efcf92}
+.cr-tasks>div[data-done=true] b {color:#b7e3c2}
+.cr-seals {display:flex;flex-wrap:wrap;gap:4px;font:14px/1.2 var(--type);padding-block:2px}
+.cr-seals span {border:1px solid currentColor;border-radius:3px;padding:2px 5px;white-space:nowrap}
+.cr-seals i {font:700 12px Georgia,serif}

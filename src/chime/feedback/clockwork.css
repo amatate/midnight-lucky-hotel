@@ -1,0 +1,92 @@
+.chime .c-devices.clockwork {
+  --filament:#ffb040; --filament-ink:#733d0d;
+  --plate:#5c3824; --trim:#c48343;
+  display:grid;
+  grid-template-columns:var(--mount, 48%) repeat(var(--ports,1),minmax(0,1fr));
+  gap:2px;
+  isolation:isolate;
+  box-shadow:inset 0 0 0 1px #070d0e, 0 2px 4px #0008;
+  background:linear-gradient(100deg,#20180c,#887045 12%,#1c1813 32%,#ae9763 64%,#18160e 80%,#967645);
+  border:1px solid #b59755;
+  padding:2px;
+  border-radius:10px;
+}
+.chime .c-devices.clockwork[data-engine=chapel]{--filament:#ccb0ff;--filament-ink:#502989;--plate:#483456;--trim:#ceacf4}
+.chime .c-devices.clockwork[data-engine=repair]{--filament:#80f4fc;--filament-ink:#12636a;--plate:#174e50;--trim:#9fc8bf}
+.chime .c-devices.clockwork[data-engine=security]{--filament:#ff9877;--filament-ink:#9c3014;--plate:#662d25;--trim:#e59069}
+.chime .c-devices.clockwork[data-fitted="1"]{--mount:61%}
+.chime .c-devices.clockwork[data-fitted="2"]{--ports:2}
+.chime .c-devices.clockwork[data-fitted="3"]{--ports:3;--mount:43%}
+.chime .c-devices.clockwork[data-fitted="4"]{--ports:4;--mount:38%}
+.chime .c-devices.clockwork button {
+  border:1px solid #160f0b;
+  min-height:0;
+  border-radius:5px;
+  box-shadow:inset 0 0 0 1px #c5966144,inset 0 0 6px #000b;
+  color:#f9ebc4;
+  background:radial-gradient(ellipse at top,#2e3b2c,#0e1917 70%);
+}
+.chime .c-devices.clockwork .c-core {
+  padding:2px 3px;
+  background:
+    radial-gradient(ellipse at 25% 25%,var(--plate),transparent 65%),
+    repeating-linear-gradient(125deg,#e1ce9812 0 1px,transparent 1px 5px),
+    linear-gradient(#202e28,#0a1211);
+  gap:5px;
+  container-type:inline-size;
+  overflow:hidden;
+}
+.chime .c-devices.clockwork .cw-gauge {width:clamp(50px,48%,82px);min-width:0;display:grid;gap:4px;line-height:1}
+.chime .cw-gauge b {font:clamp(12px,10cqi,16px)/1.1 var(--type);white-space:nowrap}
+.chime .cw-gauge small {font:clamp(11px,9.5cqi,14px)/1.15 var(--num);color:#ffe9be;white-space:nowrap}
+.chime .cw-mount {position:relative;width:min(42%,70px);height:100%;display:grid;place-items:center;container-type:size}
+.chime .cw-asset {
+  display:block;
+  width:min(100cqw,100cqh);aspect-ratio:1;
+  background:url(./chime-cores.webp) no-repeat;
+  background-size:202% 208%;
+  background-position:0 0;
+  transform-origin:50% 83%;
+  filter:drop-shadow(0 3px 2px #000a);
+}
+.chime [data-engine=security] .cw-asset{background-position:100% 0}
+.chime [data-engine=repair] .cw-asset{background-position:0 100%;background-size:202% 200%}
+.chime [data-engine=chapel] .cw-asset{background-position:100% 100%;background-size:202% 196%;transform-origin:50% 20%}
+.cw-lights {display:flex;gap:3px;padding:2px;background:#070f10;border-radius:3px;box-shadow:0 1px 0 #ffcb7044}
+.cw-lights i {flex:1;height:clamp(6px,.8dvh,9px);border-radius:2px;background:linear-gradient(#46423d,#272724);border:1px solid #422f20}
+.cw-lights [data-light=on],.cw-lights [data-light=spent] {
+  background:linear-gradient(#fff4cd,var(--filament) 55%,var(--filament-ink));
+  border-color:var(--filament);box-shadow:0 0 5px var(--filament);
+}
+.cw-lights [data-light=incoming],.cw-lights [data-light=spent] {
+  background:repeating-linear-gradient(135deg,var(--filament) 0 2px,var(--filament-ink) 2px 4px);
+  border-color:var(--filament);
+}
+.chime .c-devices.clockwork button[data-lit] {
+  background:radial-gradient(ellipse at 44% 37%,var(--plate),#0c1111);
+  border:1px solid var(--filament);box-shadow:inset 0 0 12px var(--filament-ink),0 1px 4px #020201;
+}
+.chime .c-devices.clockwork[data-forecast] button[data-lit] {border-style:dashed}
+.chime .c-devices.clockwork button[data-lit] .cw-asset{filter:drop-shadow(0 0 3px var(--filament))}
+.chime .c-devices.clockwork [data-pay] .cw-gauge small{color:var(--filament)}
+.chime .c-devices.clockwork .c-device {overflow:hidden}
+.chime .c-devices.clockwork .c-device small {font:clamp(11px,3.3vw,14px)/1.1 var(--type);white-space:nowrap}
+.chime .c-devices.clockwork .c-device .installed-part-art {width:100%;height:calc(100% - 17px)}
+.chime .c-devices.clockwork .c-device i {position:absolute;top:1px;right:0;min-width:17px;text-align:center;border:1px solid #dbc48575;border-radius:3px;background:#10211e;color:#ffdf94;font:13px/16px var(--num)}
+.chime .c-devices.clockwork [data-warning] i {background:#753021;color:#fff1bd}
+.chime .c-devices.clockwork [data-lit].c-device i {color:#111c19;background:var(--filament)}
+.chime .c-devices.clockwork .c-set {gap:3px;background:radial-gradient(circle at 4% 50%,#be996e 1px,#100f07 2px,transparent 3px),radial-gradient(circle at 96% 50%,#be996e 1px,#100f07 2px,transparent 3px),linear-gradient(#302e22,#1c1d18)}
+.chime .c-devices.clockwork .c-set b{font:16px/1.15 var(--type);color:#ffe3a3}
+.chime .c-devices.clockwork .c-set small{font:13px/1.1 var(--type);color:#ebddc4}
+
+@media (prefers-reduced-motion:no-preference){
+  .chime:not([data-reduce]) .clockwork[data-banking] [data-lit] .cw-asset {animation:cw-lift 350ms ease-out}
+  .chime:not([data-reduce]) [data-banking][data-engine=chapel] [data-lit] .cw-asset {animation:cw-swing 480ms ease-out}
+  .chime:not([data-reduce]) [data-banking][data-engine=security] [data-lit] .cw-asset {animation:cw-clank 240ms ease-out}
+  .chime:not([data-reduce]) [data-banking][data-engine=repair] [data-lit] .cw-asset {animation:cw-weld 320ms ease-out}
+  .chime:not([data-reduce]) [data-banking] [data-lit].c-device .installed-part-art {animation:cw-lift 300ms ease-out}
+}
+@keyframes cw-lift {0%{transform:scale(.96,1.05)} 32%{transform:translateY(-3px) scale(1.07,.97)} 70%{transform:scale(.98,1.03)}}
+@keyframes cw-swing {0%{transform:rotate(0)} 20%{transform:rotate(-10deg)} 50%{transform:rotate(6deg)} 80%{transform:rotate(-3deg)}}
+@keyframes cw-clank {25%{transform:translateY(3px)}65%{transform:translateY(-2px)}}
+@keyframes cw-weld {28%{transform:scale(1.06);filter:drop-shadow(0 0 4px #86ffff) brightness(1.28)}}

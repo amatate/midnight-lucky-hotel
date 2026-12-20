@@ -1,4 +1,4 @@
-import { getCurrentBet } from "@/core/progression";
+import { getCurrentBet, roundMoney } from "@/core/progression";
 import { getDominantRoute } from "@/core/candidates";
 import type { PartId, RunState } from "@/core/types";
 
@@ -7,6 +7,12 @@ export function routeReadiness(state: RunState): { badge: string; next: string; 
   const part = (id: PartId) => state.partSlots.find((item) => item?.id === id);
   const route = getDominantRoute(state);
   const bet = getCurrentBet(state);
+  if (part("midnight-bell") && state.service === "repair" && route === "neutral") {
+    return { badge: "铃铛 → 百搭",
+      next: "差一列就中铃铛时，先看锁轮或重转。铃铛线触发后，变出的百搭会永久留下。",
+      loop: "锁住好轮 → 铃铛中奖 → 变百搭重查新线 → 机器越来越灵活。",
+      detail: "钟声每转只触发一次，已付过的同一条线不会重复付。复写纸补铃铛；水果沙拉利用杂色，过载马达接上转换效果。" };
+  }
   if (route === "fruit") {
     const vat = part("harvest-vat");
     if (vat) {
@@ -22,6 +28,12 @@ export function routeReadiness(state: RunState): { badge: string; next: string; 
       detail: "压榨机要先中樱桃线，盘面还得有至少3颗真正的樱桃。果酱罐的进度换班清零；感染变出的柠檬会一直保留。" };
   }
   if (route === "chapel") {
+    const collector = part("omen-collector");
+    if (collector) return { badge: state.omen >= 3 ? "恶兆就绪 · 中7送转" : `恶兆 ${state.omen}/3`,
+      next: `下次幸运7线可额外 +¥${roundMoney(state.omen * collector.level * bet)}（未计餐效）。${state.omen >= 3 ? "付费转兑现还送1转。" : `再攒${3 - state.omen}层，可带出奖励转。`}`,
+      loop: state.service === "chapel" ? "付费停轮没中7 → 积攒恶兆 → 祈祷追7兑现。烛台可提前换钱，但会消耗同一份恶兆。"
+        : "付费停轮没中7 → 积攒恶兆 → 幸运7中奖兑现。当前服务不能祈祷，可以用转轮改造增加幸运7。",
+      detail: "祈祷失败另攒1层；免费转不蓄力、不赠转。增添幸运7会更常兑现，也可能来不及攒满3层：追稳奖或等爆发，由你决定。" };
     const candle = part("votive-candle");
     const charge = state.counters.votiveCharge ?? 0;
     return { badge: charge > 0 ? `烛台已存 ${charge}` : `恶兆 ${state.omen} · 小费 ${state.tips}`,
@@ -35,6 +47,11 @@ export function routeReadiness(state: RunState): { badge: string; next: string; 
       detail: `每轮永久幸运7：${state.reels.map((strip) => strip.filter((symbol) => symbol === "seven").length).join(" / ")}。祈祷副本只持续一转，并占本转干预；裂纹可能让烛台延后兑现。` };
   }
   if (route === "violent") {
+    if (part("scrap-magnet")) return { badge: "两处裂纹可回收",
+      next: state.service === "security" ? "停轮后看踹击预览：可追普通中奖，也可追两处裂纹。收下后磁铁会回收，补位再查奖。"
+        : "当前服务不能踹击。可以通过人造裂纹或过载马达补充裂纹；盘面上两处实体裂纹就能回收。",
+      loop: "制造裂纹 → 两处散落裂纹也能换钱 → 回收补位 → 新连线再中奖。",
+      detail: "散落回收每转一次，裂纹同线奖金更高。磁铁不怕停工，其他部件仍要飞轮保护；回收会消耗永久裂纹，需要继续补材料。" };
     const cracks = state.reels.flat().filter((symbol) => symbol === "crack").length;
     const protection = part("shock-absorber")?.level ?? 0;
     return { badge: `裂纹 ${cracks} · 保护 ${protection}`,

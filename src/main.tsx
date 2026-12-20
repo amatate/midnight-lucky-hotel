@@ -14,7 +14,11 @@ import "@/app/language.css";
 import "@/app/ui-art.css";
 import "@/app/build-feedback.css";
 
-setLanguage(initialLanguage(), false);
+import { prepareStorage } from "@/transfer/boot";
+
+const readiness = prepareStorage();
+const english = initialLanguage() === "en";
+setLanguage(english ? "en" : "zh", false);
 
 const updateSW = registerSW({
   immediate: true,
@@ -24,6 +28,10 @@ const updateSW = registerSW({
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    {readiness === "locked" ? <main className="chime-boundary" role="alert">
+      <h2>{english ? "Transfer interrupted" : "上次搬家未完成"}</h2>
+      <p>{english ? "Close other game tabs and free up storage, then reload. Keep your backup. Don’t clear site data." : "进度保护中。请关掉其他游戏标签页，腾出设备空间，再重新载入。保留备份，不要清除网站数据。"}</p>
+      <button type="button" onClick={() => location.reload()}>{english ? "Try again" : "重新载入"}</button>
+    </main> : <App />}
   </StrictMode>
 );

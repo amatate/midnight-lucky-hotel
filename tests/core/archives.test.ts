@@ -20,11 +20,11 @@ function send(run: ArchiveSession, command: GameCommand): void {
 }
 
 describe("game archives", () => {
-  it("branches the local copy-only version without changing an in-flight result or its original archive", () => {
+  it.each(["rules-26033f2e5a3a637b", "rules-74eda14ad8885eba"])("branches %s without changing an in-flight result or its original archive", (rulesVersion) => {
     const run = session();
     send(run, { type: "SELECT_SERVICE", serviceId: run.record.snapshot.serviceCandidates[0] });
     for (const type of ["SPIN", "REELS_STOPPED", "ACCEPT_OUTCOME"] as const) send(run, { type });
-    const source = { ...run.record, rulesVersion: "rules-26033f2e5a3a637b" };
+    const source = { ...run.record, rulesVersion };
     const original = structuredClone(source);
     const library = { ...run.library, runs: [source] };
     expect(source.snapshot.phase).toBe("RESOLVING_EFFECTS");

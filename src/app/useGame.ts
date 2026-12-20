@@ -38,10 +38,11 @@ export function useGame(seed: number, initialState?: RunState): GameController {
     }
     let next: RunState;
     try {
-      const saved = activeRecord(readLibrary());
+      const library = readLibrary();
+      const saved = activeRecord(library);
       next = saved?.snapshot ?? createRun(seed);
       recovered.current = saved !== null;
-      archiveRef.current = openArchiveSession(next);
+      archiveRef.current = openArchiveSession(next, library);
     } catch (cause) {
       const loaded = loadRun();
       next = loaded.ok ? loaded.state : createRun(seed);

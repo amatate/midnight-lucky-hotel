@@ -69,9 +69,9 @@ export function getBuildInsights(state: RunState): readonly BuildInsight[] {
           `Candle · ${state.counters.votiveCharge ?? 0} stored`, `You have ${state.omen} omens and ${state.tips} tips. Before a spin, light the candle to store up to three omens. The next spin pays them without needing a Seven win.`);
         break;
       case "omen-collector":
-        add(id, state.omen > 0 && canLine("seven") ? "ready" : "setup", "收集器 · 恶兆不是自动奖金",
-          `存着${state.omen}层恶兆，等第一条幸运7线兑现。没有恶兆时不加钱；也可把恶兆交给烛台，但同一份不能领两次。`,
-          "Collector · omens need a Seven line", `${state.omen} omens wait for the first Seven line. No omens means no extra payout. The Candle is another way to spend them, not a second claim on the same omens.`);
+        add(id, canLine("seven") ? "ready" : "setup", "收集器 · 没中7也在蓄力",
+          `已存${state.omen}层。付费停轮没中7攒1层；中7清空兑换，付费转兑现3层以上还送1转。也可提前交给烛台，但不能领两次。`,
+          "Collector · misses build a comeback", `${state.omen} omens stored. A paid board without a Seven line adds one; a Seven line cashes them out. Cash out at least three on a paid spin for one free spin. Free spins never charge or retrigger this bonus. The Candle spends the same omens.`);
         break;
       case "triple-blessing":
         add(id, canLine("seven") ? "ready" : "setup", "祝福 · 先接上幸运7",
@@ -97,9 +97,9 @@ export function getBuildInsights(state: RunState): readonly BuildInsight[] {
           `Flywheel · guards ${part.level} visible cracks`, "Protection uses cracks visible this spin, not all cracks in the reels. Excess cracks jam active parts from the right. Put important parts further left.");
         break;
       case "scrap-magnet":
-        add(id, state.reels.every((strip) => strip.includes("crack")) ? "ready" : "setup", "磁铁 · 裂纹要在三个转轮都有",
-          "需要同一条线的三个真裂纹，才领奖并清除它们。只在一个转轮加很多裂纹，不能凑这条线。",
-          "Magnet · cracks need all three reels", "Three literal cracks must share a payline to pay and be removed. Many cracks on only one reel cannot make that line.");
+        add(id, count("crack") >= 2 ? "ready" : "setup", "磁铁 · 两处裂纹就能回收",
+          "同线裂纹奖金更高；散落的两处裂纹也能回收，每转一次。移除后补位并查新中奖线，百搭不算回收材料。",
+          "Magnet · salvage two scattered cracks", "Crack lines pay more; two scattered physical cracks can also pay and be removed once per spin. Refilled symbols are checked for new wins. Wilds are not scrap.");
         break;
       case "blank-capacitor":
       case "blank-dividend":

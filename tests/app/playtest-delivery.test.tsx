@@ -26,7 +26,9 @@ it("defers update activation to the lobby and only reloads after user approval",
   const activate = vi.fn(async () => {});
   controller.offer(activate);
   const { rerender } = render(<UpdateNotice playing controller={controller} />);
-  expect(screen.getByRole("button", { name: "更新游戏" })).toBeDisabled();
+  expect(screen.queryByRole("region", { name: "游戏更新" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "更新游戏" })).toBeNull();
+  expect(controller.getSnapshot().available).toBe(true);
   await controller.apply();
   expect(activate).not.toHaveBeenCalled();
   rerender(<UpdateNotice playing={false} controller={controller} />);

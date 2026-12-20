@@ -1,0 +1,56 @@
+/* Mint windows are the developing address. Foil belongs to a chosen print. */
+.chime .ct-plate.cp-plate {--lit:#d7ffe1;--shadow:#122329;--ink:#104b42;}
+.ct-plate.cp-plate .ct-sky i {border-radius:7px 7px 2px 2px;background:var(--shadow);color:#93a59c;border-color:#61716c}
+.ct-plate.cp-plate .ct-sky i[data-state=lit]{
+  background:linear-gradient(#ffefc2,var(--lit));color:var(--ink);border-color:var(--lit);box-shadow:0 0 5px #96f2c560;
+}
+.ct-plate.cp-plate .ct-sky i[data-state=preview]{
+  background:#214b49;border:1px dashed #afffe1;color:#e6fff5;
+}
+.ct-plate.cp-plate .ct-sky path{stroke-width:3;stroke-linecap:round}
+.cp-plate small {white-space:nowrap;}
+.cp-post,.cp-map {--ink:#16333b;--paper:#f3e2b7;--foil:#f6d896;min-width:0}
+.cp-map {display:grid;gap:5px;font:15px/1.28 var(--type);color:var(--foil)}
+.cp-map .cp-street {border-radius:24px 24px 3px 3px;outline:1px solid #b8a378;}
+.cp-map>div {display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;}
+.cp-map>div>b {font-weight:400;color:#c6fde3}
+.cp-map>p,.c-mission .cp-map p {margin:0;font:14px/1.35 var(--type);color:#f0e1bf;}
+.cp-post{
+  border:1px solid #846842; border-radius:6px;
+  background:linear-gradient(120deg,#fff4d4,var(--paper) 55%,#e0bf80);
+  box-shadow:0 2px 0 #01060577, inset 0 0 0 1px #fffae2;
+  color:var(--ink);padding:4px;display:grid;gap:4px;grid-column:1/-1;
+  font:15px/1.18 var(--type);
+}
+.cp-street[data-dawn] {
+  background:radial-gradient(ellipse at 60% 114%,#ffeabd 0%,#ffa67a 27%,transparent 72%),
+    linear-gradient(#303357,#9f6d74 64%,#f6c783);
+}
+.cp-type{display:flex;justify-content:space-between;gap:4px 8px;align-items:center;flex-wrap:wrap;padding:1px 5px;position:relative;}
+.cp-type b {font-weight:400;color:#793413;}
+.cp-post:is([data-rank="4"],[data-rank="5"]) .cp-type {padding-inline-end:44px;}
+.cp-seal{color:#8c2c17;fill:none;stroke:currentColor;stroke-width:1.9px;stroke-linejoin:round;
+  position:absolute;right:0;bottom:0;width:38px;height:38px;transform:rotate(-13deg);
+  border-radius:50%;background:var(--paper)}
+.cp-post[data-rank="4"] .cp-seal {color:#2a516d;}
+.cp-note{border-top:1px dashed #977049;padding:4px 6px 2px;font:14px/1.35 var(--type);color:#583b2a;}
+.ck-postcard .cp-post {font-size:14px;border-radius:3px;}
+@media(prefers-reduced-motion:no-preference){
+  .chime:not([data-reduce]) .c-crown .cp-street [data-state=lit] .cp-street-window,
+  .chime:not([data-reduce]) .cp-plate .ct-sky i[data-state=lit]{animation:cp-on .32s ease-out}
+  .chime:not([data-reduce]) .cp-street .cp-street-window {transition:fill .16s ease-out}
+  @keyframes cp-on {from {box-shadow:0 0 9px #b7ffe4;transform:translateY(1px)}}
+}
+
+.c-crown .cp-street {width:min(92%,480cqh);height:100%;border:1px solid #ae9970;border-radius:8px 8px 3px 3px;flex-shrink:0;}
+.chime-winlines polyline[data-new-line] {stroke:#005f57;stroke-dasharray:6 1.8;stroke-width:3;}
+.cp-plate .cp-gap {color:#d1f4ea;}
+@media(min-height:588px){
+  .chime .ct-plate.cp-plate .ct-sky{display:none}
+}
+@media(max-height:587px){
+  /* With no crown, keep both the top-up and the line map in the 56px plate. */
+  .chime .ct-panel .ct-plate.cp-plate{gap:1px}
+  .chime .ct-panel .ct-plate.cp-plate small{font-size:12px;line-height:1.08}
+  .ct-plate.cp-plate .ct-sky i{height:15px}
+}

@@ -1,0 +1,213 @@
+/* One continuous enamel sleeve per column. The 5px seam is also used by the
+   WebGL camera — keeping both planes aligned matters during a one-tooth jog. */
+.chime-drums {
+  --chime-paper: linear-gradient(90deg,#b6aa85,#f0e6c9 8%,#fff3d3 50%,#f0e6c9 92%,#b6aa85);
+  --chime-gold: #ffdd7d;
+  --chime-jade: #0d645d;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-rows: minmax(0,1fr);
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 7px;
+  background: linear-gradient(#0a0e0a,#51452c 49%,#0a0d0a);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chime-drums > .hotel-drums-webgl, .chime-drums .chime-winlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.chime-drums > .hotel-drums-webgl canvas { display: block; width: 100%; height: 100%; }
+.chime-drums[data-renderer="2d"] > .hotel-drums-webgl { visibility: hidden; }
+.chime-drum {
+  position: relative;
+  z-index: 1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.chime-drum::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(100deg,transparent 30%,#fffde71e 42%,transparent 55%),
+    linear-gradient(#171e18ad,#342c1924 13%,transparent 31% 69%,#342c1924 87%,#151a14b3);
+  box-shadow: inset 0 2px 12px #0b100ab3;
+}
+.chime-drum[data-preview]::after {
+  box-shadow: inset 0 0 0 2px #96efdc, inset 0 0 0 3px var(--chime-jade), inset 0 0 13px #146f6685;
+}
+.chime-drums .chime-drum .chime-reel-touch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+  background: transparent;
+  transform: none;
+  touch-action: pan-x pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+.chime-drums .chime-drum .chime-reel-touch:focus-visible {
+  outline: 3px solid var(--chime-jade);
+  outline-offset: -4px;
+}
+
+.chime-tape, .chime-drum-lamps {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  height: 100%;
+  pointer-events: none;
+}
+/* The enamel belongs to the sleeve, not the translating faces. This keeps
+   the top and bottom sealed through the small over-travel on a notch. */
+.chime-drum[data-paper] { background: var(--chime-paper); }
+.chime-paper {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  box-shadow: inset 0 -1px #b7a88280;
+}
+.chime-paper .symbol-face {
+  width: 86%;
+  height: 90%;
+  aspect-ratio: auto;
+  filter: none;
+}
+.chime-paper .symbol-face > :is(img,svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.chime-tape[data-motion="rest"] .chime-paper:first-child .symbol-face,
+.chime-tape[data-seated] .chime-paper[data-row="0"] .symbol-face {
+  transform: perspective(360px) rotateX(18deg) scale(.97);
+}
+.chime-tape[data-motion="rest"] .chime-paper:last-child .symbol-face,
+.chime-tape[data-seated] .chime-paper[data-row="2"] .symbol-face {
+  transform: perspective(360px) rotateX(-18deg) scale(.97);
+}
+
+/* One moving 4-cell window; no long blurred layer on high-DPR phones. */
+.chime-tape[data-motion="spin"] { display: block; will-change: transform; }
+.chime-tape[data-motion="spin"] .chime-paper {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 33.333333%;
+  visibility: hidden;
+}
+.chime-tape[data-motion="spin"] .chime-paper[data-row] { visibility: visible; }
+.chime-tape .chime-paper[data-row="-1"] { transform: translateY(-100%); }
+.chime-tape .chime-paper[data-row="1"] { transform: translateY(100%); }
+.chime-tape .chime-paper[data-row="2"] { transform: translateY(200%); }
+.chime-tape[data-motion="up"], .chime-tape[data-motion="back"] {
+  height: 133.333333%;
+  animation: chime-step 190ms cubic-bezier(.18,.5,.29,1) both;
+}
+.chime-tape[data-motion="back"] { animation-name: chime-return; }
+@keyframes chime-step {
+  from { transform: translateY(0); }
+  72% { transform: translateY(-26.2%); }
+  to { transform: translateY(-25%); }
+}
+@keyframes chime-return {
+  from { transform: translateY(-25%); }
+  72% { transform: translateY(1.2%); }
+  to { transform: translateY(0); }
+}
+.chime-drum-lamps { z-index: 1; }
+.chime-drum-lamps > span { position: relative; }
+.chime-drum-lamps > [data-vine] {
+  background:linear-gradient(125deg,#085e4644,transparent 22%,transparent 76%,#085e462b);
+  border:1px dashed #18644699;
+  border-radius:9px;
+}
+.chime-drum-lamps > [data-vine]::before {
+  content:attr(data-vine);
+  position:absolute;
+  inset:3px auto auto 3px;
+  display:grid;
+  place-items:center;
+  width:clamp(15px,4.5vw,19px);
+  height:clamp(15px,4.5vw,19px);
+  background:#f7eac0;
+  color:#204f36;
+  border:1px solid #326448;
+  border-radius:50%;
+  font:bold 14px/1 system-ui,sans-serif;
+}
+.chime-drums[data-vine-lit] .chime-drum-lamps > [data-vine] {outline:3px solid #0f6445;outline-offset:-4px}
+.chime-drums:not([data-vine-lit]) .chime-drum-lamps > [data-vine][data-win] {outline:2px solid #ac752d;outline-offset:-4px}
+.chime-drums[data-vine-lit] .chime-drum-lamps > [data-vine]::before {background:#105e3c;color:#e4ffba;box-shadow:0 0 0 1px #f7eac0}
+.chime-winlines [data-vine-line] {stroke:#006549;stroke-width:3;stroke-dasharray:5 1.4}
+.chime-drum-lamps [data-win]:not([data-vine])::before,
+.chime-drum-lamps [data-part]::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 8px;
+}
+.chime-drum-lamps [data-win]:not([data-vine])::before {
+  border: 1px solid #a5601b;
+  box-shadow: 0 0 0 2px var(--chime-gold), inset 0 0 10px #ffc857b3;
+  animation: chime-light 520ms ease-out;
+}
+.chime-drum-lamps [data-part]::after {
+  inset: 8px;
+  border: 2px dashed var(--chime-jade);
+  box-shadow: inset 0 0 6px #4eefd268;
+}
+.chime-drums .chime-winlines {
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #a54d1d;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-dasharray: 2 3;
+  filter: drop-shadow(0 0 1px var(--chime-gold));
+  opacity: .78;
+}
+.chime-winlines polyline { animation: chime-draw 420ms ease-out; }
+@keyframes chime-draw {
+  from { stroke-dasharray: 0 100; }
+  78% { stroke-dasharray: 100 0; }
+}
+@keyframes chime-light {
+  from { background: #ffdda082; }
+  to { background: transparent; }
+}
+.chime-drums[data-quiet] :is(.chime-tape, polyline),
+.chime-drums[data-quiet] .chime-drum-lamps [data-win]:not([data-vine])::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .chime-winlines polyline, .chime-drum-lamps [data-win]:not([data-vine])::before { animation: none; }
+}
+
+/* Amber marks a device's work. Green is reserved for the target win,
+   including when a different diagonal happens to cross the center. */
+.chime-drums[data-vine-target] .chime-drum-lamps [data-part]::after {
+  inset:5px; border:2px dotted #925012; box-shadow:inset 0 0 8px #e39b3659;
+}

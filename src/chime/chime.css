@@ -1,0 +1,167 @@
+.chime-shell{display:grid;place-items:center;min-height:100dvh;background:#080f10}
+.chime,.chime-content{
+  --gold:#f0d59c;--line:#a78a53;--glass:#0b1c1a;--shade:#215043;
+  --type:"Smiley Sans","PingFang SC",system-ui,sans-serif;
+  --num:"Barlow Condensed",var(--type);color:#f5ead0;font:15px/1.45 "PingFang SC",system-ui,sans-serif;
+}
+.chime{width:100%;min-height:100dvh;position:relative;isolation:isolate;display:grid;justify-items:center;align-items:start;background:linear-gradient(#06100f5c,#091817b0),url(/art/hotel-lobby-v1.png) center 40% /cover}
+/* The lobby painting contains an ornamental second lever. Keep that
+   in the reception screen, not next to the playable handle on desktop. */
+@media (min-width:500px){
+  .chime{background:#081413}
+  .chime[data-room="0"]::before,.chime.lab::before{
+    content:"";position:fixed;inset:-22px;z-index:-1;pointer-events:none;
+    background:linear-gradient(#0b17156b,#071310a1),url(/art/hotel-lobby-v1.png) center 40% /cover;
+    filter:blur(16px)
+  }
+}
+.chime>.room-backdrop{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.6;overflow:hidden}
+.chime>.room-backdrop svg{width:100%;height:100%}
+.chime[data-core=security]{--shade:#623328}.chime[data-core=chapel]{--shade:#43365a}.chime[data-core=repair]{--shade:#244957}
+.c-frame{width:min(100%,472px);padding:max(6px,env(safe-area-inset-top)) 8px max(14px,env(safe-area-inset-bottom))}
+.c-live{height:min(100dvh,934px);min-height:610px;display:flex;flex-direction:column}
+.c-nav{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:0 0 7px}
+.c-nav button,.c-page button,.chime-content>button,.c-menu-grid button,.c-tools button,.c-mission button,.chime .c-keys button,.c-strip button,.chime .c-devices button{
+  background:linear-gradient(#243d34,#11241f);border:1px solid #968157;border-radius:6px;box-shadow:inset 0 1px #f9d69142,0 3px #050a0a;
+  color:#ffedca;padding:8px;font:1rem/1.25 var(--type);min-height:44px;touch-action:manipulation}
+.c-nav button{min-width:19%;background:#091916e6;font-size:14px}
+.c-nav button:nth-child(2){flex:1;line-height:1.1;padding:4px}
+.c-nav small{display:block;margin-top:3px;color:#dec99e;font:12px/1.1 system-ui}
+.chime[data-room="1"]{--lacquer:#285737;--gilt:#cba35e;--seam:#d6c897}
+.chime[data-room="2"]{--lacquer:#265a64;--gilt:#ad9564;--seam:#b2e0df}
+.chime[data-room="3"]{--lacquer:#57473f;--gilt:#bc9e6f;--seam:#e8cbae}
+.chime[data-room="4"]{--lacquer:#65311e;--gilt:#ac6c44;--seam:#e99565}
+.chime[data-room="5"]{--lacquer:#283e62;--gilt:#a39a87;--seam:#cadbec}
+.chime[data-room="6"]{--lacquer:#412748;--gilt:#d9a74c;--seam:#ffe4a2}
+.c-cabinet{
+  flex:1;min-height:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(44px,12vw,54px);
+  grid-template-rows:var(--crest,5%) max(56px,10.5%) max(44px,7%) minmax(155px,1fr) max(44px,7%) max(65px,12%) max(44px,7%) max(53px,10.5%);
+  gap:4px 8px;padding:4px 12px 14px;background:
+    linear-gradient(110deg,#fff2b711,transparent 40%),linear-gradient(var(--lacquer,var(--shade)),#091815 38%,#132d24 77%,var(--shade)) padding-box,
+    linear-gradient(118deg,#6c5735,#fff2bf 12%,var(--gilt,#9c7941) 23%,var(--seam,#ecce8b) 45%,#785a28 79%,#fde8b6) border-box;
+  border:6px solid transparent;border-radius:36px 36px 10px 10px;box-shadow:inset 0 0 0 2px #282415,inset 0 0 0 4px #cfad6d,inset 0 0 18px 6px #0008,0 10px 25px #000b
+}
+.c-cabinet>*{grid-column:1/-1;min-width:0}
+.c-crown{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);font:14px/1 var(--type);letter-spacing:.16em}
+.chime[data-room]:not([data-room="0"]) .c-cabinet{--crest:7.5%}
+.chime .c-crown{min-height:0;position:relative;container-type:size}
+.chime .c-crown b{white-space:nowrap;font:100% var(--type);text-shadow:0 1px 3px #000}
+.chime .c-crown .room-crown-art{position:static;height:100%;width:min(52%,248cqh);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 2px #000b)}
+.c-crown i{flex:1;max-width:25%;border-block:1px solid var(--seam,var(--gold));height:5px;transform:skew(-42deg);box-shadow:0 1px #10180e;position:relative}
+.c-crown i:after{content:"";position:absolute;inset:calc(50% - 5px) 10% auto;height:9px;border-block:1px solid var(--gilt,#ab935c)}
+.c-crown i:last-child{transform:skew(42deg)}
+.chime .c-bill,.chime .c-score{display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;padding:4px 12px;border:1px solid var(--seam,#947953);box-shadow:inset 0 4px 12px #000b;border-radius:6px;background:linear-gradient(135deg,#06110f,#172f25);text-align:left;color:var(--gold);min-height:0}
+.chime .c-bill>span{display:flex;flex-direction:column;gap:4px}
+.chime .c-bill>span:last-child{min-width:45%}
+.chime .c-bill small,.chime .c-score span{font:clamp(12px,3.5vw,15px)/1.2 var(--type)}
+.c-bill b,.c-score strong{font:clamp(23px,4.3dvh,35px)/.94 var(--num);color:#ffeab3}
+.c-bill em,.c-score em{font:65% var(--num);color:#b9b999}
+.c-bill progress{width:100%;height:7px;border:0;background:#323b2d;accent-color:#f1ce87}
+.c-bill progress::-webkit-progress-bar{background:#453e2a}
+.c-bill progress::-webkit-progress-value{background:linear-gradient(90deg,#b3843e,#ffdf8f)}
+.c-window{grid-column:1;grid-row:4;min-height:0;border:4px solid #17190f;box-shadow:0 0 0 2px #e7cd91,0 4px 8px #000a;border-radius:10px;overflow:hidden;margin:4px 1px}
+.c-keys{grid-column:1;grid-row:5;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.chime .c-keys button{padding:0;display:flex;gap:2px;align-items:center;justify-content:center;font-family:var(--num);background:linear-gradient(var(--shade),#0c1917)}
+.c-keys img{width:32px;height:32px;object-fit:contain}
+.chime .c-devices{grid-row:6;display:flex;gap:3px;margin-top:5px;background:#071411;border-block:2px solid #ac915f;min-height:0}
+.chime .c-devices button{display:flex;flex-direction:column;position:relative;justify-content:center;align-items:center;flex:1;font-size:12px;min-height:0;padding:2px;min-width:0;border-color:#90734973;background:linear-gradient(150deg,#223024,#06120f)}
+.chime .c-devices .c-core{flex:1.8;flex-direction:row;text-align:left;gap:3px;font-size:clamp(11px,3.2vw,15px)}
+.c-core small{display:block;line-height:1.5;color:#f1cb84;white-space:nowrap}
+.c-devices small{font-size:11px}
+.c-devices .installed-part-art,.c-tools .installed-part-art,.c-offers .installed-part-art{display:block;position:relative;flex-shrink:0;width:min(46px,10vw);height:60%;aspect-ratio:1}
+.c-core .installed-part-art{width:min(38%,54px);height:84%}
+.c-devices .installed-part-art svg,.c-tools .installed-part-art svg,.c-offers .installed-part-art svg{position:absolute;inset:0;width:100%;height:100%}
+.c-devices .part-art-fallback,.c-tools .part-art-fallback,.c-offers .part-art-fallback{display:none}
+.chime button[data-lit=true],.c-page button[aria-pressed=true],.chime-content button[aria-pressed=true],.chime .c-keys button[aria-pressed=true]{border-color:#ffe6a4;box-shadow:inset 0 0 14px #f9d06242,0 0 5px #ffc95763;background:#44563b;color:#fff4d8}
+.c-strip{display:flex;justify-content:space-between;align-items:center;color:#f4e6c6;gap:6px;font:clamp(12px,3.55vw,15px)/1.3 var(--type)}
+.c-strip span{max-height:100%;overflow:auto;min-width:0;text-align:right}
+.c-strip b,.c-strip button{white-space:nowrap;color:#ffde93;font-size:14px}
+.chime .pull-control{display:contents}
+.chime .lever-track{display:block;position:relative;inset:auto;grid-row:4/6;grid-column:2;width:100%;height:auto;min-height:160px;align-self:stretch;margin:3px 0;border-radius:24px;box-shadow:inset 0 2px 9px #cbb98892,0 2px 4px #0007;background:linear-gradient(90deg,#39301c,#09120e 28%,#0f1812 65%,#503d1e)}
+.chime .lever-knob{background:radial-gradient(circle at 30% 20%,#ffdfc5,#c94b46 19%,#961d31 45%,#480b16 77%,#f4a576);width:40px;height:40px;left:calc(50% - 20px);top:10px;box-shadow:0 5px 6px #000b,inset -2px -3px 5px #200b11}
+.chime .lever-shaft{top:38px;bottom:auto;height:calc(100% - 76px)}
+.chime .lever-track small{font-size:11px;bottom:17px}
+.chime .pull-button,.chime .c-gold,.chime-content button.c-gold{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;background:linear-gradient(#fff2ce,#edcf8b 55%,#dbb974);border:2px solid #ffe5a9;color:#16221e;border-radius:7px;box-shadow:inset 0 -3px #c19c5b,0 4px #705125,0 7px 4px #000b;min-height:44px;width:100%;font:1.15rem var(--type)}
+.chime .pull-button{grid-row:8;position:relative;inset:auto;height:100%;grid-column:1/-1;padding:3px}
+.chime .pull-button strong{font:clamp(19px,3.3dvh,28px)/1 var(--type);letter-spacing:.08em;color:#13221d}
+.chime .pull-button small{color:#354338;font-size:12px}
+.chime .pull-button:disabled{opacity:.92}
+/* The app-wide dark hover otherwise removes the gradient but leaves
+   dark inner text, including on touch devices that latch :hover. */
+.chime :is(.pull-button,.c-gold):hover:not(:disabled),
+.chime-content button.c-gold:hover:not(:disabled){
+  color:#13221d;border-color:#ffedbd;background:linear-gradient(#fff5d9,#f7d997 55%,#e2bf77)
+}
+.chime .c-score:disabled,.chime .c-bill:disabled,.chime .c-devices button:disabled,.chime .c-nav button:disabled{opacity:1}
+.chime .installed-part-art > svg,.chime-content .installed-part-art > svg{opacity:1}
+.chime .c-keys button:disabled{opacity:.72}
+.chime .pull-button-indicator{display:none}
+.c-page{background:linear-gradient(155deg,var(--shade),#0a1916 42%);padding:15px 14px 24px;border:4px double #c2a465;border-radius:18px;display:grid;gap:12px}
+
+.c-warn{font-size:14px;color:#ffcc83}
+
+.c-print small{font:14px/1.6 var(--num);color:var(--gold);letter-spacing:.14em}
+.c-note,.c-offers button{background:#f3e4bd;color:#1a2a21}
+.c-note{padding:12px 14px;margin:0;border-radius:3px 12px 12px 12px}
+.c-offers,.chime-content,.c-tools,.c-mission{display:grid;gap:8px}
+.c-offers button{display:flex;align-items:center;text-align:left;gap:12px;padding:10px;border:1px solid #e9d3a2;background:linear-gradient(120deg,#fff4d5,#d5be85);font:14px/1.4 system-ui;color:#18291f}
+.c-offers b{display:block;font:19px var(--type)}
+.c-offers button i{margin-left:auto;font-size:24px}
+.c-offers .installed-part-art,.c-tools .installed-part-art{width:46px;height:46px}
+.c-ticket-picker,.c-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.c-ticket-picker button b{display:block;font:20px var(--num)}
+.c-choices{grid-template-columns:1fr 1fr}
+.c-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.help-content .chime-content .inline-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin:0;cursor:pointer}
+.help-content .chime-content .inline-check input[type=checkbox]{margin:0;width:21px;height:21px;accent-color:#deba72}
+.chime-content .c-audio-options summary{padding:12px 6px;border-block:1px solid #9c895a61;font:17px/1.25 var(--type);color:#f7ddad;cursor:pointer}
+.chime-content .language-selector button{min-height:44px}
+.c-choices button,.c-part,.c-facts{display:flex;align-items:center;gap:8px}
+.c-part,.c-mission,.c-statement,.c-facts{padding:10px;border-block:1px solid #9c895a61;background:#0715117a}
+.c-mission p,.c-facts p,.c-part p,.c-tools p{color:#ded4bb;font-size:14px;line-height:1.5;margin:0}
+.c-statement p{display:flex;justify-content:space-between;margin:0;padding:5px}
+.c-print{border:1px solid #d6ae72;border-radius:14px;padding:15px;background:radial-gradient(circle at right bottom,#91854966,transparent 66%),repeating-linear-gradient(60deg,#264838,#264838 5px,#213f33 5px,#213f33 6px);box-shadow:0 5px 12px #0007}
+.c-mini{display:flex;flex:0 0 88px;padding:4px;gap:1px;background:#e8d5a5;border-radius:5px}
+.c-mini>span{flex:1;display:grid}
+.c-mini img{width:25px;height:23px;display:block;object-fit:contain}
+.c-paytable{display:flex;justify-content:space-around;text-align:center}
+.c-paytable img{width:40px;display:block}
+.chime .c-error{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#6f281f;padding:2px 6px;font-size:13px}
+.chime .c-error button{min-height:44px;white-space:nowrap;color:#321d0d;border:0;background:#fff0be;padding:6px}
+.c-live:has(.c-error){min-height:670px}
+@media (max-height:680px){.chime[data-room]:not([data-room="0"]) .c-cabinet{--crest:5.4%}}
+/* A short phone still gets a full throw and 44px controls. Only the
+   decorative crown yields; unusually large safe areas can still scroll. */
+@media (max-height:609px){
+  .chime .c-live:not(:has(.c-error)){
+    padding-block:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));
+    min-height:calc(556px + max(4px,env(safe-area-inset-top)) + max(8px,env(safe-area-inset-bottom)));
+  }
+  .c-live .c-nav{padding-bottom:4px}
+  .chime .c-live .c-cabinet{row-gap:2px;border-width:4px;padding:2px 9px 10px}
+}
+@media (max-height:587px){
+  .chime[data-room] .c-live .c-cabinet{--crest:0px;border-radius:14px 14px 10px 10px}
+  .chime .c-live .c-crown{visibility:hidden;overflow:hidden}
+}
+.chime[data-reduce] *{animation:none!important;transition:none!important}
+
+/* Keep the key press beside the ticket picker. Itemized evidence follows it. */
+.c-page:is([data-page="bill"],[data-page="paid"]){gap:9px;padding:10px 12px 22px}
+.c-bill-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 9px;gap:2px 15px}
+.c-bill-totals>*{grid-column:1/-1}
+.c-bill-totals>p:nth-child(-n+2){grid-column:auto}
+.c-bill-totals p{padding:2px 0;gap:6px;font-size:14px}
+.c-bill-totals b{color:#ffdf9b;font:19px/1.2 var(--num)}
+.c-page[data-page="bill"] .c-ticket-picker button{padding:3px 5px;font:15px/1.1 var(--type);min-height:46px}
+.c-page[data-page="bill"] .c-ticket-picker button b{display:inline-block;margin-left:7px}
+.c-page[data-page="bill"] .c-ticket-picker .cl-medal{display:block;line-height:1.2;margin:2px 0}
+.c-page[data-page="bill"] .c-visit{gap:6px 10px;grid-template-columns:70px minmax(0,1fr);padding-bottom:6px}
+.c-page[data-page="bill"] .c-visit p{line-height:1.4}
+.c-page[data-page="bill"] .ck-proof{padding:0}
+
+.chime-content .c-motion-caption{display:block;font:14px/1.4 system-ui;color:#ead7af;margin:0 0 10px}
+.chime[data-light] .c-devices.clockwork .cw-asset,
+.chime[data-light] .c-devices.clockwork button[data-lit] .cw-asset{filter:none}
+.chime[data-light] .c-keys button img{filter:none}
+.chime[data-light] .c-cabinet .c-score strong{animation:none}

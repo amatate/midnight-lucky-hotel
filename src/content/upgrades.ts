@@ -177,8 +177,8 @@ export const UPGRADES = {
     id: "midnight-bell",
     name: "午夜钟声",
     kind: "part",
-    route: "chapel",
-    tags: ["chapel", "bell", "wild", "transform", "reevaluate"],
+    route: "neutral",
+    tags: ["neutral", "bell", "wild", "transform", "reevaluate"],
     candidateRoles: ["synergy", "pivot"],
     requires: always
   },

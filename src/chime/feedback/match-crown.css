@@ -1,0 +1,77 @@
+/* The cabinet already supplies the two gilt wings and size containment. */
+.c-crown:has(> .match-crown) { gap:4px; }
+.match-crown {
+  --brim:linear-gradient(115deg,#855332,#f6d592 18%,#c49656 28%,#fff0ba 57%,#ae7b44 78%,#ffdfa0);
+  --lip:polygon(0 26%,3% 26%,3% 13%,8% 13%,10% 0,90% 0,92% 13%,97% 13%,97% 26%,100% 26%,
+    100% 74%,97% 74%,97% 87%,92% 87%,90% 100%,10% 100%,8% 87%,3% 87%,3% 74%,0 74%);
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  flex:0 0 auto;
+  width:min(calc(100% - 28px),332px);
+  height:min(100%,46px);
+  padding:0 clamp(8px,3.5cqw,13px);
+  font:oblique 400 clamp(12px,min(4.5cqw,42cqh),16px)/1 var(--type);
+  letter-spacing:0;
+  text-shadow:0 1px 2px #000;
+  white-space:nowrap;
+  color:#ffedc2;
+  pointer-events:none;
+  filter:drop-shadow(0 2px 1px #0a0705aa);
+}
+.match-crown::before,.match-crown::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  clip-path:var(--lip);
+  background:var(--brim);
+}
+.match-crown::after {
+  inset:2px;
+  background:linear-gradient(111deg,transparent 19%,#fef1ba0f 20% 28%,transparent 29%),
+    linear-gradient(#181512,#353029 16%,#151612 49%,#0b0e0d 50%,#211f19 87%,#090a08);
+}
+.match-crown-side {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(4px,1.7cqw,7px);
+}
+.match-crown-side strong {
+  position:relative;
+  min-width:2.55em;
+  text-align:center;
+  padding-block:.04em .1em;
+  font:600 clamp(16px,min(6.15cqw,67cqh),23px)/1 var(--num);
+  font-variant-numeric:tabular-nums;
+  color:#fff0c8;
+  border-radius:3px;
+  background:linear-gradient(#070907,#252721 24%,#161a14 49%,#10140e 51%,#1e211c 75%,#080906);
+  box-shadow:0 0 0 1px #070703,0 0 0 2px #b18a57,inset 0 2px 3px #000b;
+}
+.match-crown-side strong::after {
+  content:"";
+  position:absolute;
+  inset:50% 0 auto;
+  height:1px;
+  background:#0b090837;
+  border-inline:3px solid #916f46;
+}
+.match-crown-event {
+  color:#fbd88c;
+  padding-inline:.35em;
+  border-inline:1px solid #ab8959;
+}
+.match-crown-ribbon { position:relative; isolation:isolate; color:#fff2cf; }
+.match-crown-ribbon::before {
+  content:"";
+  position:absolute;
+  inset:-.23em -.35em;
+  z-index:-1;
+  background:linear-gradient(150deg,#751620,#cf4232 43%,#8b1622 71%,#b42e20);
+  border-block:1px solid #ee9671;
+  clip-path:polygon(0 0,100% 0,92% 100%,0 100%,7% 50%);
+}

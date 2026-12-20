@@ -1,5 +1,7 @@
 import type { Effect, LineWin, PartId, PartInstance, ResolveContext, ResolveSignal } from "@/core/types";
 import { readAuthorizedChapelPart } from "@/core/settlement";
+import { evaluateBaseWins } from "@/core/paylines";
+import { BASE_PAYTABLE } from "@/content/base-machine";
 
 const CHAPEL_PART_IDS = new Set<PartId>(["votive-candle", "omen-collector", "triple-blessing", "midnight-bell", "martyr-coin"]);
 
@@ -18,6 +20,12 @@ function repeatedPayout(amount: number, count: number): readonly Effect[] {
 }
 
 function omenCollector(part: PartInstance, context: ResolveContext, signal: ResolveSignal): readonly Effect[] {
+  if (part.id === "omen-collector" && signal.type === "GRID_ACCEPTED"
+    && context.state.pendingSpin && !context.state.pendingSpin.isFree
+    && !evaluateBaseWins(context.grid, BASE_PAYTABLE).some(win => win.symbol === "seven")
+    && readAuthorizedChapelPart(context)?.claimTrigger("omen-collector-charge")) {
+    return [{ type: "CHANGE_OMEN", amount: 1 }];
+  }
   if (
     part.id !== "omen-collector" ||
     signal.type !== "LINE_AWARDED" ||
@@ -31,10 +39,12 @@ function omenCollector(part: PartInstance, context: ResolveContext, signal: Reso
   return [
     {
       type: "ADD_PAYOUT",
-      amount: omen * (part.level === 1 ? 0.5 : 1) * context.currentBet,
+      amount: omen * part.level * context.currentBet,
       source: "part"
     },
-    { type: "CHANGE_OMEN", amount: -omen }
+    { type: "CHANGE_OMEN", amount: -omen },
+    ...(omen >= 3 && context.state.pendingSpin && !context.state.pendingSpin.isFree
+      ? [{ type: "GRANT_FREE_SPIN" as const, count: 1 }] : [])
   ];
 }
 

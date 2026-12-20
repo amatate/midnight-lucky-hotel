@@ -1,0 +1,81 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { WeldChallenge } from "@/chime/lesson/WeldChallenge";
+
+const button=(name:RegExp|string)=>screen.getByRole("button",{name});
+const click=(name:RegExp|string)=>fireEvent.click(button(name));
+
+afterEach(()=>{cleanup();vi.restoreAllMocks();});
+
+describe("Missing 30 · c10 / 913004",()=>{
+  it("tracks the old weld, not the factory Wild, through the 60 → 30 → 60 comparison",()=>{
+    const set=vi.spyOn(Storage.prototype,"setItem");
+    const remove=vi.spyOn(Storage.prototype,"removeItem");
+    const close=vi.fn();
+    const {container}=render(<WeldChallenge english reduce onClose={close}/>);
+    const score=screen.getByLabelText("Score");
+    const lines=()=>Array.from(container.querySelectorAll("polyline[data-line]"),n=>n.getAttribute("data-line"));
+    expect(container.querySelectorAll("img[src$='-v2.webp']")).toHaveLength(9);
+    expect(container.querySelector("[data-part]")).toHaveAttribute("data-cell","1-0");
+    expect(score).toHaveTextContent(/^0$/);
+    expect(lines()).toEqual([]);
+    click(/↑ Left/);
+    expect(score).toHaveTextContent(/^60$/);
+    expect(lines()).toEqual(["top","diagonal-down"]);
+    expect(screen.getByText("Lines").parentElement).toHaveTextContent("36");
+    expect(screen.getByText("Encore").parentElement).toHaveTextContent("12");
+    expect(screen.getByText("Night cart").parentElement).toHaveTextContent("12");
+    click(/Compare/);
+    expect(score).toHaveTextContent("60 → 30");
+    expect(lines()).toEqual(["diagonal-down"]);
+    expect(button(/Reel 2: Bell/)).toBeVisible();
+    expect(button(/Reel 3: Wild/)).toBeVisible();
+    expect(container.querySelectorAll("[data-loss]")).toHaveLength(2);
+    expect(screen.getByText("Night cart").parentElement).toHaveTextContent("12");
+    expect(screen.getByText(/Top line −18 and Encore −12/)).toBeVisible();
+    click("Restore the welded Wild");
+    expect(score).toHaveTextContent(/^60$/);
+    expect(button(/Reel 2: Wild/)).toBeVisible();
+    expect(lines()).toEqual(["top","diagonal-down"]);
+    click("Done");
+    expect(close).toHaveBeenCalledOnce();
+    expect(set).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  });
+  it("always starts each nudge on the same ticket and does not credit the old weld for other moves",()=>{
+    const {container}=render(<WeldChallenge english reduce onClose={()=>{}}/>);
+    const score=screen.getByLabelText("Score");
+    click(/Reel 2/);
+    expect(score).toHaveTextContent(/^24$/);
+    expect(container.querySelector("[data-part]")).toBeNull();
+    click(/Compare/);
+    expect(score).toHaveTextContent("24 → 24");
+    expect(screen.queryByText("Done")).toBeNull();
+    click(/↑ Right/);
+    expect(score).toHaveTextContent(/^54$/);
+    click(/Compare/);
+    expect(score).toHaveTextContent("54 → 54");
+    expect(container.querySelector("[data-loss]")).toBeNull();
+    click(/Reel 1/);
+    expect(score).toHaveTextContent(/^60$/);
+    expect(container.querySelectorAll("[data-motion=up]")).toHaveLength(0);
+    click("Reset");
+    expect(score).toHaveTextContent(/^0$/);
+    expect(button("Reset")).toBeDisabled();
+    expect(container.querySelector("[aria-pressed=true]")).toBeNull();
+  });
+  it("supports a single upward swipe and retries in Chinese",()=>{
+    const {container}=render(<WeldChallenge english={false} reduce={false} onClose={()=>{}}/>);
+    const left=button(/第1轮/);
+    fireEvent.pointerDown(left,{isPrimary:true,button:0,pointerId:1,clientX:50,clientY:160});
+    fireEvent.pointerUp(left,{pointerId:1,clientX:50,clientY:80});
+    fireEvent.click(left,{detail:1});
+    expect(container.querySelectorAll("[data-motion=up]")).toHaveLength(1);
+    expect(screen.getByLabelText("本次得分")).toHaveTextContent(/^60$/);
+    click(/把旧星换回铃/);
+    expect(button("完成")).toBeEnabled();
+    click("重试");
+    expect(screen.getByText(/标准房第 6 转/)).toBeVisible();
+    expect(button("返回")).toBeEnabled();
+  });
+});

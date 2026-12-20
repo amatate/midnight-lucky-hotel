@@ -255,7 +255,7 @@ describe("dispatchCommand", () => {
         service: initial.serviceCandidates[1],
         commandHistory: [{ type: "SELECT_SERVICE", serviceId: initial.serviceCandidates[1] }]
       }),
-      events: [expect.objectContaining({ type: "STARTER_GRANTED", partId: "cherry-press", sequence: 1 })]
+      events: [expect.objectContaining({ type: "STARTER_GRANTED", partId: "midnight-bell", sequence: 1 })]
     });
     expect(initial.phase).toBe("CHOOSING_SERVICE");
 

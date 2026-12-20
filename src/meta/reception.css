@@ -1,3 +1,13 @@
+.reception button.lobby-chime-entry{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;text-align:left;margin:12px 0;padding:10px 18px;border:3px double #ffefc1;border-radius:7px;background:linear-gradient(115deg,#faebc6,#cda965);color:#152a21;box-shadow:0 4px #70532a}
+.lobby-chime-entry small{font:12px "Barlow Condensed",sans-serif;letter-spacing:.15em}.lobby-chime-entry strong{grid-column:1;font:23px "Smiley Sans",sans-serif}.lobby-chime-entry span{grid-column:2;grid-row:1/3}
+@media(min-width:760px){.reception[data-section="lobby"] .lobby-arrival:has(.lobby-chime-entry){grid-template-areas:"npc chapter" "npc actions"}.lobby-chime-entry{grid-area:chapter}}
+.frontdesk.reception .lobby-playdesk .lobby-classic-entry {order:-1;margin:0}
+.frontdesk.reception .lobby-older {margin:2px 0 12px; border-top:1px solid #c6b48e44; padding-top:12px}
+.reception .lobby-older h3{font-size:.78rem;letter-spacing:.1em;text-align:center;color:var(--reception-gold);margin:0 0 8px}
+.reception .lobby-older .reception-next-goal{margin-top:8px}
+.lobby-chime-entry span { max-width:8em; font-size:.85rem; line-height:1.35; text-align:right; text-wrap:balance; }
+.lobby-chime-entry span i { font-style:normal; white-space:pre; }
+.lobby-chime-entry:lang(en) strong { font:600 clamp(1.16rem,5.6vw,1.4rem)/1.08 "Barlow Condensed",sans-serif; text-wrap:balance; }
 /* A mobile game reception, not a landing-page stack. The cabinet renderer is untouched. */
 .app-shell.frontdesk-shell:has(.reception) { max-width: 1000px; overflow: clip; }
 .frontdesk.frontdesk-scene.reception {
@@ -61,3 +71,18 @@
 @media (max-height: 700px) and (max-width: 759px) { .reception .concierge-stage { height: 200px; }.reception .concierge-stage > .mio-bust { width: 200px; }.reception .concierge-scene-copy { padding-top: 16px; } }
 @media (max-width: 359px) { .frontdesk.frontdesk-scene.reception .frontdesk-heading h1, .frontdesk.frontdesk-scene.reception:lang(en) .frontdesk-heading h1 { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { .reception *, .guest-reward * { animation: none !important; transition: none !important; } }
+
+/* Leave the story key above the fixed desk tabs on short phones.
+   Shrink the arch, never the language or dialogue touch targets. */
+@media (max-height:660px) and (max-width:759px) {
+  .frontdesk.reception[data-section=lobby] .frontdesk-heading { margin-bottom:6px; }
+  .reception[data-section=lobby]:lang(en) .hotel-sign { display:none; }
+  .reception .concierge-stage { height:clamp(143px,calc(62svh - 206px),200px); }
+  .reception .concierge-stage > .mio-bust { width:clamp(152px,calc(57svh - 167px),200px);right:-8px; }
+  .reception .concierge-scene-copy { padding-top:10px; }
+  .reception .concierge-scene-copy :is(p,h2) { margin-bottom:6px; }
+  .reception .concierge-scene-copy h2 { line-height:1.35; }
+  .reception .concierge-dialogue { padding-block:9px 3px; }
+  .reception .concierge-dialogue > p { margin-block:5px 1px;line-height:1.5; }
+  .reception button.lobby-chime-entry { padding:9px 12px; }
+}

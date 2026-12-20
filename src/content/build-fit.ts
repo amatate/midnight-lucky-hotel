@@ -22,8 +22,8 @@ export function getBuildFit(state: RunState, id: UpgradeId): BuildFit {
     return { kind: "setup", text: "还缺樱桃线：有转轮没有樱桃或百搭，先补图案再装樱桃部件。" };
   if (id === "lemon-infection" && !everyReelHas("lemon")) return { kind: "setup", text: "感染也要先中奖：先让三个转轮都能接上柠檬线。" };
   if (id === "midnight-bell" && !everyReelHas("bell")) return { kind: "setup", text: "先补铃铛线：钟声需要铃铛中奖，而且线上要有真正的铃铛。" };
-  if (id === "scrap-magnet" && !state.reels.every((strip) => strip.includes("crack")))
-    return { kind: "setup", text: "尚缺裂纹：三条转轮都要有实际裂纹，才可能组成回收连线。" };
+  if (id === "scrap-magnet" && physicalCount("crack") < 2)
+    return { kind: "setup", text: "还缺回收材料：至少要有两处实体裂纹；不必在不同转轮或同一条线上。" };
   if (id === "votive-candle" && state.omen === 0 && state.service !== "chapel")
     return { kind: "setup", text: "先获得恶兆；只有烛台，还不能点烛兑现。" };
   if (id === "artificial-crack" && state.reels.flat().filter((s) => s === "crack").length >= 3 && !owns("scrap-magnet"))

@@ -130,13 +130,4 @@ export function entryBlock(entry: ActionEntry): string {
   return entry.afterHoursLevel > 0 ? "加班第 " + entry.afterHoursLevel + " 段" : "第 " + entry.shift + " 班";
 }
 
-export function downloadText(filename: string, content: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type: "application/json;charset=utf-8" }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1_000);
-}
+export { downloadText } from "./download-text";

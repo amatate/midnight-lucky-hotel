@@ -1,0 +1,46 @@
+/* CoinBurst measures the border box. Escape the cabinet's grid columns
+   and include its 6px rim (4px in the short-phone layout). */
+.chime .c-cabinet > .chime-prize {
+  position:absolute;
+  grid-area:auto;
+  inset:-6px;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:3;
+}
+@media (max-height:609px) {
+  .chime .c-live .c-cabinet > .chime-prize { inset:-4px }
+}
+
+/* The streak goes behind the digits, not over the amount or task. */
+.chime .c-cabinet[data-coin-cabinet] :is(.c-score,.c-bill) > * { z-index:4 }
+.chime-prize .coin-particle {
+  /* Last delay is 126ms. All coins land within the 620ms ordinary bank. */
+  animation-name:chime-cash;
+  animation-duration:470ms;
+  animation-timing-function:cubic-bezier(.26,.48,.48,1);
+  --fan:calc((var(--coin-apex-x) - (var(--coin-start-x) + var(--coin-end-x)) * .5) * 5.4);
+  border:1px solid #8a551c;
+  background:radial-gradient(circle at 36% 27%,#fffbdf 3%,#f6d174 36%,#b57123 75%);
+  box-shadow:inset 0 0 0 1px #ffeeb0,0 1px 2px #381705a6,0 0 4px #efbe5a73;
+}
+/* Fan out over the reel glass, not above the room total. The two
+   planes of the spun brass are visible as it turns edge-on. */
+@keyframes chime-cash {
+  0% {opacity:0;transform:translate3d(var(--coin-start-x),var(--coin-start-y),0) scale(.6)}
+  15% {opacity:1}
+  39% {
+    transform:translate3d(calc(var(--coin-start-x) + var(--fan)),calc(var(--coin-start-y) * .65 + var(--coin-end-y) * .35),0)
+      rotate(var(--coin-mid-rotation)) scaleX(.43);
+  }
+  77% {opacity:.96;transform:translate3d(calc(var(--coin-apex-x) + var(--fan) * .67),calc(var(--coin-end-y) + 29px),0)
+      rotate(var(--coin-rotation)) scaleX(1)}
+  100% {opacity:0;transform:translate3d(var(--coin-end-x),var(--coin-end-y),0) scale(.55)}
+}
+@media (max-width:360px) {
+  .chime-prize .coin-particle { width:10px;height:10px;margin:-5px 0 0 -5px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .chime-prize { display:none }
+}

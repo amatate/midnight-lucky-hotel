@@ -163,7 +163,7 @@
 .fixture-targets button[aria-pressed="true"] { color: #132219; background: linear-gradient(#f2e3bb, #c5ae7b); transform: translateY(1px); }
 .fixture-targets button[aria-pressed="true"]:hover { color: #132219; background: #e5d2a1; }
 .help-content .service-fixture > button:not(.help-trigger) { min-height: 48px; color: #152119; background: #dfcc9f; border-color: #ecdbb3; }
-.help-content button:disabled { opacity: 1; color: #bdb59f !important; background: #27312a !important; border-color: #685f4b; }
+.help-content button:disabled:not(:where(.cs-reader *)) { opacity: 1; color: #bdb59f !important; background: #27312a !important; border-color: #685f4b; }
 .fixed-console button:active:not(:disabled), .fixture-targets button:active { transform: translateY(2px); }
 .fixed-console button:focus-visible, .help-window button:focus-visible { outline: 2px solid #f5e7c4; outline-offset: 2px; }
 @media (max-height: 700px) {

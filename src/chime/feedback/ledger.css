@@ -1,0 +1,102 @@
+.c-facts.cl-slip {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px;
+  border: 0;
+  border-top: 3px double #b7985a;
+  border-bottom: 3px double #b7985a;
+  border-radius: 4px;
+  background: linear-gradient(110deg,#f9edcf,#f9f2db 48%,#ecdab0);
+  box-shadow: 0 2px 4px #0005;
+  color: #223528;
+  font: 14px/1.4 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cl-stamp { display:flex; align-items:center; gap:12px; min-width:0; }
+.cl-stamp > div:last-child { display:grid; min-width:0; }
+.cl-stamp .c-mini { border:1px solid #9c7f4a; box-shadow:inset 0 1px 4px #74461733; }
+.cl-stamp b { color:#654828; }
+.cl-stamp [data-take] {
+  width:fit-content; padding:0 5px; color:#833b20; font-weight:700;
+  font-size:13px; border:1px solid currentColor; border-radius:2px;
+}
+.cl-stamp [data-take=reply] { color:#12523e; }
+.cl-stamp strong { color:#16543d; font:23px/1.25 var(--num); }
+.cl-row { display:flex; justify-content:space-between; align-items:baseline; gap:6px; color:#3f4637; }
+.cl-stamp + .cl-row { border-top:1px dashed #967a49; padding-top:6px; margin-top:3px; }
+.cl-row strong { flex-shrink:0; color:#134532; font:18px/1.15 var(--num); }
+.cl-slip > small { color:#574830; font-size:13px; }
+.cl-try { font:15px/1.3 var(--type); color:#f0d59c; }
+.c-sample { scroll-margin-block:16px; display:grid; min-width:0; gap:8px; }
+.c-sample > p, .c-sample > small { margin:0; font-size:14px; }
+.c-sample .cl-replace { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+.c-sample .cl-replace button { padding:4px 8px; font-size:14px; }
+.c-sample .c-gold { margin-bottom:5px; }
+.c-sample .cl-next { border-inline-start:2px solid #d1b577; padding:3px 9px; color:#eee4ca; line-height:1.45; }
+.cl-next b,.cl-alternative { color:#ffe1a1; }
+.cl-alternative { display:block; font:14px/1.4 system-ui,sans-serif; }
+.cl-stars { display:flex; gap:5px; }
+.cl-stars button { flex:1; font-size:14px; }
+.c-ticket-picker button .cl-medal {
+  display:block; width:fit-content; margin:3px auto 0; border-block:1px solid currentColor;
+  font:600 12px/1.45 system-ui,sans-serif; color:#ffdc89; letter-spacing:0;
+}
+.c-ticket-picker button .cl-medal[data-task=true] { color:#b2f0cd; }
+.c-tools .cl-status { display:block; color:#aee9c6; font-size:14px; line-height:1.5; }
+.c-tools .cl-spare { display:block; font:14px/1.4 system-ui,sans-serif; color:#eeddbc; }
+.c-tools .c-part > div { min-width:0; }
+.c-tools .c-part button { margin:6px 4px 0 0; font-size:14px; }
+.c-tools .c-choices button { min-width:0; padding:4px; font-size:15px; overflow-wrap:anywhere; }
+.c-tools .c-choices .installed-part-art { width:36px; height:36px; }
+.c-tools h3 { margin:8px 0 0; }
+.c-tools .c-part p { margin-top:3px; }
+.c-page .c-offers button:hover:not(:disabled):not([aria-pressed=true]) {
+  background:linear-gradient(125deg,#fff4d4,#e8d295);
+  color:#19291f;
+}
+
+.cp-gross{display:flex;justify-content:space-between;align-items:baseline;gap:2px 6px;flex-wrap:wrap;color:#574324;}
+.cp-gross strong{color:#095033;font:23px/1.1 var(--num);}
+.cp-gross strong[data-less],.cp-receipt .cp-lost{color:#8b2f19}
+.cp-proof .cp-sum{color:#1c544b;}
+.cp-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+.c-page .cp-tabs button {min-height:46px;padding:3px 0;border:1px solid #a5834f;box-shadow:none;border-radius:4px;
+ background:#ebd8b4;color:#5a4328;font:14px/1.25 var(--type);}
+.c-page .cp-tabs button[data-changed]{border-color:#185347}
+.c-page .cp-tabs button[aria-pressed=true]{background:#173832;color:#ffeaaa;}
+.cp-tabs button span{display:block;white-space:nowrap;}
+.cp-receipt{display:grid;gap:4px;}
+.cp-proof .cl-stamp>div:last-child{line-height:1.3}
+
+/* Brass inventory tags: comparison stamps belong to the old slips,
+   never to the balance or the upcoming round. */
+.cl-try:has(>b){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 6px}
+.cl-try>span{font:13px system-ui;color:#f5e7c7}
+.c-offers[data-trial] button{gap:8px;padding:9px 10px;font-size:14px;line-height:1.38}
+.cf-tag{flex:1;min-width:0;display:grid;gap:3px}
+.cf-tag>span:first-child{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.cf-tag small{font:700 12px/1.4 system-ui;white-space:nowrap;border-bottom:1px dotted currentColor;color:#68502b}
+.cf-tag [data-ink=jade]{color:#0a5638}
+.cf-tag [data-ink=rust]{color:#852f1c}
+[aria-pressed=true] .cf-tag small{color:#fff1ca}
+[aria-pressed=true] .cf-tag [data-ink=jade]{color:#aeffcc}
+[aria-pressed=true] .cf-tag [data-ink=rust]{color:#ffccb4}
+.cf-rule{font:14px/1.5 system-ui;color:#f7ebcc}
+.cf-rule b{color:#ffdb88}
+.cf-rule strong{display:block;color:#ffbc92}
+.cf-bill{border:1px solid #ad8b52;border-radius:5px;background:linear-gradient(120deg,#233e33,#122520);color:#ffe1a4}
+.cf-bill summary,.cf-line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cf-bill summary{min-height:48px;list-style:none;padding:6px 10px;cursor:pointer}
+.cf-bill summary::-webkit-details-marker{display:none}
+.cf-bill summary small{display:block;font:13px/1.4 system-ui;color:#f5e7c7}
+.cf-bill summary span:last-child,.cf-line b{white-space:nowrap}
+.cf-bill summary strong{color:#b9f6c8}
+.cf-bill summary strong[data-less]{color:#ffbea5}
+.cf-bill summary i{font:20px/1 var(--type);display:inline-block}
+.cf-bill[open] summary i{transform:rotate(90deg)}
+.cf-bill>div{border-top:1px dashed #ba9d68;padding:9px 10px;color:#f4ebd5;font:14px/1.4 system-ui;display:grid;gap:5px}
+.cf-bill>div>b,.cf-line b{color:#ffda90}
+.cf-line:last-of-type{border-top:1px solid #9c8351;padding-top:4px}
+@media(max-width:345px){.c-offers[data-trial] button{gap:5px;padding:8px}.c-offers[data-trial] .installed-part-art{width:36px;height:36px}.cf-tag b{font-size:17px}}

@@ -22,7 +22,79 @@ curved 3D reels and a physical coin tray, without upgrades or hotel goals.
 
 <img src="docs/media/mobile-ui-audit-2026-09-26/implemented-house.png" alt="Chinese-language cabinet: nine reel cells, five part slots and a pull lever" width="390" />
 
+## [The Thirteenth Chime](https://amatate.github.io/midnight-lucky-hotel/?mode=chime&lang=en) · December 20, 2026
+
+**Your first notch.** Choose The Thirteenth Chime → Check in. Earn 32 points in six spins; each set of three shares one notch. Tap a reel to try, then tap again to commit or Cancel to restore the original stop. At the break, test fittings on the old slips for free. On your bill, expand the new part to see when it fired and whether it actually helped on spins 4–6.
+
+**Bank & spin.** Most prizes count up as the next spin starts. A win worth at least four tickets holds for half a second. Watch the reel keys for the breakdown and the strip for the change to your room total. Even a miss can charge the machine. Tap the score for a receipt. Reduce motion skips the pause.
+
+**Mio’s carbon copy.** Miss the room after playing every ticket? Tap **Try it** on the bill. Move the one notch between the last three slips or change the core at the last fitting. Compare the meters and payouts on those very same stops. Practice changes nothing. Confirming a rebooking uses your pass and deals new tickets.
+
+**Garden · Akane’s pencil match.** Try any core before the first Garden spin. Akane takes the highest score; find a different move that wins on green and fires a device on the same slip. A +0 charge counts. Practice costs nothing. Gold fits your chosen core, while tapping the green grid turns the actual vine immediately. Tap the room name to practice again before spinning. You still need 220 points in the room.
+
+**Repair · Rika’s work order.** Nudge in a bell for a one-spin Wild, or match bells for a lasting weld. Tap **Weld log** by the score to compare the exact same move with one star removed. The original result, trial and actual score are separate. On a later spin, open Room ledger → Compare welds.
+
+**Across the glass.** In The Thirteenth Chime, choose Menu → Akane · Win with ten less. Pick a slip and nudge one reel: can you bank at least 50 on all three? Practice never spends tickets or changes your bill. In Skyline, compete on your best spin or the number of spins worth 50 or more. Switch once at halftime. Akane cannot see the next spin. Open her scorebook to replay finished rounds. You don’t need to beat her to go upstairs.
+
+**Panorama · Night post.** Each row and diagonal lights its own window. Bank two different lines and cover the fee to go upstairs. Repeat wins still pay. Four windows earn the Moon stamp, five the Dawn stamp. Try another slip at checkout: the street stays lit, but the gold follows the lines on that slip. No line? You get a crescent.
+
+**Fitting a part.** The workshop replays your last three spins in order. Check the total, then tap a slip to see where you earned more or lost a line. This costs nothing and never predicts the next round.
+
+**Garden Room.** Win on the marked diagonal and trigger a core or part on the same spin. Even one scoop of jam counts. If a swipe would break an unbanked pair of lights, it previews first. Cancel to keep both or swipe that reel again to commit. Gold lights show the spin you banked. Turn the vine before the first spin or at a break. Turning it in a replay never changes the real setting.
+
+**One notch, three spins.** Tap **Try it** on a character’s invitation at a break. Replay your last three spins on a different core. Pick a slip and nudge a reel, or ring a charged bell on a 7. Spend the notch on another slip to move it. Solving the puzzle can pay less: compare the totals before fitting. The trial costs nothing and never changes your bill. You can still choose a part or switch back before leaving.
+
+In the Gramophone Suite, bank a spin of at least 60 and **Record** it. The first later spin to match or beat it is the answer. Emboss any spin you like: **Hear both** in Celeste’s letter still plays the two you earned.
+
+Choose two Royal tasks before your first spin. Borrowed patterns on a short stay don't count as keys. After payment, turn the key over to see both seals. Open the suite for the live take; switch to your arrangement if it differs. At the desk, join Mio on the last chime or let her ring it alone. Both lead to the full ending.
+
+**Room ledger → Remix** lets you try another core or nudge on any banked ticket. Only that spin changes in the preview. The checkout slip links to your best spin in the room and lets you pick a core for the next stay. Try three fresh boards in Akane's challenge inside **Core puzzle**.
+
+Audition a spin before you pay, then tap the embossed key to read a note about your play. Each room keeps two takes at most: the ♪ take in your song, and a spare slot for a different print. Reprinting the same song take keeps the spare. Switch takes in **Singing keys** without changing the bag or the next spin.
+
+**Duets.** If the downstairs key shows an untouched spin, score upstairs by nudging a reel or ringing the bell. If you spent a notch downstairs, score without one. At the bill, try a ♪ spin. Matching center symbols add a ♬ unison chime. Choose the spin you want to remember: the room total never changes and a duet is optional.
+
+**Menu → Lightweight reels** keeps the staggered stops and bounce without 3D or flying coins. Sustained slow frames trigger a temporary switch after the reels stop. Only your manual preference travels with a device export.
+
+Select **The Thirteenth Chime** in the lobby or [play the story directly](https://amatate.github.io/midnight-lucky-hotel/?mode=chime&lang=en). Your original hotel game stays separate. One notch per three tickets: tap a reel to preview a nudge, tap again to commit, or swipe up. Fit parts or edit a strip at breaks. Meet the room’s task and fee, then press one real spin into a musical key.
+
+For a short, free example, open **Menu → Workshop puzzle · The missing 30**. Nudge a column, then undo an old weld to see which line and part bonuses it enabled. Practice never uses a room ticket or writes a stay.
+
+Try **Menu → Core puzzle · One notch apart** to test the same board with all four cores. At check-in or a break you can equip the core without bringing over practice scores. In **Twin Star puzzle · Last ticket**, the largest prize can leave a star missing. An upward swipe that would close your last viable route in Twin Star pauses at a preview first.
+
+**Saves → Move to a new device** exports both stays, keys, story, recipes, four classic machines and saved preferences. Preview a file and choose what to restore. Different local records are off by default; selected groups replace, never merge. Export a copy first and close other tabs. Chime-only JSON and original replay files still use their own import buttons. Local and Pages saves do not sync automatically.
+
 ## Why play?
+
+### Chapter One — A night to sign
+
+Written [script first](docs/story/2026-11-20-signature-night-script.md), then added
+to the hotel: Mio introduces Rika, an imp mechanic; Suzu, an orchard witch who
+takes her recipes seriously; and Akane, a rival looking for her own style.
+Six conversations follow room milestones, with three choices, later callbacks,
+a signed keepsake and a mystery about the midnight clock.
+
+Open **A note from Mio** at reception, in the Guestbook, or between hotel rounds.
+Chinese and English dialogue supports pause/resume and read-only replay. Story
+choices persist across runs in this browser; they never change money, odds or
+RNG. Existing character artwork supplies framed expression portraits. Classic
+cabinets are unchanged. Full transfers include story
+data; individual run exports do not.
+[Implementation and validation scope](docs/implementation/2026-11-20-story-one.md).
+
+### November 20, 2026 — More than fruit
+
+New Repair runs start with Midnight Bell and four
+Bells per reel: Bell wins leave permanent Wilds. Chapel starts with Omen Collector:
+paid misses charge it; redeem 3+ omens on a Seven win for extra money and one
+bonus spin. Security starts with Scrap Magnet: even two scattered physical
+Cracks can pay, be removed, and reveal new wins. Free spins cannot recharge or
+retrigger the Collector bonus.
+
+Start a **new run** for the new kits. Existing saves stay intact; supported old
+archives can explicitly fork into current rules without receiving replacement
+starters. Fruit mechanics and classic cabinets are unchanged in this pass.
+[Design, bounded opening samples and validation limits](docs/implementation/2026-11-20-route-play.md).
 
 - **Rebuild probability:** add, replace or remove actual symbols, not an invisible luck stat.
 - **Build an income engine:** Cherry Jam, spreading Lemons, mixed Fruit Salad, copied Seven wins or machine damage. Some combinations work against each other.

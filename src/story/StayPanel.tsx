@@ -8,6 +8,7 @@ import { RoomCrown } from "@/app/components/CabinetArtwork";
 import { STAY_ROOMS, currentStayTier, mioBrief, stayLocation, stayName, stayTask } from "./stay-copy";
 import "./stay.css";
 import { MIO_KEYCARD_NOTES } from "./mio-character";
+import { StoryAccess } from "./StoryAccess";
 
 export function RoomKeycard({ tier, locked = false }: { readonly tier: StayTier; readonly locked?: boolean }): React.JSX.Element {
   const english = getLanguage() === "en";
@@ -35,6 +36,7 @@ export function StayPanel({ state, onCommand, guidanceOnly = false }: { readonly
         {onCommand && <button type="button" className="primary-button" disabled={state.bankroll < bill.amount} onClick={() => onCommand({ type: "PAY_ROOM_RENT" })}>{t(`向澪交房费 ¥${bill.amount} · 领房卡`, `Pay Mio ¥${bill.amount} · collect keycard`)}</button>}
       </div>}
       {collected && !lounge && <RoomKeycard tier={tier} />}
+      <StoryAccess state={state} />
     </>}
   </section>;
 }

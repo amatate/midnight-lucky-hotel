@@ -1,0 +1,110 @@
+.weld-lesson.clock-lesson {
+  --filament:#ffc160;
+  --filament-ink:#874912;
+  --cc-plate:#5f3924;
+  gap:8px;
+}
+.clock-lesson[data-engine=repair] { --filament:#9af1f8; --filament-ink:#245364; --cc-plate:#19495b; }
+.clock-lesson[data-engine=security] { --filament:#ffae8e; --filament-ink:#863724; --cc-plate:#713526; }
+.clock-lesson[data-engine=chapel] { --filament:#d5c4ff; --filament-ink:#594385; --cc-plate:#47336b; }
+.clock-lesson .cc-gauge {
+  display:flex; align-items:center; gap:8px; padding:3px 8px 3px 5px;
+  border-block:1px solid #b79a60; color:#ffedbf; font:15px/1.25 var(--wl-face);
+  background:radial-gradient(ellipse at 15% 30%,var(--cc-plate),transparent 64%),#091311;
+}
+.clock-lesson .cc-gauge .cw-asset {
+  flex:none; width:42px; height:42px;
+  background:url(../feedback/chime-cores.webp) no-repeat 0 0 / 202% 208%;
+  filter:drop-shadow(0 2px 1px #0009);
+}
+.clock-lesson[data-engine=repair] .cc-gauge .cw-asset { background-position:0 100%; background-size:202% 200%; }
+.clock-lesson[data-engine=security] .cc-gauge .cw-asset { background-position:100% 0; }
+.clock-lesson[data-engine=chapel] .cc-gauge .cw-asset { background-position:100% 100%; background-size:202% 196%; }
+.clock-lesson .cc-gauge>div { min-width:54px; }
+.clock-lesson .cc-gauge .cw-lights { margin-top:2px; }
+.clock-lesson .cc-gauge>strong { margin-left:auto; color:var(--filament); text-align:right; }
+.clock-lesson .wl-board { height:clamp(146px,25dvh,211px); }
+.clock-lesson .cc-note {
+  display:grid; align-content:center; min-height:67px;
+  padding:4px 9px; border-left:2px solid #bd9c62;
+  background:linear-gradient(90deg,#2a3125,#131e19);
+  font:15px/1.34 var(--wl-face);
+}
+.clock-lesson .cc-note b { color:#ffd57f; font-size:17px; }
+.clock-lesson[data-success] .cc-note { border-color:#8ee0bb; }
+.clock-lesson[data-success] .cc-note b { color:#acf1ca; }
+.clock-lesson .cc-comparison, .clock-lesson .cc-cores {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+}
+.clock-lesson .cc-cores { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.clock-lesson .cc-cores button { position:relative; min-width:0; }
+.clock-lesson .cc-cores i {
+  position:absolute; right:3px; top:1px;
+  color:#acf1ca; font:600 11px/1 system-ui,sans-serif;
+}
+.clock-lesson .wl-controls[data-selectable] {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.9fr);
+}
+.clock-lesson .wl-controls[data-selectable] button { padding-inline:2px; }
+.clock-lesson :is(.cc-comparison,.cc-cores)>button {
+  min-height:44px; padding:3px 1px; border:1px solid #947a4d; border-radius:5px;
+  background:#122521; color:#f0dfbe; font:14px/1.25 var(--wl-face); touch-action:manipulation;
+}
+.clock-lesson :is(.cc-comparison,.cc-cores)>button[aria-pressed=true] {
+  background:#394e36; color:#fff3c2; border-color:#f3dc9c;
+}
+.clock-lesson .cc-comparison small { display:block; font-size:13px; color:#e9cc96; }
+.clock-lesson .cc-comparison span { display:inline-block; padding:1px 3px; }
+.clock-lesson .cc-comparison [data-best] { background:#f7dea3; color:#15251b; border-radius:3px; }
+@media (max-width:380px) {
+  .clock-lesson .cc-gauge { gap:5px; font-size:14px; }
+  .clock-lesson .cc-gauge .cw-asset { width:36px; height:36px; }
+  .clock-lesson :is(.cc-comparison,.cc-cores)>button { font-size:13px; }
+}
+@media (max-height:760px) {
+  .weld-lesson.clock-lesson { gap:6px; }
+  .clock-lesson .wl-board { height:146px; }
+  .clock-lesson .cc-note { min-height:62px; font-size:14px; }
+  .clock-lesson .cc-note b { font-size:16px; }
+  .clock-lesson .wl-controls[data-selectable] button { font-size:15px; }
+}
+.clock-lesson .cc-akane {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  min-height:44px; padding:6px 9px; border:1px solid #b2835b; border-radius:6px;
+  background:linear-gradient(115deg,#57312d,#261e1a); color:#ffe2b4;
+  font:16px/1.25 var(--wl-face); touch-action:manipulation;
+}
+.clock-lesson .cc-akane small { color:#f3ccab; font-size:13px; text-align:right; }
+.ac-head {
+  display:flex; gap:10px; align-items:center; padding:4px 6px; border-block:1px solid #c1a274;
+  background:linear-gradient(110deg,#582e2b,#1e201a); font:18px/1.22 var(--wl-face); color:#ffe8bf;
+}
+.ac-head small,.ac-duel .cc-note small,.ac-caption { display:block; font:14px/1.25 var(--wl-face); color:#ebcda4; }
+.ac-head small { margin-bottom:3px; }
+.ac-head .cs-portrait {
+  width:45px; height:55px; flex:none; border:1px solid #c2a56a; border-radius:24px 24px 2px 2px;
+  margin:0; overflow:hidden; box-shadow:0 2px 2px #03090890; background:#132b23;
+}
+.ac-head .cs-portrait svg { display:block; width:100%; height:100%; image-rendering:pixelated; }
+.ac-duel .ac-tabs { display:grid; gap:5px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ac-tabs button {
+  border:1px solid #977b53; border-radius:5px; background:#10241e; min-height:44px;
+  padding:4px 1px; color:#fae5bd; touch-action:manipulation; font:16px/1.22 var(--wl-face);
+}
+.ac-duel .ac-tabs button[aria-pressed=true] { background:var(--cc-plate); border-color:var(--filament); color:#fff9ec; }
+.ac-duel .cc-gauge b { display:block; color:var(--filament); margin-bottom:2px; }
+.ac-duel .ac-tabs small { display:block; color:#fbe6b7; font-size:14px; }
+.ac-duel .wl-nudges { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.ac-duel .wl-nudges>button { display:grid; place-items:center; gap:3px; min-width:0; padding:4px 0; }
+.ac-duel .wl-nudges .symbol-face { width:26px; height:26px; background:#f5e2bb; border-radius:4px; }
+.ac-duel .wl-nudges img { display:block; width:100%; height:100%; object-fit:contain; }
+.ac-duel .wl-controls { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:minmax(0,1fr); }
+.ac-duel .wl-controls button:disabled { opacity:.64; }
+@media (max-width:380px) {
+  .ac-duel .ac-tabs button,.ac-duel .wl-controls button { font-size:14px; }
+  .ac-head { font-size:16px; gap:7px; }
+  .clock-lesson .cc-akane { font-size:15px; }
+}
+
+.ck-reprise .wl-controls { grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); }
+.ck-reprise .wl-controls button[aria-pressed="true"] { color:#172318;background:#eed39b; }

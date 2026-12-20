@@ -1,0 +1,87 @@
+.chime .c-bill.ct-panel{position:relative;gap:5px;padding:3px clamp(6px,2vw,10px) 6px}
+.chime .ct-panel>progress{position:absolute;left:2%;bottom:3px;height:3px;width:96%;overflow:hidden;border-radius:4px}
+.chime .ct-panel>span{gap:1px;min-width:0}
+.chime .ct-panel>span:first-child{white-space:nowrap;flex:none}
+.chime .ct-panel .ct-plate{min-width:46%;align-items:stretch;line-height:1;gap:3px}
+.chime .ct-panel .ct-plate[data-room="5"]{min-width:53%}
+.chime .ct-panel .ct-plate small{font-size:clamp(12px,3.3vw,15px);line-height:1.12}
+.ct-plate[data-complete]>small{color:#beeed0}
+.chime .ct-plate :is(.ct-sky,.ct-pair,.ct-bars,.ct-keys),.ct-pair{
+  display:flex;flex-direction:row;min-width:0;gap:3px;line-height:1;align-items:center
+}
+.ct-sky i,.ct-tooth,.ct-bars i,.ct-pair>span{
+  --tint:#ffe094;
+  display:flex;justify-content:center;align-items:center;
+  border:1px solid #806e48;border-radius:3px;color:#cbc3a3;background:#081010;
+  box-shadow:0 1px #fae6ac30,inset 0 1px 3px #0008;
+  flex:1;
+}
+.ct-plate .ct-sky i{height:18px;min-width:0}
+.ct-sky svg{height:100%;width:19px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.chime .ct-plate :is(.ct-sky,.ct-pair,.ct-keys) span,.ct-pair>span,.ct-tooth{
+  min-width:0;display:flex;flex-direction:row;gap:2px;align-items:center;
+  font:clamp(12px,3.3vw,15px)/1 var(--type);height:22px;white-space:nowrap;
+}
+.ct-pair>span i{font:15px/1 system-ui}
+.ct-pair [data-star=natural]{--tint:#b2efd7}
+.ct-pair>span small,.chime .ct-panel .ct-pair>span small{font:12px/1 var(--num);color:inherit}
+.ct-plate [data-state=lit],.ct-pair span[data-state=lit]{
+  color:var(--tint);border-color:var(--tint);background:linear-gradient(#60431c,#332613);text-shadow:0 1px #140b04
+}
+.ct-pair span[data-star=natural][data-state=lit]{background:linear-gradient(#28594a,#10352e)}
+.ct-plate [data-state=preview],.ct-pair span[data-state=preview]{color:var(--tint);border:1px dashed currentColor;background:#273832}
+.ct-pair span[data-state=option]{color:#f2dfb9;border:1px dotted currentColor}
+.ct-bars i{height:10px;min-width:0}
+.ct-plate .ct-bars i[data-state=lit]{background:linear-gradient(#ffe8a5,#b58531)}
+
+/* Copper turntable. Keep the two readings legible even without the dial. */
+.chime .ct-panel .ct-gramophone {
+  --tint:#ffe29d; container-type:inline-size;
+  flex:1; min-width:46%; flex-direction:row; justify-content:flex-end; align-items:center; gap:5px;
+}
+.chime .ct-gramophone[data-complete]{--tint:#b8f1d6}
+.ct-gramophone .ct-needle {
+  position:relative; flex:none; width:clamp(26px,21cqi,36px); aspect-ratio:1;
+  border-radius:50%; border:1px solid #b48f5e;
+  background:radial-gradient(circle,#17110e 4%,#fce4af 5% 10%,#b46035 11% 28%,#361b10 29% 32%,transparent 33%),
+    repeating-radial-gradient(circle,#ffdfa827 0 .7px,transparent 1px 2.7px),
+    conic-gradient(#0b1516,#655657 16%,#101d1e 30%,#10191c 55%,#695547 67%,#0b1516 83%);
+  box-shadow:0 0 0 2px #101412,0 2px 5px #0009;
+}
+.ct-needle i {
+  position:absolute; top:9%; right:10%; width:2px; height:73%; transform-origin:50% 0;
+  background:var(--tint); box-shadow:1px 1px 2px #000;
+}
+.ct-needle i::before,.ct-needle i::after{content:"";position:absolute;left:-2px;width:6px;background:var(--tint)}
+.ct-needle i::before{height:6px;top:-2px;border-radius:50%;box-shadow:0 0 0 1px #34190b}
+.ct-needle i::after{height:4px;bottom:0;border-radius:1px;transform:rotate(26deg)}
+.ct-gramophone .ct-takes{
+  display:grid;gap:2px;min-width:0;white-space:nowrap;
+  font:clamp(12px,8.6cqi,15px)/1.13 var(--type);font-variant-numeric:tabular-nums;
+}
+.ct-takes>span{padding:1px 3px;border:1px solid transparent;border-radius:3px;text-align:center}
+.ct-takes [data-state=idle]{color:#fce7bf;border-color:#826b47;background:#0d1d1b}
+.ct-gramophone .ct-takes [data-state=lit]{background:#113f33}
+@container (max-width:120px){.ct-gramophone .ct-needle{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .chime:not([data-reduce]) .ct-needle i{transition:transform .22s ease-out}
+}
+@media(max-width:374px){.chime .ct-panel .ct-pair>span small{font-size:11px}.chime .ct-panel .ct-pair>span{gap:1px}.ct-pair>span i{font-size:12px}}
+
+.chime .ct-panel .ct-stubs{min-width:50%;gap:4px;align-items:center}
+.chime .ct-panel .ct-stubs small{font:600 clamp(12px,3.2vw,14px)/1.15 system-ui;text-align:center;text-wrap:balance}
+.ct-coupons{display:flex;justify-content:center;gap:3px;width:100%;align-items:center}
+.ct-coupons i{
+  flex:1;min-width:0;max-width:35px;position:relative;text-align:center;
+  border-block:1px solid #b09462;background:#57472e66;color:#e1c893;
+  font:15px/18px var(--num);border-radius:2px;
+}
+.ct-coupons i::before,.ct-coupons i::after{
+  position:absolute;content:"";height:6px;width:4px;top:calc(50% - 3px);
+  left:-2px;border-radius:50%;background:#0f211a;
+}
+.ct-coupons i::after{left:auto;right:-2px}
+.ct-coupons i[data-stub=current]{background:linear-gradient(#fff6d4,#dfb666);color:#352913;border-color:#fae3a7}
+.ct-coupons i[data-stub=used]{color:#b5e3c4;background:#19372a;border-color:#538660;font:700 12px/18px system-ui}
+.ct-coupons span{white-space:nowrap;font:13px var(--type);color:#ead2a0}
+@media(max-width:345px){.chime .ct-panel .ct-stubs{min-width:54%}.chime .ct-panel .ct-stubs small{letter-spacing:-.02em}}

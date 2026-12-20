@@ -1,0 +1,33 @@
+.c-visit{display:grid;grid-template-columns:clamp(74px,23vw,100px) minmax(0,1fr);gap:8px 13px;align-items:center;padding-bottom:10px;border-bottom:1px solid #b59560}
+.c-visit h2{margin:1px 0 5px;font:clamp(21px,6vw,26px)/1.15 var(--type);color:#fff0cd}
+.c-visit small{font:14px/1.3 var(--type);color:#ffda8f}
+.c-visit p{margin:0;line-height:1.5;font-size:14px;text-wrap:pretty}
+.c-page .c-visit .c-host-bust{align-self:start;position:relative;width:100%;overflow:hidden;aspect-ratio:4/5;border:3px double #d2ad6d;border-radius:42% 42% 6px 6px;padding:0;background:radial-gradient(ellipse at 65% 50%,var(--lacquer,var(--shade)),#0d1714);box-shadow:0 3px 6px #0008}
+.c-visit .cs-portrait,.c-visit .cs-portrait svg,.c-visit .cs-portrait .mio-bust{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;margin:0;box-shadow:none;max-width:none;border-radius:0}
+.c-visit .cs-portrait svg{image-rendering:pixelated}
+.c-visit .cs-portrait .mio-bust img{position:absolute;top:-2%;left:-50%;width:200%;height:auto;max-width:none}
+.c-page .c-visit .c-letter{grid-column:1/-1;width:100%;font:15px/1.3 var(--type);background:linear-gradient(120deg,#33261a,#241e19);color:#ffdd9d;text-align:left;padding:6px 10px}
+
+/* The key changes hands without a wait, on the same ticket as the music. */
+.c-visit .cs-portrait .mio-bust[data-expression=proud] img {width:133%;left:-9%;top:2%;}
+.c-visit .cs-portrait .mio-bust[data-expression=delighted] img {width:149%;left:-5%;top:0;}
+.c-visit .cs-portrait .mio-bust[data-expression=concerned] img {width:148%;left:-26%;top:0;}
+.c-handover {
+  display:grid; grid-template-columns:clamp(72px,22vw,100px) minmax(0,1fr);
+  align-items:center; gap:5px 9px;
+  background:linear-gradient(93deg,#77552c40,transparent 65%);
+  border-top:1px solid #ba995699; padding-top:4px;
+}
+.c-handover .mio-bust {
+  grid-row:1/3; width:100%; height:100%; min-height:95px;
+  mask-image:linear-gradient(black 86%,transparent);
+}
+.c-handover .mio-bust img {width:135%; top:0; left:-2%;}
+.c-handover .mio-bust[data-expression=proud] img {width:126%; left:-10%;}
+.c-handover p {font:15px/1.24 var(--type);color:#fff0d5;margin:1px 0 0;}
+.c-handover small,.c-handover b {font-weight:400;color:#ffdb90;}
+.c-handover .c-gold {width:100%; margin:0; min-height:44px;}
+@media(prefers-reduced-motion:no-preference) {
+  .chime:not([data-reduce]) .c-handover .mio-bust[data-ready=true] {animation:c-pass-key .34s ease-out;}
+}
+@keyframes c-pass-key {from{transform:translate(-6px,6px) rotate(-3deg);opacity:.65} 72%{transform:translate(1px,-1px)}to{transform:none}}

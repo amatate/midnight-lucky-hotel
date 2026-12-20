@@ -113,7 +113,7 @@ describe("scrap magnet", () => {
     expect(result.state.reels.map((strip) => strip.filter((symbol) => symbol === "crack").length)).toEqual([0, 0, 0]);
   });
 
-  it("does not let wild substitute for a literal crack", () => {
+  it("salvages two physical cracks but does not pay the full-line award for a wild substitute", () => {
     const draw = makeDraw([
       ["crack", "blank", "blank"],
       ["wild", "blank", "blank"],
@@ -121,9 +121,9 @@ describe("scrap magnet", () => {
     ]);
     const result = resolveSpin(settlementState(draw, withPart({ id: "scrap-magnet", level: 1 })), draw);
 
-    expect(result.attribution.part).toBe(0);
-    expect(result.state.reels[0]).toContain("crack");
-    expect(result.state.reels[2]).toContain("crack");
+    expect(result.attribution.part).toBe(20);
+    expect(result.state.reels[0]).not.toContain("crack");
+    expect(result.state.reels[2]).not.toContain("crack");
   });
 
   it("removes captured crack identities after an earlier queued removal shifts numeric indices", () => {

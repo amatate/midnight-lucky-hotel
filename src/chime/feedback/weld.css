@@ -1,0 +1,54 @@
+/* Silver pins stay on the tape. The copper tack is for one spin. */
+.chime-drum-lamps [data-weld] i {
+  display:block;position:absolute;z-index:1;right:5px;top:5px;width:clamp(14px,4vw,18px);aspect-ratio:1;
+  border:1px solid #412d1a;border-radius:50%;
+  background:linear-gradient(135deg,#385e64,#144446);
+  box-shadow:0 1px 2px #20130880,inset 0 0 0 1px #deeee2;
+  color:#fffbe6;
+}
+.chime-drum-lamps [data-weld] i:before {content:"";position:absolute;inset:26%;border:1.5px solid;transform:rotate(45deg)}
+.chime-drum-lamps [data-weld=spot] i {background:#944023;box-shadow:inset 0 0 0 1px #ffc990,0 1px 2px #29181080}
+.chime-drum-lamps [data-weld=spot] i:before {inset:43% 20%;border:0;background:currentColor;transform:rotate(-45deg)}
+.chime .c-keys button[data-bell] {border-color:#98e4e4;box-shadow:inset 0 0 11px #5bb4ba82,0 3px #050a0a}
+.chime .c-keys button[data-bell] img {filter:drop-shadow(0 0 3px #8bd6fc)}
+.chime .c-score .ws-link {color:#acede4;white-space:nowrap}
+
+.ws-slip {
+  --ws-ink:#b7e7e2;--ws-rail:#628f90;
+  display:grid;gap:8px;min-width:0;
+  background:linear-gradient(155deg,#193238,#0e1e20 52%,#102626);
+  border:1px solid var(--ws-rail);border-radius:9px;padding:10px;
+  box-shadow:inset 0 0 0 3px #0f1c1c,0 3px 3px #0005;
+  font:15px/1.25 var(--type);color:#ffedcc
+}
+.ws-slip header,.ws-name {display:flex;justify-content:space-between;gap:4px;align-items:baseline;flex-wrap:wrap}
+.ws-slip header {color:var(--ws-ink);border-bottom:1px dashed var(--ws-rail);padding-bottom:7px}
+.ws-slip header b {font:18px var(--type)}
+.ws-slip b {font-weight:400}
+.ws-panels,.ws-choose {display:flex;gap:8px}
+.ws-panels>div {min-width:0;flex:1;text-align:center}
+.ws-frame {height:clamp(116px,22dvh,176px);max-height:44vw;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #0a100e}
+.ws-frame .chime-drums {gap:2px}
+.ws-frame .chime-drum-lamps [data-part]::after {inset:3px;border:solid 3px #006058;box-shadow:inset 0 0 0 1px #e0fbda}
+.ws-panels span b {font:24px var(--num);color:#ffdd90}
+.ws-net {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;color:#e7dcc3;padding-top:5px;border-top:1px dashed var(--ws-rail)}
+.ws-net b {font-size:17px;color:var(--ws-ink)}
+.ws-net[data-sign="-1"] b {color:#ffc1a1}
+.ws-slip small {font-size:14px;color:#c7d3c6}
+.ws-choose button {flex:1;min-height:44px;border:1px solid var(--ws-rail);background:#102026;color:#d1ece2;font:14px var(--type);padding:4px;border-radius:5px}
+.ws-fold {border-block-start:1px dashed #998362}
+.ws-fold summary {cursor:pointer;font:16px/1.25 var(--type);padding:12px 4px;color:#b7e7e2}
+@media(max-width:350px){
+  .ws-slip {padding:8px;gap:6px;font-size:14px}
+  .ws-slip header b {font-size:16px}
+}
+
+.ws-baseline {display:flex;justify-content:space-evenly;align-items:center;gap:5px;font-size:16px;background:#071a1a;border-block:1px solid #608f8880;padding:6px 3px}
+.ws-baseline b {color:#cfbc91}
+.ws-baseline span:last-child {color:#ffdd90}
+.ws-frame+span {display:block;margin-top:5px}
+
+.ws-baseline em {font:19px/1 var(--num)}
+@media(max-width:375px){
+  .ws-baseline span {display:grid;gap:2px;text-align:center;white-space:nowrap;font-size:15px}
+}
