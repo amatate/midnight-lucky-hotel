@@ -1,0 +1,168 @@
+/* A single enamel rail. Its divisions follow the room's capacity, not the
+   number of fitted parts, so the instrument never jumps on installation. */
+.chime .c-live .c-cabinet[data-deco] .clockwork[data-sockets] {
+  --dr-metal:var(--deco-brass,#e6c88d);
+  --dr-base:var(--deco-enamel,#182827);
+  --dr-edge:linear-gradient(115deg,#55371b,#fce6b1 19%,#886738 38%,#2c1d0c 55%,var(--dr-metal) 81%,#966733);
+  display:grid;
+  grid-template-columns:var(--dr-core,48%) repeat(var(--dr-columns,2),minmax(44px,1fr));
+  grid-template-rows:minmax(0,1fr);
+  box-sizing:border-box;
+  height:100%;
+  margin:0;
+  gap:0;
+  padding:2px 0;
+  border:0;
+  border-radius:4px;
+  background:
+    var(--dr-edge) top / 100% 1px no-repeat,
+    var(--dr-edge) bottom / 100% 1px no-repeat,
+    linear-gradient(112deg,transparent 16%,#fae0a609 30%,transparent 52%),
+    linear-gradient(#050807 0%,#ffffff08 11%,#03090838 72%,#030605 99%),var(--dr-base);
+  box-shadow:inset 0 2px 6px #020706,0 1px #080704;
+}
+.chime .c-live .clockwork[data-sockets="3"] {--dr-columns:3;--dr-core:42%}
+.chime .c-live .clockwork[data-sockets="4"] {--dr-columns:4;--dr-core:min(38%,calc(100% - 176px))}
+
+.chime .c-live .clockwork[data-sockets] button {
+  box-sizing:border-box;
+  min-width:44px;
+  min-height:44px;
+  height:100%;
+  border:0;
+  border-radius:3px;
+  padding:0;
+  background:none;
+  box-shadow:none;
+  text-shadow:0 1px 2px #030504;
+  color:#ffeac0;
+}
+.chime .c-live .clockwork[data-sockets] button.c-core {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max(58px,50%);
+  justify-items:center;
+  gap:3px;
+  padding:1px 6px 1px 3px;
+}
+.chime .c-live .clockwork[data-sockets] .cw-gauge {
+  width:100%;
+  gap:3px;
+}
+.chime .c-live .clockwork[data-sockets] .cw-mount {
+  width:100%;
+  height:100%;
+}
+.chime .c-live .clockwork[data-sockets] .cw-mount::before {
+  width:min(99cqw,99cqh);
+  border-radius:50%;
+  opacity:1;
+  background:
+    radial-gradient(closest-side,#111818 68%,transparent 70%,transparent 88%,#070907 90%,#372b17 94%,transparent 95%),
+    repeating-conic-gradient(from -1deg,var(--dr-metal) 0 2deg,#342916 2deg 12deg);
+  box-shadow:inset 0 0 0 1px var(--dr-metal),0 1px 2px #020403;
+}
+.chime .c-live .clockwork[data-sockets] .cw-asset {
+  width:min(98cqw,98cqh);
+  background:none;
+}
+.chime .c-live .clockwork[data-sockets] .cw-asset .installed-part-art {
+  width:100%;
+  height:100%;
+}
+.chime .c-live .clockwork[data-sockets] .cw-lights,
+.chime .c-live .clockwork[data-sockets] .cw-lights i {border-radius:6px}
+.chime .c-live .clockwork[data-sockets] .cw-lights {
+  border-block:1px solid #92714b;
+  padding:1px 2px;
+}
+
+/* Slot artwork keeps the entire available height, including on a four-port
+   phone. Each bezel and lamp is sized against its own recessed opening. */
+.chime .c-live .clockwork[data-sockets] button:is(.c-device,.dr-empty) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  justify-items:center;
+  align-items:stretch;
+  gap:0;
+  container-type:inline-size;
+  background:linear-gradient(transparent,#bd996754 28%,#7c654744 76%,transparent) left / 1px 100% no-repeat;
+}
+.clockwork[data-sockets] .dr-socket {
+  display:grid;
+  width:100%;
+  height:100%;
+  grid-template-columns:100%;
+  grid-template-rows:100%;
+  place-items:center;
+  position:relative;
+  container-type:size;
+}
+.clockwork[data-sockets] .dr-socket::before {
+  content:"";
+  position:absolute;
+  box-sizing:border-box;
+  width:min(94cqw,98cqh);
+  aspect-ratio:1;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 75%,#263b32,#080f0d 73%) padding-box,var(--dr-edge) border-box;
+  box-shadow:inset 0 2px 4px #000c,0 1px 1px #020401;
+}
+.chime .c-live .clockwork[data-sockets] .c-device .dr-socket .installed-part-art {
+  width:100%;
+  height:100%;
+}
+.clockwork[data-sockets] .c-device .dr-socket::after {
+  content:"";
+  position:absolute;
+  right:6%;
+  bottom:5%;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 27%,#fff,#89eac5 30%,#277753 81%);
+  box-shadow:0 0 0 1px #151007,0 0 4px #71e8bd80;
+}
+.clockwork[data-sockets] .c-device[data-warning] .dr-socket::after {background:#ed8b55;box-shadow:0 0 4px #e27b56}
+.chime .c-live .clockwork[data-sockets] .c-device::before {
+  z-index:1;
+  top:1px;
+  left:2px;
+  color:var(--dr-metal);
+  text-shadow:0 1px 2px #000,0 0 3px #000;
+}
+.chime .c-live .clockwork[data-sockets] .c-device i {z-index:1;top:0;font-size:12px}
+.chime .c-live .clockwork[data-sockets] :is(.c-device,.dr-empty) small {
+  width:100%;
+  padding:0 0 2px;
+  margin:0;
+  border:0;
+  background:none;
+  font:clamp(11px,18cqi,14px)/1.1 var(--num);
+  white-space:nowrap;
+}
+.clockwork[data-sockets] .dr-empty .dr-socket::before {
+  width:min(72cqw,82cqh);
+  background:radial-gradient(closest-side,#070e0d 69%,#101b17 72%,#050c0a 87%,#393528 92%,#0e110d 98%) padding-box,var(--dr-edge) border-box;
+  opacity:.72;
+}
+.clockwork[data-sockets] .dr-empty .dr-socket::after {
+  content:"";
+  width:min(25cqw,28cqh);
+  aspect-ratio:1;
+  position:relative;
+  background:linear-gradient(#c8ac78,#ac9160) center / 100% 1px no-repeat,
+    linear-gradient(#c8ac78,#ac9160) center / 1px 100% no-repeat;
+}
+.clockwork[data-sockets] .dr-empty small {color:#c6b38d}
+.chime .c-live .c-cabinet[data-deco] .clockwork[data-sockets] button[data-lit] {
+  background:radial-gradient(ellipse at center,var(--filament-ink),transparent 83%);
+  box-shadow:inset 0 0 0 1px var(--cw-lens),inset 0 0 8px var(--filament-ink);
+}
+.chime .c-live .clockwork[data-sockets][data-forecast] button[data-lit] {
+  outline:1px dashed var(--cw-lens);
+  outline-offset:-2px;
+}
+.chime .c-live .clockwork[data-sockets] button:focus-visible {outline:2px solid #fff6cf;outline-offset:-2px}
+.chime .c-live .clockwork[data-sockets] button:not(:disabled):active {filter:brightness(1.18)}

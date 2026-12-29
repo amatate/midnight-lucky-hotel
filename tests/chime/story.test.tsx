@@ -103,9 +103,12 @@ it("plays all sixteen scenes, including the desk ritual, and previews the other 
     expect(saved().completed).toContain(scene.id);
   }
   expect(saved().completed).toHaveLength(16);
+  expect(screen.getByRole("region",{name:"结局留念"})).toHaveTextContent("大厅日出");
   const before = localStorage.getItem(CHIME_STORY_KEY);
   hit(/试映另一结局/); next(); hit(/把长夜改成轮班/);
   expect(screen.getByText(/一盏绿灯/)).toBeVisible();
+  hit("‹ 目录");
+  expect(screen.getByRole("region",{name:"结局留念"})).toHaveTextContent("大厅日出");
   expect(localStorage.getItem(CHIME_STORY_KEY)).toBe(before);
   expect(chimeStoryProgress(0, true)).toMatchObject({pending:false, ending:"dawn"});
   expect(localStorage.length).toBe(1);

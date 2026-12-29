@@ -17,7 +17,7 @@ it("starts a room at the top instead of retaining the reception's scroll", () =>
   render(<App />);
   const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   vi.spyOn(window, "scrollY", "get").mockReturnValue(400);
-  fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+  fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
   expect(scroll).toHaveBeenCalledWith({ top: 0, left: 0, behavior: "instant" });
   scroll.mockClear();
   fireEvent.click(within(screen.getByRole("group", { name: "选择服务" })).getAllByRole("button")[0]!);
@@ -29,7 +29,7 @@ it("opens the hotel front desk and starts a game without discarding history", ()
 
   expect(screen.getByRole("heading", { name: "午夜好运酒店" })).toBeVisible();
   expect(screen.getByRole("navigation", { name: "主菜单" })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+  fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
   expect(screen.queryByRole("dialog", { name: "恢复上次进度" })).not.toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "午夜好运老虎机" })).not.toBeInTheDocument();
   fireEvent.click(within(screen.getByRole("group", { name: "选择服务" })).getAllByRole("button")[0]!);

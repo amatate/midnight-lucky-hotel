@@ -1,12 +1,13 @@
 /** @jsxImportSource react */
 import { cityView, lanes, routeName } from "./panorama";
-import { allowance, deficit, total, met, twinSheet, type Stay, type Task, type Ticket } from "../campaign";
-import { mission, type T } from "../copy";
+import { allowance, burst, deficit, lineCount, roomAt, steady, total, met, twinSheet, type Stay, type Task, type Ticket } from "../campaign";
+import type { T } from "../copy";
 import { gramophoneReadout } from "./mission";
 import "./mission.css";
 import { arrow } from "./garden";
 import { MatchPlate } from "./MatchBoard";
 import { GardenPlate } from "./GardenLights";
+import { feePlan } from "./FeePlan";
 
 type State="lit"|"preview"|"idle";
 const light=(on:boolean,lit:boolean):State=>on?"lit":lit?"preview":"idle";
@@ -31,12 +32,28 @@ export function TwinLights({s,next=s,t}:{s:Stay;next?:Stay;t:T}) {
 
 function OldKey({s,next,r,t}:{s:Stay;next:Stay;r:Task;t:T}){
   const ready=met(s,r);
-  const label=r===1?t("花园","Vine"):r===2?t("景观","Lines"):t("云端","Sky");
-  return <span className="ct-tooth" data-state={light(ready,met(next,r))}>{ready?"✓ ":r===1?arrow(s.lamp)+" ":""}{label}</span>;
+  const label=r===1?t("双灯","Vine"):r===2?t("双窗","Lines"):s.contract==="burst"?t("爆发","Burst"):t("稳定","Steady");
+  const goal=r===1?arrow(s.lamp)+" "+label:r===2?t("窗 ","Lines ")+lineCount(next)+"/2":
+    s.contract==="burst"?t("单盘 ","Best ")+burst(next)+"/"+(3*roomAt(s).bet):t("稳 ","Wins ")+steady(next)+"/3";
+  const earned=met(next,r);
+  const improved=r===1?earned:r===2?lineCount(next)>lineCount(s):s.contract==="burst"?burst(next)>burst(s):steady(next)>steady(s);
+  return <span className="ct-tooth" data-state={light(ready,improved)}>
+    {ready?"✓ "+label:earned?t("待收 ","Bank ")+label:goal}
+  </span>;
 }
 
 function Signal({s,next,t}:{s:Stay;next:Stay;t:T}){
   if(s.room===5)return <TwinLights s={s} next={next} t={t}/>;
+  // Once both seals are banked they no longer compete with the rent for
+  // space. Use the same allowance as the bill, without spending the bag.
+  if(s.room===6&&met(s)){
+    const {limit,left,required}=feePlan(next);
+    const pending=next!==s;
+    const short=limit?t("补后差 ","After top-up −"):t("还差 ","Short ");
+    const enough=deficit(next)?t("可补齐","Can top up"):t("房费够了","Fee met");
+    return <small className="ct-rent">{pending?t("收下：","Bank: "):""}
+      {required?short+required:enough}{left&&required?" · "+t("余 "+left+" 盘",left+" left"):""}</small>;
+  }
   if(s.room===6)return <span className="ct-keys">{s.royal.map(r=><OldKey key={r} s={s} next={next} r={r} t={t}/>)}</span>;
   return null;
 }
@@ -96,11 +113,12 @@ export function MissionPlate({s,next=s,t}:{s:Stay;next?:Stay;t:T}){
   if(s.room===2)return <WindowPlate s={s} next={next} t={t}/>;
   if(s.room===1)return <GardenPlate s={s} next={next} t={t}/>;
   if(s.room===4)return <Gramophone s={s} next={next} t={t}/>;
-  const done=met(s),projected=!done&&met(next);
-  const label=s.room===5?t("双星","Twin Star"):mission(t,s);
+  const done=met(s);
+  const count=(state:Stay)=>state.room===5?twinSheet(state).count:state.royal.filter(id=>met(state,id)).length;
+  const earned=count(s),after=count(next);
+  const label=s.room===5?t("双星","Twin Star"):t("皇家双印","Royal seals");
   return <span className="ct-plate" data-room={s.room} data-complete={done||undefined}>
-    <small>{done?"✓ ":projected?t("待收 · ","Bank · "):s.room<2?t("委托 · ","Task · "):""}
-      {label}{s.room===5?" "+twinSheet(s).count+"/2":""}</small>
+    <small>{done?"✓ ":""}{label} {earned}/2{after>earned?" → "+after+"/2":""}</small>
     <Signal s={s} next={next} t={t}/>
 
   </span>;
@@ -134,7 +152,9 @@ function FirstPlate({s,next,t}:{s:Stay;next:Stay;t:T}) {
   const preview=next!==s;
   const due=deficit(next);
   const after=total(next);
-  const money=preview?t("收后 "+after,"Bank → "+after):t("三盘共一齿","1 notch / 3");
+  const use=s.machine.core==="chapel"?t("拨或敲共 1 次","1 nudge or ring"):t("3 盘可拨 1 次","1 nudge per 3");
+  const money=preview?t("收后 "+after,"Bank → "+after):
+    s.gear?use:t("本回合已用齿","Notch used");
   const fee=due?t("差 "+due,"Need "+due):t("房费已够","Fee met");
   const punched=s.phase==="rest"||s.phase==="bill"?3:s.spins.length%3;
   const first=s.spins.length-punched+1;

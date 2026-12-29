@@ -2,9 +2,9 @@ import { tune, type Tune } from "./tuning";
 import { BASE_REELS } from "@/content/base-machine";
 import { PAYLINES } from "@/core/paylines";
 import { nextInt } from "@/core/random";
-import type { Grid, ReelIndex, StopSet } from "@/core/types";
+import type { Grid, ReelIndex, StopSet, SymbolId } from "@/core/types";
 import { CURRENT_RULES, score, gridAt, type Rules } from "./score";
-import { PARTS, newMachine, type Action, type Core, type Effect, type Lamp, type Machine, type Part, type Settlement } from "./types";
+import { PARTS, isRivetMode, newMachine, type Action, type Core, type Effect, type Lamp, type Machine, type Part, type Settlement } from "./types";
 
 export const ROOMS = [
   { zh:"标准房", en:"Standard", bet:10, tickets:6, fee:32 },
@@ -25,7 +25,9 @@ export interface Print {
 }
 export interface Ticket extends Print {
   stops:StopSet; before:Machine; gear:boolean; lamp:Lamp|null;
+  request?:RequestNote;
 }
+export type RequestNote={reel:ReelIndex;symbol:SymbolId;part:Part};
 export interface KeyCard {
   room:number; spin:Print; total:number; topup:number;
 }
@@ -38,10 +40,14 @@ export interface Stay {
   gear:boolean;
   phase:Phase;
   pending:StopSet|null;
+  /** Already selected before this ticket was drawn. Never part of the wallet. */
+  request?:RequestNote;
   spins:readonly Ticket[];
   entry:{machine:Machine;bag:number;bench:readonly Part[]};
   bag:number;
   exchanged:boolean;
+  /** Paid on the final open Royal ticket, independent of redraws and retries. */
+  royalNotch?:true;
   redrawAt:number|null;
   retry:number|null;
   lamp:Lamp;
@@ -55,12 +61,16 @@ export interface Stay {
 }
 
 export type Command =
-  | {type:"pull"|"retry"|"next"|"leave"|"exchange"|"flip"|"contract"|"meal"}
+  | {type:"pull";request?:ReelIndex}
+  | {type:"retry"|"leave"|"exchange"|"flip"|"contract"|"meal"}
+  | {type:"next";trade?:Part}
   | {type:"core";core:Core}
-  | {type:"collect";action:Action;again?:boolean}
+  | {type:"paint";paint:NonNullable<Machine["paint"]>}
+  | {type:"rivetMode";rivetMode:NonNullable<Machine["rivetMode"]>}
+  | {type:"collect";action:Action;again?:boolean;royalNotch?:true}
   | {type:"record"|"pay";index:number}
   | {type:"tune";edit:Tune}
-  | {type:"install";part:Part|null;slot?:number;meal?:Machine["meal"]}
+  | {type:"install";part:Part|null;slot?:number;meal?:Machine["meal"];paint?:NonNullable<Machine["paint"]>;rivetMode?:NonNullable<Machine["rivetMode"]>}
   | {type:"swap";index:number;slot:number}
   | {type:"star";used:boolean}
   | {type:"omit";task:Task};
@@ -147,7 +157,7 @@ export function met(s:Stay,room=s.room):boolean {
 }
 export const lampActive=(s:Stay)=>s.room===1 || (s.room===6 && s.royal.includes(1));
 export const deficit=(s:Stay)=>Math.max(0,roomAt(s).fee-total(s));
-export const allowance=(s:Stay)=>s.exchanged?0:Math.min(s.bag,roomAt(s).bet);
+export const allowance=(s:Stay)=>s.exchanged||s.royalNotch?0:Math.min(s.bag,roomAt(s).bet);
 export const cleared=(s:Stay)=>met(s)&&deficit(s)<=allowance(s);
 export function canRing(s:Pick<Stay,"machine"|"gear"|"pending">) {
   return !!s.pending && s.gear && s.machine.core==="chapel" && s.machine.omen>=2 &&
@@ -159,9 +169,9 @@ export function preview(s:Stay, action:Action): Settlement {
 }
 
 // Room, retry and offer streams are independent of UI timing and other rooms' consumption.
-function stream(s:Stay,channel:number):number {
+function stream(s:Stay,channel:number,ordinal=s.spins.length):number {
   return (s.seed ^ Math.imul(0x9e3779b1,s.room) ^ (s.retry===s.room?0xb52e07ab:0)
-    ^ Math.imul(0xc2b2ae35,s.spins.length) ^ channel)>>>0;
+    ^ Math.imul(0xc2b2ae35,ordinal) ^ channel)>>>0;
 }
 function pull(s:Stay):Stay {
   let value=stream(s,0);
@@ -177,7 +187,7 @@ const affinity:Record<Core,Part[]>={
   repair:["echo","hymn","lacquer","curtain"],
   chapel:["warmth","curtain","supper","hymn"]
 };
-export function offers(s:Stay):Part[]{
+function workshopTray(s:Stay,ordinal=s.spins.length){
   const owned=[...s.machine.parts,...s.bench];
   const pool=PARTS.filter(p=>{
     if(owned.includes(p))return false;
@@ -187,7 +197,7 @@ export function offers(s:Stay):Part[]{
     return true;
   });
   const picks:Part[]=[];
-  let value=stream(s,0x35b171);
+  let value=stream(s,0x35b171,ordinal);
   function pick(ids:readonly Part[]){
     const choices=ids.filter(p=>pool.includes(p)&&!picks.includes(p));
     if(!choices.length)return;
@@ -197,9 +207,75 @@ export function offers(s:Stay):Part[]{
   pick(affinity[s.machine.core]);
   pick(["warmth","curtain","lacquer","supper","infection","twins"]);
   while(picks.length<4 && picks.length<pool.length)pick(pool);
+  return {picks,pool};
+}
+
+export function offers(s:Stay):Part[]{
+  const {picks}=workshopTray(s);
   const redraw=s.rules===9?s.exchanged:s.redrawAt===s.spins.length;
   if(redraw && picks[3])picks[2]=picks[3];
-  return picks.slice(0,3);
+  const tray=picks.slice(0,3);
+  const ticket=s.rules===10&&s.phase==="rest"?roundRequest(s):undefined;
+  if(ticket?.request&&matchedRequest(ticket)&&ticket.before.core===s.machine.core){
+    const {part}=ticket.request;
+    if(!tray.includes(part)&&!s.machine.parts.includes(part)&&!s.bench.includes(part))tray.push(part);
+  }
+  return tray;
+}
+
+export function matchedRequest(ticket:Ticket):boolean {
+  const note=ticket.request;
+  return !!note&&ticket.grid[note.reel].includes(note.symbol);
+}
+
+export function roundRequest(s:Stay):Ticket|undefined {
+  const count=s.spins.length%3||(s.phase==="rest"?3:0);
+  return s.spins.slice(s.spins.length-count).findLast(t=>!!t.request);
+}
+
+const requests:Partial<Record<SymbolId,Part[]>>={
+  cherry:["twins","pastry","supper"],lemon:["infection","lacquer","pastry"],
+  bell:["watchmaker","hymn","echo"],seven:["warmth","curtain","supper"],
+  wild:["echo","curtain","lacquer"],blank:["rivet","sugar","warmth"]
+};
+
+/** Reserve only the name of a candidate from the palette. Neither this
+ * helper nor the workshop stream draws or reads an upcoming reel stop. */
+export function requestOptions(s:Stay):RequestNote[]{
+  const previous=s.spins.at(-1);
+  const untilBreak=3-s.spins.length%3;
+  if(s.rules!==10||s.phase!=="ready"||s.gear||s.pending||s.request||!previous||
+     untilBreak===3||s.room===4||s.spins.length+untilBreak>=roomAt(s).tickets||earlyExit(s))return [];
+  const last=roundRequest(s);
+  if(last&&matchedRequest(last))return [];
+  // Keep the third-pick redraw independent as well as the ordinary tray.
+  const {picks,pool}=workshopTray(s,s.spins.length+untilBreak);
+  const available=pool.filter(p=>!picks.includes(p));
+  const choices:RequestNote[]=[];
+  for(const reel of [0,1,2] as const){
+    const symbol=previous.grid[reel][1];
+    const wanted=requests[symbol];
+    if(!wanted||!s.machine.reels[reel].includes(symbol))continue;
+    const order=[...wanted,...affinity[s.machine.core],...available].filter(p=>available.includes(p));
+    const part=order.find(p=>!choices.some(choice=>choice.part===p))??order[0];
+    if(part)choices.push({reel,symbol,part});
+  }
+  return choices;
+}
+
+// The Standard workshop can only append a part, even on a rebook. Recreate
+// that exact tray from the first three paid slips and the core chosen at the
+// break. Never draw Garden offers, replay a win or treat a zero event as idle.
+export function returnOffers(s:Stay):Part[] {
+  if(s.rules!==10||s.room!==0||s.phase!=="paid"||s.spins.length!==6)return [];
+  const old=s.spins[2]!.before.parts;
+  const fitted=s.spins[3]!.before;
+  const part=fitted.parts[old.length];
+  if(!part||old.length>1||fitted.parts.length!==old.length+1||
+      old.some((id,i)=>id!==fitted.parts[i])||s.machine.parts.at(-1)!==part||
+      s.spins.slice(3).some(ticket=>ticket.effects.some(e=>e.source===part)))return [];
+  const tray=offers({...s,phase:"rest",spins:s.spins.slice(0,3),machine:{...fitted,parts:old}});
+  return tray.includes(part)?tray.filter(id=>id!==part):[];
 }
 
 function collect(s:Stay,action:Action,again:boolean):Stay {
@@ -209,15 +285,42 @@ function collect(s:Stay,action:Action,again:boolean):Stay {
   return again && next.phase==="ready"?pull(next):next;
 }
 
+/** Preview only. The open ticket is never redrawn and the charge only becomes
+ * real when a single, successful collect command commits the final bill. */
+export function royalNotchTrial(s:Stay):Stay|undefined {
+  const room=ROOMS[6];
+  if(s.rules!==10||s.room!==6||s.phase!=="choose"||!s.pending||s.spins.length!==room.tickets-1||
+    s.gear||s.exchanged||s.redrawAt!==null||s.royalNotch!==undefined||
+    !Number.isSafeInteger(s.bag)||s.bag<room.bet)return;
+  // A regular top-up is still available on the original, unmodified hold.
+  if(cleared(collect(s,"keep",false)))return;
+  return {...s,gear:true,bag:s.bag-room.bet,royalNotch:true};
+}
+
+export function royalNotchOptions(s:Stay):ReadonlyMap<Action,Stay> {
+  const options=new Map<Action,Stay>();
+  const trial=royalNotchTrial(s);
+  if(!trial)return options;
+  for(const action of [0,1,2,"chime"] as const){
+    const bill=collect(trial,action,false);
+    // An illegal chime leaves the trial in choose. A real finish must cover
+    // both commissions and the whole fee, without a second bag allowance.
+    if(bill.phase==="bill"&&cleared(bill))options.set(action,bill);
+  }
+  return options;
+}
+
 /** Project only the current, visible draw. Never take another ticket here. */
 export function projectTicket(s:Stay,action:Action,settlement:Settlement):Stay {
   if(!s.pending)return s;
   const {machine,...result}=settlement;
   const ordinal=s.spins.length+1;
-  const ticket:Ticket={...result,stops:s.pending,before:s.machine,gear:s.gear,lamp:lampActive(s)?s.lamp:null,action,ordinal};
+  const ticket:Ticket={...result,stops:s.pending,before:s.machine,gear:s.gear,lamp:lampActive(s)?s.lamp:null,action,ordinal,
+    ...(s.request?{request:s.request}:{})};
   const endRound=ordinal%3===0;
   const next:Stay={...s,machine,gear:endRound||(s.gear&&action==="keep"),spins:[...s.spins,ticket],pending:null,
     phase:ordinal===roomAt(s).tickets?"bill":endRound?"rest":"ready"};
+  delete next.request;
   if(s.room===5 && ordinal===3){
     const star=next.spins.find(t=>t.payout>0);
     if(star) next.firstStar=star.action!=="keep";
@@ -234,6 +337,18 @@ function restart(s:Stay,room:number,machine:Machine,bag:number):Stay {
 }
 
 export function step(s:Stay,c:Command):Stay {
+  if("request" in c){
+    if(c.type!=="pull"||Object.keys(c).some(k=>k!=="type"&&k!=="request"))return s;
+    const request=requestOptions(s).find(option=>option.reel===c.request);
+    return request?{...pull(s),request}:s;
+  }
+  if(c.type!=="install" && c.type!=="rivetMode" && "rivetMode" in c)return s;
+  if("royalNotch" in c){
+    if(c.type!=="collect"||c.royalNotch!==true||c.action==="keep"||
+      (c.again!==undefined&&c.again!==false)||
+      Object.keys(c).some(k=>k!=="type"&&k!=="action"&&k!=="again"&&k!=="royalNotch"))return s;
+    return royalNotchOptions(s).get(c.action)??s;
+  }
   const fresh=s.phase==="ready"&&!s.spins.length;
   const rest=s.phase==="rest";
   const room=roomAt(s);
@@ -252,6 +367,16 @@ export function step(s:Stay,c:Command):Stay {
     case "star":return rest&&s.room===5&&s.spins.some(t=>t.payout>0&&(t.action!=="keep")===c.used)?{...s,firstStar:c.used}:s;
     case "meal":return (fresh||rest)&&s.machine.parts.includes("supper")?
       {...s,machine:{...s.machine,meal:s.machine.meal==="fruit"?"other":"fruit"}}:s;
+    case "paint":{
+      if(s.rules!==10||!(fresh||rest)||!s.machine.parts.includes("lacquer")||
+        (c.paint!=="coat"&&c.paint!=="dab")||c.paint===(s.machine.paint??"coat"))return s;
+      return {...s,machine:{...s.machine,paint:c.paint}};
+    }
+    case "rivetMode":{
+      if(s.rules!==10||!(fresh||rest)||!s.machine.parts.includes("rivet")||
+        !isRivetMode(c.rivetMode)||c.rivetMode===(s.machine.rivetMode??"loose"))return s;
+      return {...s,machine:{...s.machine,rivetMode:c.rivetMode}};
+    }
 
     case "record":{
       if(s.room!==4||!["ready","rest"].includes(s.phase)||recordMet(s))return s;
@@ -269,13 +394,26 @@ export function step(s:Stay,c:Command):Stay {
       if(!rest)return s;
       // Old commands retain the machine's last choice, including a cart returning from storage.
       if(c.meal!==undefined&&(s.rules!==10||c.part!=="supper"||(c.meal!=="fruit"&&c.meal!=="other")))return s;
+      if(c.paint!==undefined&&(s.rules!==10||c.part!=="lacquer"||(c.paint!=="coat"&&c.paint!=="dab")))return s;
+      if("rivetMode" in c&&(s.rules!==10||c.part!=="rivet"||!isRivetMode(c.rivetMode)))return s;
       if(c.part===null)return {...s,phase:"ready"};
       if(!offers(s).includes(c.part))return s;
       const parts=[...s.machine.parts];
       const slot=parts.length<capacity(s)?parts.length:c.slot;
       if(slot===undefined||!Number.isInteger(slot)||slot<0||slot>=capacity(s))return s;
       const old=parts[slot]; parts[slot]=c.part;
-      return {...s,phase:"ready",machine:{...s.machine,parts,meal:c.meal??s.machine.meal},
+      const machine={...s.machine,parts,meal:c.meal??s.machine.meal};
+      if(c.part==="lacquer"){
+        // A newly fitted tin defaults to the legacy coat. Swapping an existing
+        // tin back from the bench instead keeps its selected setting.
+        if(c.paint===undefined)delete machine.paint;
+        else machine.paint=c.paint;
+      }
+      if(c.part==="rivet"){
+        if(c.rivetMode===undefined)delete machine.rivetMode;
+        else machine.rivetMode=c.rivetMode;
+      }
+      return {...s,phase:"ready",machine,
         bench:old?[old,...s.bench].slice(0,2):s.bench};
     }
     case "swap":{
@@ -298,8 +436,22 @@ export function step(s:Stay,c:Command):Stay {
       const next=restart({...s,bench:origin.bench},s.room,origin.machine,origin.bag);
       return {...next,retry:s.room,phase:"rest"};
     }
-    case "next":return s.phase==="paid"&&s.room<6?restart(s,s.room+1,{...s.machine,rooted:false},s.bag):s;
-    case "leave":return s.phase==="checkout"?s:{...s,phase:"checkout",pending:null};
+    case "next":{
+      if(s.phase!=="paid"||s.room>=6)return s;
+      const machine={...s.machine,rooted:false};
+      if("trade" in c){
+        if(!c.trade||!returnOffers(s).includes(c.trade))return s;
+        machine.parts=[...machine.parts.slice(0,-1),c.trade];
+        if(c.trade==="lacquer")machine.paint=machine.core==="kitchen"?"dab":"coat";
+        if(c.trade==="rivet")delete machine.rivetMode;
+      }
+      return restart(s,s.room+1,machine,s.bag);
+    }
+    case "leave":{
+      if(s.phase==="checkout")return s;
+      const {request:_,...current}=s;
+      return {...current,phase:"checkout",pending:null};
+    }
     default:return s;
   }
 }

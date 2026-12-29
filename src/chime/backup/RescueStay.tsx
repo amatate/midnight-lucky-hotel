@@ -9,6 +9,7 @@ import "./backup.css";
 interface Props {
   session: Session;
   english: boolean;
+  temporary?: boolean;
   onRetry: () => void;
   onDiscard: () => void;
   onCancel: () => void;
@@ -21,7 +22,7 @@ const labels:Record<CompanionStatus,readonly [string,string]> = {
   invalid: ["损坏或版本较新，已跳过","Skipped · damaged or newer"]
 };
 
-export function RescueStay({session,english,onRetry,onDiscard,onCancel}:Props) {
+export function RescueStay({session,english,temporary,onRetry,onDiscard,onCancel}:Props) {
   const [confirm,setConfirm] = useState(false);
   const [download,setDownload] = useState<"requested"|"failed"|null>(null);
   const t=(zh:string,en:string)=>english?en:zh;
@@ -42,7 +43,8 @@ export function RescueStay({session,english,onRetry,onDiscard,onCancel}:Props) {
     } catch { setDownload("failed"); }
   }
   return <section className="chime-rescue">
-    <p role="alert">{t("这局还没存好。离开或重新入住，会丢掉未保存的进度。","This stay hasn’t been saved. Leaving or checking in again will lose unsaved progress.")}</p>
+    <p role="alert">{temporary?t("这是临时局，不会覆盖旧档。请导出后再离开。","Temporary stay. It won’t replace the original. Export before leaving."):
+      t("这局还没存好。离开或重新入住，会丢掉未保存的进度。","This stay hasn’t been saved. Leaving or checking in again will lose unsaved progress.")}</p>
     <strong>{t(room.zh,room.en)} · {t("房卡 ","Keys ")}{book.collection.length} · {t("种子 ","Seed ")}{stay.seed}</strong>
     {rescue ? <>
       <p>{t("先把当前这局和房卡存成文件。导出不会改动其他窗口的进度。","Save this stay and its keys to a file. Exporting won’t change progress in other tabs.")}</p>
@@ -64,7 +66,7 @@ export function RescueStay({session,english,onRetry,onDiscard,onCancel}:Props) {
     </> : <p role="alert">{t("这局未通过备份校验，请先返回游戏或重试保存。","This stay failed backup checks. Return to the game or retry saving.")}</p>}
     <div className="chime-backup-actions">
       <button type="button" onClick={onCancel}>{t("返回本局","Stay here")}</button>
-      <button type="button" onClick={()=>{setConfirm(false);onRetry();}}>{t("重试保存","Retry save")}</button>
+      {!temporary&&<button type="button" onClick={()=>{setConfirm(false);onRetry();}}>{t("重试保存","Retry save")}</button>}
     </div>
     {confirm?<div className="chime-rescue-confirm">
       <p role="alert">{t("确定放弃吗？未导出的进度无法找回。","Discard this stay? Progress you haven’t exported cannot be recovered.")}</p>

@@ -15,7 +15,8 @@ async function load(page: Page) {
     localStorage.clear(); localStorage.setItem("midnight-lucky-hotel.run.v2", JSON.stringify(state));
   }, entry.state);
   await page.reload();
-  await page.getByRole("button", { name: "继续游戏", exact: true }).click();
+  await page.locator("summary.lobby-original-toggle").click();
+  await page.getByRole("button", { name: "继续原版", exact: true }).click();
   await page.getByRole("dialog", { name: "恢复上次进度" }).getByRole("button", { name: "继续游戏", exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -67,10 +68,10 @@ test("three mobile viewports keep the board, five sockets and action key station
 
 test("a new seeded shift can prepare, finish three spins, upgrade and return to the fixed cabinet", async ({ page }, info) => {
   await page.goto("./");
-  await page.getByText("自选种子与收藏", { exact: true }).click();
+  await page.locator("summary.lobby-original-toggle").click();
+  await page.locator(".lobby-seed-options summary").click();
   await page.getByRole("textbox", { name: "游戏种子" }).fill("8");
-  await page.getByRole("button", { name: "开始新局", exact: true }).click();
-  await page.getByRole("dialog", { name: "恢复上次进度" }).getByRole("button", { name: "继续游戏", exact: true }).click();
+  await page.getByRole("button", { name: "新开原版", exact: true }).click();
   await page.getByRole("button", { name: /深夜厨房/ }).click();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: info.outputPath("house-ready.png"), fullPage: true });

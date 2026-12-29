@@ -1,0 +1,11 @@
+.chime .cb-link {
+  margin: 0;
+  font: 14px/1.4 var(--type);
+  text-wrap: pretty;
+}
+.chime .cb-link b { color: #f4d89a; margin-inline-end: .35em; }
+.chime .c-tools .cb-link { padding-inline-start: 9px; border-inline-start: 2px solid #d1b577; }
+.chime .c-bill-totals .cb-hit { align-items: baseline; color: #ade2cb; }
+.chime .cb-hit span:first-child { flex: none; }
+.chime .cb-hit span:last-child { text-align: end; text-wrap: balance; }
+.chime .c-ticket-picker button[data-link] { text-decoration: underline #ade2cb; text-underline-offset: .2em; }

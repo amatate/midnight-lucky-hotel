@@ -13,7 +13,8 @@
 .chime-backup p { font-size: 14px; line-height: 1.5; margin: 6px 0 10px; }
 .chime-backup-actions { display: flex; gap: 8px; }
 .frontdesk.reception .chime-backup .chime-backup-actions input[hidden] { display: none; }
-.chime-backup .chime-backup-actions button {
+.chime-backup .chime-backup-actions button,
+.chime-read-failure>.chime-backup-actions button {
   flex: 1; min-height: 44px;
   border: 1px solid #bc9e69;
   background: linear-gradient(#2a483e,#0b1917);
@@ -55,3 +56,33 @@
 }
 .chime-rescue button.chime-rescue-loss { background:#321f19; border-color:#a26e55; }
 .chime-rescue button.chime-rescue-loss,.chime-rescue [role="alert"] { color:#ffbea3; }
+
+.chime-read-failure {
+  box-sizing:border-box; width:min(100%, 460px); min-width:0;
+  padding:max(18px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));
+  font:15px/1.5 system-ui,sans-serif; color:#ffeac3;
+  overflow-wrap:anywhere;
+}
+.chime-read-failure h2 { font:22px/1.3 "Smiley Sans",system-ui,sans-serif; margin:0; }
+.chime-read-failure .chime-backup { padding-inline:10px; }
+.chime-read-failure .chime-backup input[hidden] { display:none; }
+.chime-backup .chime-copy {
+  margin:10px 0; padding:9px; border-inline-start:2px solid #cfab69; background:#081a19;
+}
+.chime-backup .chime-copy summary,.chime-backup .chime-pick {
+  min-height:44px; cursor:pointer; color:#f8e2bd; font:15px/1.4 system-ui,sans-serif;
+}
+.chime-backup .chime-copy summary { padding-top:11px; }
+.chime-backup .chime-pick { display:flex; align-items:center; gap:8px; }
+.chime-backup .chime-pick:not(:has(input)) { min-height:0; cursor:auto; }
+.chime-backup .chime-pick input[type=checkbox] {
+  appearance:auto; flex:0 0 20px; width:20px; height:20px; margin:0;
+  min-height:0; padding:0; accent-color:#e0be79;
+}
+.chime-backup .chime-copy textarea {
+  box-sizing:border-box; width:100%; font:16px/1.3 monospace; color:#ffeac3;
+  background:#081410; padding:6px; border:1px solid #d5ac67;
+}
+.chime-backup .chime-backup-actions button:disabled { opacity:.55; cursor:not-allowed; }
+/* The curved cabinet rises behind the navigation; keep rescue above it. */
+.chime .c-live>.c-error { position:relative; z-index:2; flex:none; }

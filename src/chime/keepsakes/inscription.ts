@@ -1,5 +1,6 @@
 import type { KeyCard, Print } from "../campaign";
 import type { T } from "../copy";
+import { rivetSpots } from "../rivet";
 import type { Voice } from "../story/script";
 import type { Source } from "../types";
 
@@ -16,6 +17,8 @@ const notes = {
   watchEcho: ["rika", 2, "补铃与复调", "A bell in stereo", "回收补了铃，重验还多了线。复调针也来分工钱了。", "A bell patch and a new line. Now Second voice wants wages too."],
   watch: ["rika", 0, "空白补铃", "Bell patch", "保安收走废料，修表匠借了空位装铃。只借这一转。", "Security took the scrap. The watchmaker borrowed a blank for a bell. One spin only."],
   rivet: ["rika", 2, "一拆为二", "Two for one", "这道裂纹是铆钉松了。一处空白，拆出两份料。", "See the crack? Loose rivet. I got two scraps out of a single blank."],
+  pin: ["rika", 2, "回钉补线", "Re-pin", "你拨走的顶格，我给钉回空白里了。正好补上线，就借这一转！", "I pinned the symbol you nudged off the top into a blank. Finished a line, just for this spin!"],
+  splitPin: ["rika", 2, "松钉与回钉", "Split and re-pin", "旧松钉拆出两份料。另一个空位？我把你拨走的图案钉回去，补上了线！", "The loose rivet gave us two scraps. In the other blank I pinned the symbol you nudged off to finish a line!"],
   twinsOpen: ["suzu", 2, "双生枝开桶", "Twin harvest", "厨房添了一格，双生枝又添一格。听，第二勺把盖子顶开了！", "One scoop from the kitchen, one from Twin stem. The second popped the lid!"],
   vatTwins: ["suzu", 2, "开桶再添一格", "A fresh batch", "厨房刚开桶，双生枝又添了一勺。新一桶的头一勺，归你。", "The kitchen opened the vat. Twin stem put the first scoop in the new one."],
   vatTart: ["suzu", 2, "果酱烤点心", "Jam tart", "这一线水果把桶装满了。我趁热烤了个发条点心。", "That fruit line filled the vat. I baked a little clockwork tart while it was hot."],
@@ -28,6 +31,7 @@ const notes = {
   temp: ["rika", 0, "临时焊点", "Spot weld", "你拨进来一颗铃，我点焊成百搭。转完就拆，别拿胶粘。", "I made that bell you nudged in Wild for one spin. No, you can’t glue it down."],
   repair: ["rika", 0, "焊铃", "Bell work", "铃换成了百搭。工单上那行小字是我写的。", "A bell became a Wild. That tiny line on the work order is mine."],
   infection: ["suzu", 1, "柠檬串门", "Zest next door", "柠檬线旁边也冒出一颗柠檬。酸味倒是很会找邻居。", "A lemon sprouted beside the lemon line. Sour little things do like company."],
+  dab: ["rika", 2, "借一声铃", "Borrowed chime", "就借水果穿一会儿铜外套。铃一响，外套还我，水果还厨房。", "I lent that fruit a brass jacket. One chime, then the jacket’s mine and the fruit goes back to the kitchen."],
   lacquer: ["rika", 0, "水果上漆", "Brass fruit", "这条线中间的水果刷了黄铜漆。下次转起来，它就是铃了。", "I painted the fruit in the middle of the line. Next spin it’s a bell on the reel."],
   twins: ["suzu", 2, "樱桃双份", "Double cherry", "樱桃线上有双生枝。一勺进桶，再偷添一勺。嘘。", "Twin stem on a cherry line. One scoop for the vat, then one on the sly. Shh."],
   sweet: ["suzu", 0, "废料攒糖", "A pinch of sugar", "回收的废料给糖罐添了一格。糖还不够，手指先拿出来。", "Salvage added a sugar mark. Not full yet. Fingers out, please."],
@@ -63,18 +67,22 @@ const notes = {
 
 const byRoom = ["standard", "garden", "panorama", "skyline", "gramophone", "twin", "royal"] as const;
 
-function annotation({ action, effects, lines, payout }: Print, room: number): keyof typeof notes {
+function annotation({ action, effects, lines, payout, grid }: Print, room: number): keyof typeof notes {
   const effect = (source: Source) => effects.find(e => e.source === source);
   const paid = (source: Source) => (effect(source)?.amount ?? 0) > 0;
   const changed = (source: Source) => !!effect(source)?.cells?.length;
   const tartReady = effect("pastry") && !changed("pastry");
+  const {pin,split} = rivetSpots({effects,grid});
 
   if (action === "chime") return room >= 4 ? "chimeSong" : "chime";
+  if (pin) return split ? "splitPin" : "pin";
   if (paid("sugar")) return tartReady ? "sugarTart" : "sugar";
   if (changed("watchmaker")) return effect("echo") ? "watchEcho" : "watch";
-  if (changed("rivet")) return "rivet";
+  if (split) return "rivet";
   if (paid("twins")) return "twinsOpen";
   if (paid("kitchen")) return effect("twins") ? "vatTwins" : tartReady ? "vatTart" : "vat";
+  const paint=effect("lacquer")?.cells?.[0];
+  if(paint&&grid[paint[0]]?.[paint[1]]==="bell")return "dab";
   if (effect("echo")) return "echo";
   if (effect("recheck") && !effect("base") && !effect("repair")) return "recheck";
   if (changed("pastry")) return "pastry";

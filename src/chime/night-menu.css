@@ -1,0 +1,55 @@
+/* HelpWindow owns scrolling; each shelf keeps its two controls in tab order. */
+.chime-content .night-menu {
+  min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 12px;
+}
+.night-menu .nm-room {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px;
+  color: #eee3c8; font: 15px/1.25 var(--num); font-variant-numeric: tabular-nums;
+}
+.night-menu .nm-room strong { font: 18px/1.25 var(--type); color: var(--gold); }
+.night-menu .nm-room small { margin-left: auto; font-size: 14px; color: #c5bea8; }
+.night-menu h3 {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 6px;
+  color: var(--gold); font: 14px/1.35 var(--type); letter-spacing: .04em;
+}
+.night-menu h3::after { content: ""; flex: 1; height: 1px; background: #c7ad754a; }
+.night-menu .c-menu-grid { gap: 8px; }
+.night-menu .c-menu-grid button {
+  min-width: 0; padding: 6px; text-wrap: balance; overflow-wrap: anywhere;
+  font: 16px/1.23 var(--type);
+}
+.night-menu .c-menu-grid button:lang(en) { font: 500 16px/1.16 var(--num); }
+.night-menu .nm-navigation button:first-child {
+  color: #17291f; border-color: #ffe8b3;
+  background: linear-gradient(115deg,#f6e6be,#cdae6c); box-shadow: inset 0 1px #fff5, 0 2px #71562d;
+}
+.night-menu .nm-navigation [aria-expanded="true"] { color: #ffecb5; border-color: #ffe8b3; background: #30473b; }
+.night-menu .nm-preferences {
+  padding: 8px 12px 0; background: #081714bf; border: 1px solid #a78a5373; border-radius: 6px;
+}
+.night-menu .nm-preferences .language-selector { justify-content: flex-start; margin: 0; }
+.night-menu .nm-preferences .c-motion-caption { font-size: 13px; }
+.night-menu .nm-directory button:nth-child(-n+2) {
+  display: flex; justify-content: center; align-items: center; gap: 6px;
+  background: linear-gradient(115deg,#244c41,#17342d); border-color: #c6ab74;
+}
+.night-menu .nm-directory .ui-atlas-art { width: 26px; height: 30px; }
+.night-menu .nm-wide, .night-menu .nm-practice button:first-child { grid-column: 1 / -1; }
+.night-menu .nm-practice button { font-size: 15px; border-color: #b39f735c; background: #172c26; color: #ebddc2; }
+.night-menu .nm-restart {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 4px; border-top: 1px dashed #cdaf735e; padding: 10px 0 2px;
+}
+.night-menu .nm-restart small { color: #c6bba5; font: 13px/1.4 system-ui,sans-serif; text-wrap: balance; }
+.night-menu .nm-restart button {
+  flex: none; min-height: 44px; padding: 6px 10px; border: 1px solid #cf88696e; border-radius: 5px;
+  box-shadow: none; color: #ffd0b1; background: #422823; font: 16px/1.25 var(--type); touch-action: manipulation;
+}
+.night-menu :is(.c-menu-grid, .nm-restart) button:active { transform: translateY(1px); box-shadow: inset 0 1px 4px #0004; }
+@media (max-width: 359px), (max-height: 670px) {
+  .chime-content .night-menu { gap: 9px; }
+  .night-menu .nm-room { gap: 2px 8px; }
+  .night-menu .c-menu-grid { gap: 7px; }
+  .night-menu .c-menu-grid button { padding: 5px 4px; font-size: 15px; }
+  .night-menu .nm-directory .ui-atlas-art { width: 22px; height: 27px; }
+}

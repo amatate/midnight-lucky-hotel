@@ -4,6 +4,8 @@
 .chime .ct-panel>span:first-child{white-space:nowrap;flex:none}
 .chime .ct-panel .ct-plate{min-width:46%;align-items:stretch;line-height:1;gap:3px}
 .chime .ct-panel .ct-plate[data-room="5"]{min-width:53%}
+.chime .ct-plate .ct-keys .ct-tooth {flex:1 1 auto;padding:0 3px}
+.chime .ct-plate[data-room="6"] {flex:1;min-width:0}
 .chime .ct-panel .ct-plate small{font-size:clamp(12px,3.3vw,15px);line-height:1.12}
 .ct-plate[data-complete]>small{color:#beeed0}
 .chime .ct-plate :is(.ct-sky,.ct-pair,.ct-bars,.ct-keys),.ct-pair{

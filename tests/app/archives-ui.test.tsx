@@ -8,7 +8,7 @@ beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function start(): void {
-  fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+  fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
   fireEvent.click(within(screen.getByRole("group", { name: "选择服务" })).getAllByRole("button")[0]!);
 }
 
@@ -22,7 +22,7 @@ it("starts fresh nights, resumes the unchanged archive, and explicitly replays e
     expect(original.snapshot.initialSeed).toBe(0);
     home();
     expect(location.search).toBe("?lang=zh");
-    fireEvent.click(screen.getByRole("button", { name: "继续游戏" }));
+    fireEvent.click(screen.getByRole("button", { name: "继续原版" }));
     expect(activeRecord(readLibrary())!.snapshot).toEqual(original.snapshot);
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "返回前台并保留进度" }));
     fireEvent.click(screen.getByRole("button", { name: "用本局种子重新入住" }));
@@ -32,11 +32,11 @@ it("starts fresh nights, resumes the unchanged archive, and explicitly replays e
     expect(replay.snapshot.spinHistory).toHaveLength(0);
     home();
     expect(screen.getByLabelText("游戏种子")).toHaveValue("");
-    fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+    fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
     const fresh = activeRecord(readLibrary())!;
     expect(fresh.snapshot.initialSeed).not.toBe(0);
     home();
-    fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+    fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
     expect(activeRecord(readLibrary())!.snapshot.initialSeed).not.toBe(fresh.snapshot.initialSeed);
     expect(readLibrary().runs.find(run => run.id === original.id)!.snapshot).toEqual(original.snapshot);
   } finally { history.replaceState({}, "", "/"); }
@@ -76,7 +76,7 @@ it("saves a named checkpoint and restores it as a separate branch", () => {
 it("validates seeds and keeps the previous game when starting a new one", () => {
   render(<App seed={12} />);
   fireEvent.change(screen.getByLabelText("游戏种子"), { target: { value: "-1" } });
-  fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+  fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
   expect(screen.getByRole("status")).toHaveTextContent("种子必须");
   expect(readLibrary().runs).toHaveLength(0);
   fireEvent.change(screen.getByLabelText("游戏种子"), { target: { value: "42" } });
@@ -84,7 +84,7 @@ it("validates seeds and keeps the previous game when starting a new one", () => 
   fireEvent.click(screen.getByRole("button", { name: "菜单" }));
   fireEvent.click(within(screen.getByRole("dialog", { name: "酒店菜单" })).getByRole("button", { name: "返回前台" }));
   fireEvent.change(screen.getByLabelText("游戏种子"), { target: { value: "43" } });
-  fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+  fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
   expect(readLibrary().runs.map((run) => run.snapshot.initialSeed)).toEqual([42, 43]);
 });
 

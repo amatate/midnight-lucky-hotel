@@ -1,5 +1,6 @@
 import { BASE_PAYTABLE } from "@/content/base-machine";
-import { evaluateBaseWins } from "@/core/paylines";
+import { pinSocket } from "./rivet";
+import { evaluateBaseWins, PAYLINES } from "@/core/paylines";
 import type { Grid, LineWin, ReelIndex, ReelSet, ReelWindow, StopSet, SymbolId } from "@/core/types";
 import type { Action, Effect, Lamp, Machine, Part, Settlement, Source } from "./types";
 
@@ -103,6 +104,8 @@ function settle(
   const bellLine = base.find(w => w.symbol === "bell");
   const newlyVisible: Cell | null = nudged === null ? null : [nudged, 2];
   let opened = false, recycled = false;
+  const pinning=rules===10 && machine.rivetMode==="pin" && machine.core==="security" &&
+    machine.parts.includes("rivet") && nudged!==null;
 
   function addFruit(source: "kitchen" | "twins", line: LineWin) {
     next.fruit++;
@@ -188,12 +191,13 @@ function settle(
         }
         break;
       case "rivet":
-        if (machine.core === "security" && nudged !== null && !base.length) {
+        if (!pinning && machine.core === "security" && nudged !== null && !base.length) {
           next.rivet = nudged;
           record(part);
         }
         break;
       case "lacquer": {
+        if(machine.paint==="dab")break; // Touch up after the other symbol edits.
         const middle = fruitLine?.cells[1];
         if (middle && fruit(onBoard(middle)) && ready(part) && change(part, middle, "bell", "future")) once(part);
         break;
@@ -243,6 +247,24 @@ function settle(
     }
   }
 
+  // Dab is a finishing touch. Check the final board, so a later lemon
+  // spread can't erase a promised bell line. Never take a claimed cell or
+  // advertise an upgrade of an already-paid line as a new win.
+  if(machine.paint==="dab"&&machine.parts.includes("lacquer")&&ready("lacquer")&&
+    newlyVisible&&fruit(onBoard(newlyVisible))&&
+    PAYLINES.some(line=>line.cells[newlyVisible[0]]![1]===2&&
+      !base.some(win=>win.lineId===line.lineId)&&
+      line.cells.every(([x,y])=>x===newlyVisible[0]||grid[x][y]==="bell"||grid[x][y]==="wild"))&&
+    change("lacquer",newlyVisible,"bell","spin"))once("lacquer");
+
+  // Re-pin is a finishing touch, not another salvage or a new base win.
+  // A previous loose mark still resolves first. Never occupy a blank that
+  // Watchmaker has already patched or defer a mark in this mode.
+  if(pinning && nudged!==null && blankCells.length){
+    const top=machine.reels[nudged][stops[nudged]]!;
+    const socket=pinSocket(grid,top,blankCells);
+    if(socket)change("rivet",socket,top,"spin");
+  }
   const lines = [...base];
   let newLine = false;
   if (physical !== grid) {

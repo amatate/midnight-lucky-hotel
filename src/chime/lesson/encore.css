@@ -1,5 +1,45 @@
 /* Three slips, one movable notch. */
 
+/* A single playbill row: the current performer beside a guest audition. */
+.chime .cex-duet {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:5px;
+}
+.chime .cex-duet .cr-partners .cr-signatures {
+  height:100%;padding-inline:5px;gap:4px;
+}
+.chime .cex-duet .cr-partners .cr-message b {flex-direction:column;align-items:start;gap:4px}
+.chime .cex-duet .cr-message>span {display:none}
+.chime .cex-duet .cr-message .cr-switch {font-size:13px;padding-inline:4px}
+.chime .cex-duet .cr-signed {padding-left:4px;margin-left:auto}
+.chime .cex-duet .cex-invite {
+  display:flex;gap:6px;min-width:0;padding:3px 6px 3px 3px;line-height:1.15;
+}
+.chime .cex-duet .cex-invite b {font-size:15px;margin-bottom:3px}
+.chime .cex-duet .cs-portrait,.chime-content .cex-guests .cs-portrait {
+  width:37px;height:45px;flex:none;overflow:hidden;border-radius:18px 18px 3px 3px;
+  margin:0;display:block;border:1px solid var(--rim);
+}
+.chime .cex-duet .cs-portrait svg,.chime-content .cex-guests .cs-portrait svg {
+  width:100%;height:100%;display:block;image-rendering:pixelated;
+}
+.cex-guests {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.chime-content .cex-guests button {
+  display:flex;align-items:center;justify-content:center;padding:2px 1px;gap:5px;
+  border:1px solid #aa845a;border-radius:10px 10px 3px 3px;
+  background:#101f1c;color:#ffeace;font:15px/1.25 var(--wl-face);
+}
+.chime-content .cex-guests button[aria-pressed=true] {background:var(--well);color:var(--voice);border-color:var(--voice)}
+.cex-guests button small {display:block;font-size:13px}
+.cex-scene {font:15px/1.3 var(--wl-face);text-align:center;text-wrap:balance}
+.cex-scene b {color:var(--voice);margin-inline-end:4px}
+@media(max-width:369px){
+  .chime-content .cex-guests .cs-portrait {width:30px;height:38px}
+  .chime-content .cex-guests button {gap:3px;font-size:14px;min-height:44px}
+  .chime .cex-duet .cex-invite b {font-size:14px}
+  .chime .cex-duet .cex-invite {font-size:13px;gap:4px}
+  .chime .cex-duet .cr-partners .cr-signatures {padding-inline:3px}
+}
+
 .cex-invite,.cex-stage,.cex-fit {
   --rim:#ceaa68; --voice:#ffdda1; --ink:#291b0d; --well:#473115;
 }

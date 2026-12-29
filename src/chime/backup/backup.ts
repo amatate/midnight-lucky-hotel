@@ -1,11 +1,13 @@
 import { CHIME_SAVE, restore, type Session } from "../journal";
 import { CHIME_STORY_KEY, nextChapter, parseChimeJournal } from "../story/journal";
 import { STORAGE_LAB, parseShelf } from "../lab/recipes";
+import { describeStay, type StaySummary } from "./stay-summary";
+import { commitTransfer, pending, TransferError } from "@/transfer/transaction";
 
 export const MAX_BACKUP_BYTES = 2_000_000;
 const FORMAT = "midnight-lucky-hotel.chime";
 const fields = ["stay", "story", "lab"] as const;
-type Field = typeof fields[number];
+export type Field = typeof fields[number];
 const keys = { stay: CHIME_SAVE, story: CHIME_STORY_KEY, lab: STORAGE_LAB };
 type StoragePort = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Snapshot = Record<Field, string | null>;
@@ -17,7 +19,7 @@ export class BackupError extends Error {
 }
 
 export type Summary =
-  | { type: "stay"; room: number; seed: number; cards: number; turn: number; revision: number }
+  | StaySummary
   | { type: "story"; completed: number; choices: number; next: readonly [string, string] | undefined }
   | { type: "lab"; recipes: number; names: string[] };
 
@@ -43,11 +45,7 @@ function describe(field: Field, raw: string | null, issue: "local" | "invalid"):
   if (raw === null) return null;
   try {
     switch (field) {
-      case "stay": {
-        const {stay, book} = restore(raw);
-        return { type: field, room: stay.room, seed: stay.seed, cards: book.collection.length,
-          turn: stay.spins.length, revision: book.revision };
-      }
+      case "stay": return describeStay(restore(raw));
       case "story": {
         const journal = parseChimeJournal(raw);
         return { type: field, completed: journal.completed.length, choices: Object.keys(journal.choices).length,
@@ -163,4 +161,67 @@ export function previewBackup(text: string, storage: StoragePort = localStorage)
   }));
   // Only the summaries leave this closure; UI edits cannot alter the write set.
   return { rows, apply: () => write(storage,before,incoming) };
+}
+
+// Recovery is an explicit opt-in, not a relaxation of the normal file reader.
+// Only *local* sections may be unreadable. Never replay an unchecked file,
+// and never substitute an empty session for bytes we couldn't interpret.
+function inspectLocal(before: Snapshot) {
+  const unreadable: Field[] = [];
+  const valid = {...before};
+  const summaries: Record<Field,Summary|null> = {stay:null,story:null,lab:null};
+  for (const f of fields) {
+    try { summaries[f] = describe(f,before[f],"local"); }
+    catch (error) {
+      if (!(error instanceof BackupError) || error.issue !== "local") throw error;
+      unreadable.push(f);
+      valid[f] = null;
+    }
+  }
+  return {
+    unreadable, summaries,
+    // Raw strings, including whitespace and malformed JSON, are for support.
+    // Distinct format: this file can never be imported as a verified backup.
+    raw: JSON.stringify({format:FORMAT+".raw",version:1,records:before}),
+    portable: () => pack(valid)
+  };
+}
+
+export function inspectChime(storage: StoragePort = localStorage) {
+  if (storage.getItem(pending)!==null) throw new BackupError("partial");
+  return inspectLocal(read(storage));
+}
+
+export function planRecovery(text:string,storage:StoragePort=localStorage) {
+  const incoming=unpack(text);
+  if (storage.getItem(pending)!==null) throw new BackupError("partial");
+  const before=read(storage);
+  const local=inspectLocal(before);
+  const rows=fields.map(field=>({
+    field, incoming:describe(field,incoming[field],"invalid"),
+    current:local.summaries[field], unreadable:local.unreadable.includes(field),
+    changed:incoming[field]!==null && incoming[field]!==before[field]
+  }));
+  const allowed=new Set(rows.filter(row=>row.changed).map(row=>row.field));
+  function apply(chosen:readonly Field[],copyKept:boolean) {
+    const selected=new Set(chosen);
+    if (!selected.size || selected.size!==chosen.length || chosen.some(f=>!allowed.has(f))) {
+      throw new BackupError("invalid");
+    }
+    if (!copyKept && chosen.some(f=>before[f]!==null)) throw new BackupError("local");
+    const current=read(storage);
+    if(fields.some(f=>current[f]!==before[f]))throw new BackupError("stale");
+    // The same journal as full-device transfer protects interrupted writes
+    // across reloads. Keep selected *values* in this closure, not UI state.
+    try {
+      commitTransfer(storage,chosen.map(f=>({key:keys[f],before:before[f],after:incoming[f]!})));
+    } catch (error) {
+      if (error instanceof TransferError) {
+        if(error.code==="stale")throw new BackupError("stale");
+        if(error.code==="rollback")throw new BackupError("partial");
+      }
+      throw new BackupError("storage");
+    }
+  }
+  return {local,rows,apply};
 }

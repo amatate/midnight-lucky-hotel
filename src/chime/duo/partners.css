@@ -1,0 +1,164 @@
+.chime .c-page .cr-bill {
+  display:flex;align-items:center;gap:7px;text-align:left;
+  font:15px/1.2 var(--type);color:#fff1cc;padding:2px 7px 2px 3px;
+  border:1px solid #b39b63;background:linear-gradient(112deg,#2f5244,#0f201c);
+}
+.chime .cr-bill .cs-portrait,.chime .cr-bill svg {
+  display:block;margin:0;width:35px;height:40px;overflow:hidden;border-radius:45% 45% 3px 3px;
+  image-rendering:pixelated;flex:none;
+}
+.chime .cr-bill b {color:#ffda91;margin-left:auto;font-size:14px;white-space:nowrap}
+/* The playbill occupies the brass marquee, never the glass or handle.
+   Keep its height constant through the first throw. */
+.chime[data-room="0"] .c-live .c-cabinet:has(.cr-partners) {
+  --crest:clamp(100px,13dvh,116px);border-top-left-radius:22px;border-top-right-radius:22px;
+  grid-template-rows:var(--crest) max(56px,9.6%) max(44px,6.5%) minmax(119px,1fr) max(44px,7%) max(65px,11%) max(44px,6.5%) max(53px,10%);
+}
+.chime .c-nav .cr-tour {
+  position:relative;isolation:isolate;min-width:46px;flex:0 0 46px;overflow:hidden;
+  height:44px;padding:0;color:#fff3c8;background:#101f19;
+}
+.chime .c-nav .cr-tour .cs-portrait,.chime .c-nav .cr-tour svg {
+  display:block;position:absolute;inset:0;margin:0;border:0;border-radius:0;width:100%;height:100%;
+  max-width:none;box-shadow:none;image-rendering:pixelated;
+}
+.chime .c-nav .cr-tour .cs-portrait {height:50px;top:-2px}
+.chime .c-nav .cr-tour span {
+  position:absolute;inset:auto 0 0;padding-top:6px;
+  font:600 12px/1.12 var(--num);background:linear-gradient(transparent,#051312 54%);
+}
+.chime .c-nav .cr-tour[data-ready] {border-color:#fff5bb;box-shadow:0 0 9px #ffd46b}
+.chime .c-nav .cr-tour:is([data-ready],[data-fit]) span {color:#17291f;background:#ffdc8c;padding-top:1px}
+.chime .c-nav:has(.cr-tour) button:not(:nth-child(2),.cr-tour){min-width:17%;padding-inline:6px}
+.chime .cr-partners {
+  --ink:#fff2d0; --foil:#f3d69e;
+  display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;
+  color:var(--ink);font:14px/1.25 var(--type);
+}
+.chime .cr-roster {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  flex:1;min-height:0;padding-top:3px;
+}
+.chime .cr-roster button {
+  position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;
+  padding:0 4px 3px 0;display:flex;flex-flow:column;align-items:end;justify-content:end;
+  background:linear-gradient(140deg,#33413a,#0c1716);border:1px solid #a69368;
+  border-radius:14px 14px 4px 4px;box-shadow:0 2px 3px #030907;
+  color:#fff2cf;font:inherit;text-shadow:0 2px 3px #000,0 0 3px #000;touch-action:manipulation;
+}
+.cr-roster button[data-cast=kitchen]{--dyad:#20503c}
+.cr-roster button[data-cast=security]{--dyad:#733224}
+.cr-roster button[data-cast=repair]{--dyad:#21465a}
+.cr-roster button[data-cast=chapel]{--dyad:#4e3568}
+.chime .cr-partners .cs-portrait,.chime .cr-partners .cs-portrait svg {
+  display:block;width:100%;height:100%;max-width:none;border:0;box-shadow:none;
+  margin:0;aspect-ratio:auto;border-radius:inherit;image-rendering:pixelated;
+}
+.chime .cr-roster .cs-portrait {
+  position:absolute;inset:0 auto 0 0;width:72%;z-index:-2;
+  mask-image:linear-gradient(90deg,#000 68%,transparent);
+}
+.chime .cr-roster button:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(145deg,transparent 25%,#070f1022 46%,var(--dyad) 80%,#0f1916);
+}
+.chime .cr-roster button[aria-pressed=true] {
+  border-color:#fff0b1;box-shadow:inset 0 0 0 1px #ffe59a,0 1px 6px #fdd0788a;
+}
+.chime .cr-roster button[aria-pressed=true]:after {
+  position:absolute;content:"";width:8px;height:8px;right:7px;top:6px;
+  transform:rotate(45deg);background:#fff5ae;box-shadow:0 0 5px 2px #fbb853;
+}
+.chime .cr-roster small {font:12px/1.15 var(--type);color:#ffe8b5}
+.chime .cr-roster b {font:clamp(13px,3.8vw,17px)/1.25 var(--type)}
+.chime .cr-roster button:active {transform:translateY(1px)}
+.chime .c-score:has(.cr-perk){padding:2px 6px;gap:4px}
+.chime .c-score .cr-perk{flex:1;text-align:center;color:#fff3d6;line-height:1.12}
+.chime .cr-perk b{display:block;color:#f3cd89;font-weight:normal;margin-bottom:2px}
+.chime .cr-partners .cr-signatures {
+  color:var(--ink);border:0;background:none;box-shadow:none;width:100%;min-width:0;
+  font:inherit;display:flex;align-items:center;gap:9px;padding:2px 4px;
+  min-height:44px;text-align:left;opacity:1;touch-action:manipulation;
+}
+.chime .c-cabinet .cr-partners:not([data-offer]) .cr-signatures {height:100%;padding-block:5px}
+.chime .cr-cameo {
+  flex:none;height:100%;max-height:96px;aspect-ratio:.85;overflow:hidden;
+  border:1px solid var(--foil);border-radius:50% 50% 7px 7px;box-shadow:0 2px 4px #0009;
+}
+.chime .cr-message {min-width:0;flex:1;display:grid;gap:3px;font:clamp(14px,3.9vw,18px)/1.2 var(--type)}
+.chime .cr-message b {color:var(--foil);font:1.1em/1.1 var(--type)}
+.chime .cr-partners[data-fit] .cr-message b {display:flex;align-items:center;gap:7px}
+.chime .cr-message .cr-switch {
+  padding:1px 6px;border-radius:3px;background:#efda9f;color:#17291f;
+  font:14px/1.1 var(--type);white-space:nowrap;
+}
+.duo-book .duo-progress b {white-space:nowrap}
+.duo-book .duo-progress b small {font:14px/1.15 var(--type);vertical-align:2px}
+.duo-book .duo-cast button[aria-current=true]::after {
+  content:"";position:absolute;inset:auto 21% 1px;height:3px;border-radius:2px;
+  background:#aef7da;box-shadow:0 -1px 5px #283926;
+}
+.chime .cr-message>span {text-wrap:balance}
+.chime .cr-signed {
+  display:grid;flex:none;justify-items:center;color:var(--foil);border-left:1px solid #f4c98973;
+  font:19px/1 var(--num);padding-inline:9px 0
+}
+.chime .cr-signed small {font:13px/1.2 var(--type)}
+.chime .cr-partners[data-ready] .cr-message,
+.chime .cr-partners[data-ready] .cr-signed {color:#fff0a0;text-shadow:0 0 9px #f8c5349e}
+.chime .cr-partners[data-ready] .cr-cameo {box-shadow:0 0 9px #fde191aa}
+.chime .cr-partners[data-risk] .cr-message {color:#ffc8a8}
+.chime .c-nav .cr-tour[data-risk] span {color:#251710;background:#ffc193;padding-top:1px}
+.chime .c-page .cr-signatures {border-block:1px solid #b29c625e;padding:5px;background:#17382e}
+.chime .c-page .cr-cameo {height:52px}
+.chime .c-page .cr-partners .cr-message b {font-size:14px}
+.chime .c-page .cr-partners .cr-message {font-size:14px}
+.chime .c-page .cr-partners .cr-signatures {border-radius:4px;padding:4px 8px}
+.chime .c-page[data-page="rest"] .cr-cameo {display:none}
+.chime .cr-partners[data-offer] .cr-cameo {display:none}
+.chime .cr-partners[data-offer] .cr-message {font:14px/1.1 var(--type);gap:2px}
+.chime .cr-partners[data-offer] .cr-message b {font-size:13px}
+.chime .c-cabinet .c-keys button[data-note] {
+  position:relative;border-color:#ffe298;
+  box-shadow:inset 0 0 0 1px #e7d398,inset 0 0 14px #f7c35357,0 2px 0 #070e0e;
+}
+.chime .c-keys button[data-note] .cr-note {
+  position:absolute;top:-3px;right:2px;pointer-events:none;
+  font:700 15px/1.15 system-ui;color:#fff6a9;text-shadow:0 0 4px #e99b34;
+}
+@media(min-height:700px) {
+  .chime .cr-perk b{display:none}
+  .chime .c-score .cr-perk{font-size:clamp(14px,4vw,17px)}
+}
+@media(max-height:699px) {
+  .chime[data-room="0"] .c-live .c-cabinet:has(.cr-partners){--crest:54px}
+  .chime .c-cabinet .cr-partners[data-offer]{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:3px;padding-top:3px}
+  .chime .cr-partners[data-offer] .cr-roster {padding:0;gap:3px}
+  .chime .cr-roster button {padding:0;align-items:center;background:var(--dyad)}
+  .chime .cr-roster button:before{background:linear-gradient(transparent 42%,#08110dc9 74%,#030d0c)}
+  .chime .cr-roster button[aria-pressed=true]:after{top:5px;right:5px;width:6px;height:6px}
+  .chime .cr-roster .cs-portrait {mask-image:none;width:100%;height:130%;top:-2px}
+  .chime .cr-roster b,.chime .cr-partners[data-offer] .cr-message{display:none}
+  .chime .cr-roster small{font-size:12px;line-height:1.3;color:#fff0c7}
+  .chime .cr-roster button[aria-pressed=true] small{color:#232014;background:#ffdf95;width:100%;text-shadow:none}
+  .chime .cr-partners[data-offer] .cr-signed{border:0;padding:0;gap:2px}
+  .chime .cr-partners[data-offer] .cr-signed small{font-size:12px}
+  .chime .c-cabinet .cr-partners[data-offer] .cr-signatures{justify-content:center;border:1px solid #cbae65;border-radius:5px 14px 5px 5px;background:#0d1917}
+  .chime .c-cabinet .cr-partners .cr-signatures {height:100%;padding:3px 2px;gap:6px}
+  .chime .cr-partners .cr-message,.chime .cr-partners[data-offer] .cr-message {font-size:13px;gap:1px}
+  .chime .cr-partners .cr-message b {font-size:13px}
+  .chime .cr-partners .cr-message .cr-switch {padding:0 5px;font-size:13px}
+}
+@media(max-height:699px) and (max-width:369px) {
+  .chime .cr-partners[data-offer] .cr-message b {font-size:12px}
+  .chime .cr-partners .cr-message {font-size:12px}
+  .chime .cr-partners .cr-signed {padding-inline-start:4px}
+}
+@media(max-height:638px) {
+  .chime[data-room="0"] .c-live .c-cabinet:has(.cr-partners) {
+    --crest:48px;grid-template-rows:var(--crest) 54px 44px minmax(110px,1fr) 44px 64px 44px 53px;
+    row-gap:2px;padding-block:3px 10px;
+  }
+  .chime .c-cabinet .cr-partners .cr-signatures {padding-block:1px}
+  .chime .c-cabinet .cr-partners .cr-message {line-height:1.12}
+}

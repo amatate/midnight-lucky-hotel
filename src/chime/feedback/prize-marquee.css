@@ -1,0 +1,80 @@
+/* Match the reel glass exactly, leaving the bank, receipt, lever and
+   controls unobstructed. The middle band stays clear of signed corners. */
+.chime .c-live .c-cabinet[data-deco] .pm-stage {
+  grid-area:3/1/4/2;
+  position:relative;z-index:6;
+  container-type:size;
+  display:grid;place-items:center;
+  margin:4px 2px;overflow:hidden;
+  border-radius:clamp(14px,2.8dvh,26px);
+  pointer-events:none;
+}
+.chime .pm-stage[data-tier="big"] {
+  --pm-body:#13342c;
+  --pm-edge:#548169;
+  --pm-ray:#ffda8055;
+}
+.chime .pm-stage[data-tier="mega"] {
+  --pm-body:#331935;--pm-edge:#87577d;--pm-ray:#eabcf98f;
+}
+.chime .pm-stage[data-tier="jackpot"] {
+  --pm-body:#53151f;--pm-edge:#b45634;--pm-ray:#ffba4475;
+}
+.pm-call {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chime .pm-stage .pm-skip {
+  pointer-events:auto;touch-action:manipulation;position:relative;
+  width:83%;min-height:44px;padding:clamp(3px,3cqh,10px) 3px;
+  display:grid;gap:2px;
+  text-align:center;color:#ffe0a3;
+  background:linear-gradient(155deg,var(--pm-edge),var(--pm-body) 35%,#100f1b 68%,var(--pm-body)) padding-box,
+    linear-gradient(114deg,#c08846,#ffedb0 30%,#bb843e 60%,#fff1be 82%,#a65f33) border-box;
+  border:2px solid transparent;border-radius:clamp(9px,4cqw,20px);
+  box-shadow:inset 0 0 0 1px #211416,inset 0 0 0 3px #efc58588,
+    0 0 0 2px #3e231c,0 3px 8px #190e10aa;
+  text-shadow:0 2px 3px #07080c;
+}
+.pm-skip::before,.pm-skip::after {
+  content:"";position:absolute;width:11%;height:60%;right:96%;top:20%;
+  background:linear-gradient(#fff4c2,#9a602e 44%,#ffe6ab 53%,#884c27);
+  clip-path:polygon(0 0,100% 22%,100% 88%,55% 100%,55% 74%,28% 74%,28% 47%,0 42%);
+}
+.pm-skip::after {left:96%;transform:scaleX(-1)}
+.pm-skip:focus-visible {outline:3px solid #fff9d2;outline-offset:3px}
+.pm-name,.pm-rate {display:flex;align-items:center;justify-content:center;gap:3cqw}
+.pm-name {font:700 clamp(18px,min(9cqw,13cqh),36px)/1 var(--num);letter-spacing:.055em}
+.pm-name b {font-size:1.15em;letter-spacing:0;color:#fff9de}
+.pm-rate {font:500 clamp(12px,4.6cqw,16px)/1.3 var(--type);color:#ffedc5}
+.pm-rate>span {border-left:1px solid #ffefc279;padding-inline-start:3cqw}
+.chime .c-live .c-cabinet[data-deco] .pm-cheer {
+  grid-area:1/1/2/-1;z-index:4;pointer-events:none;
+  place-self:end end;padding:3px 9px;
+  border:1px solid #fbe8b3a3;border-radius:9px 9px 2px 9px;
+  background:#211422f2;color:#fff2cd;
+  font:600 clamp(13px,3.6vw,17px)/1.3 var(--type);
+}
+.chime .c-live .c-cabinet[data-deco]:has(.pm-cheer) :is(.cr-tour,.cr-signatures) {visibility:hidden}
+@media(prefers-reduced-motion:no-preference) {
+  .chime .pm-stage:not([data-quiet]) .pm-skip {animation:pm-rise 245ms ease-out both}
+  .chime .pm-stage:not([data-quiet])[data-tier="jackpot"] .pm-name b {animation:pm-stamp 290ms 120ms ease-out both}
+  .chime .pm-stage:not([data-quiet]):not([data-tier="big"])::before {
+    content:"";position:absolute;pointer-events:none;
+    inset:-70%;background:repeating-conic-gradient(var(--pm-ray) 0 3deg,transparent 4deg 18deg);
+    mask-image:radial-gradient(closest-side,#000 4%,transparent 58%);
+    animation:pm-rays 860ms ease-out both;
+  }
+}
+@keyframes pm-rise {
+  from {opacity:.4;transform:translateY(7px) scale(.86)}
+  64% {opacity:1;transform:translateY(-1px) scale(1.025)}
+  to {transform:none}
+}
+@keyframes pm-stamp {
+  from {transform:scale(.91)}
+  48% {transform:scale(1.13);text-shadow:0 0 9px #ffd883}
+  to {transform:none}
+}
+@keyframes pm-rays {
+  from {opacity:0;transform:rotate(-24deg)}
+  30% {opacity:1}
+  to {opacity:0;transform:rotate(12deg)}
+}

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { PresentedCoins } from "@/app/components/CoinBurst";
 import type { Print } from "../campaign";
+import { prizeTier } from "./prize-tiers";
 import "./prize-flight.css";
 
 type Props={
@@ -28,9 +29,11 @@ export function PrizeFlight({ticket,bet,banking,disabled}:Props){
     };
   },[ticket,eligible,disabled]);
   if(!eligible)return null;
-  return <div className="chime-prize" aria-hidden="true">
+  const tier=prizeTier(ticket,bet);
+  const count=tier==="jackpot"?48:tier==="mega"?36:ticket.payout>=4*bet?25:tier==="chain"?14:8;
+  return <div className="chime-prize" data-flight={tier} aria-hidden="true">
     <PresentedCoins animationKey={String(ticket.ordinal)} paying={banking}
-      count={ticket.payout>=4*bet?25:8} sourcePartId={null}
+      count={count} sourcePartId={null}
       cancel={disabled||cancelled===ticket||document.hidden}/>
   </div>;
 }

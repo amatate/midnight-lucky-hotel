@@ -1,10 +1,15 @@
 /** @jsxImportSource react */
 import { MioPortrait } from "@/meta/MioPortrait";
-import { allowance, cleared, lineCount, met, pair, recordMet, roomAt, twinSheet, total, type Stay } from "../campaign";
+import { allowance, cleared, lineCount, met, pair, recordMet, roomAt, twinSheet, total, windows, type Stay } from "../campaign";
 import type { Carry } from "../feedback/carry";
+import { feePlan } from "../feedback/FeePlan";
+import { pressing } from "../feedback/pressing";
 import { result } from "../feedback/match";
+import { markName } from "../feedback/panorama";
 import { rivalSlips } from "../feedback/rival";
+import { answers, callBelow } from "../keepsakes/echo";
 import { title, type T } from "../copy";
+import { duoActors, qualifies } from "../duo/duo";
 import { Portrait, role, speaker } from "./Portrait";
 import type { Voice } from "./script";
 import "./host.css";
@@ -13,6 +18,68 @@ interface Greeting {
   actor:Voice;
   text:string;
   expression?:0|1|2;
+}
+
+// The first Standard break is also the first chance to change partners.
+// Changing the fitting must not hand credit for the old slips to the new core.
+function firstBreak(s:Stay,margin:number,t:T):Greeting {
+  const signed=s.spins.find(qualifies);
+  if(!signed&&margin>=0)return {actor:"mio",expression:2,text:margin>0?t(
+    "客人，房费够啦！剩下三张，挑个好听的声音留在卡上。多出的 "+margin+" 分，结账时归您。",
+    "Fee covered! Three tickets to find a sound for your key. You’re "+margin+" points ahead."):
+    t("客人，房费刚好够啦！剩下三张，挑个好听的声音留在卡上。","Fee covered exactly! Three tickets to find a sound for your key.")};
+  const core=(signed??s.spins[0]!).before.core;
+  if(!signed&&s.phase==="rest"&&core!==s.machine.core){
+    const next=s.machine.core;
+    const gap=t("还差 "+(-margin)+" 分，剩三盘。","Three spins, "+(-margin)+" points short. ");
+    const lesson={
+      kitchen:t("水果连线就直接收！再攒 "+(3-s.machine.fruit)+" 格，我就开果酱桶。",
+        "Bank fruit lines untouched! My jam needs "+(3-s.machine.fruit)+" more marks."),
+      security:t("拨齿、空白各算一份。凑两份，废料归我，分归你！",
+        "One nudge and one blank. I get two scraps, you get the points!"),
+      repair:t("拨进一颗铃。没连成铃线？我给它焊成百搭，管一盘！",
+        "Nudge in a bell. No bell line? I’ll weld a Wild for this spin!"),
+      chapel:t("嘘，空盘蓄一格。留着齿，满两格见 7 再敲钟。",
+        "Shh. A miss adds one charge. Save the notch. At two, ring on a 7.")
+    };
+    return {actor:duoActors[next],text:gap+lesson[next],expression:next==="security"||next==="chapel"?2:0};
+  }
+  const n=signed?.ordinal;
+  const line={
+    kitchen: n?t("第 "+n+" 盘，签名旁边那点红是果酱。","That red dot by my name on #"+n+"? Jam.")
+      :t("我的食谱也得先试味。","Even my recipes need a taste test."),
+    security: n?t("第 "+n+" 盘我签了，废料也能拿分！","I signed #"+n+". Even scrap scores!")
+      :t("空白算一份料，拨齿也算一份。","A blank’s one scrap. A nudge is another."),
+    repair: n?t("第 "+n+" 盘签好了，墨水可没焊牢！","I signed #"+n+". Don’t smudge it!")
+      :t("合不合适，机器说了算。","Let the machine do the talking."),
+    chapel: n?t("第 "+n+" 盘，我在签名上添了颗音符。","I drew a note beside my name on #"+n+".")
+      :t("休止也是一拍。","A rest counts as a beat, too.")
+  };
+  const cue=margin<0?t("还差 "+(-margin)+" 分，拿刚才三盘试装吧。"," Try a part on those three spins. Still "+(-margin)+" short.")
+    :margin>0?t("比房费多 "+margin+" 分啦。试装一件？"," You’re "+margin+" over the fee. Try a part?")
+    :t("房费够了，拿前三盘试试新零件？"," Fee covered. Test a part on those three?");
+  return {actor:duoActors[core],text:line[core]+cue,expression:core==="security"||core==="chapel"?2:0};
+}
+
+// The street earns the stamp; only the pressed slip supplies the foil and the duet.
+function nightMail(s:Stay,t:T):Greeting {
+  const spin=s.cards.at(-1)!.spin;
+  const lit=lineCount(s), gold=windows([spin]).length;
+  const foil=!gold?t("一弯月牙","a crescent"):
+    gold===1?t("一扇金窗","one gold window"):t(gold+" 扇金窗",gold+" gold windows");
+  const address=lit>=4?markName(lit,t)+t("配"+foil+"。"," and "+foil+". "):
+    t("对街亮了 "+lit+" 扇窗，信封上是"+foil+"。",lit+" lights across the street, "+foil+" on the envelope. ");
+  const below=callBelow(s);
+  if(!below)return {actor:"shiori",expression:1,text:address+t(
+    "收件人？等她睡醒，我就知道了。","Who’s it for? I’ll know when she wakes.")};
+  if(answers(below,spin))return {actor:"shiori",expression:2,text:address+t(
+    "第 "+spin.ordinal+" 盘的回信，我踮着脚送。别吵醒花。",
+    "I’ll tiptoe back to the Garden with #"+spin.ordinal+". The flowers are asleep.")};
+  const reply=s.spins.find(slip=>answers(below,slip));
+  return {actor:"shiori",expression:reply?1:0,text:address+(reply?
+    t("第 "+reply.ordinal+" 盘接上了花园的回音，你却寄了第 "+spin.ordinal+" 盘。",
+      "I heard #"+reply.ordinal+" answer the Garden. You mailed #"+spin.ordinal+" instead."):
+    t("花园那封还没回？没关系，夜邮不催人。","No reply to the Garden? Night mail can wait."))};
 }
 
 // Speak to this stay, not the highest card in the permanent album.
@@ -38,10 +105,42 @@ export function greeting(s:Stay,t:T,inherited?:Carry):Greeting {
     return desk(t("客人，挑张想重听的吧。放心，换票不扣钱！","Pick a spin, dear guest. Changing your mind is free!"),2);
   }
   if(s.phase==="paid"){
+    if(s.room===1){
+      const pressed=s.cards.at(-1)!.spin;
+      const first=s.spins.find(pair)!;
+      return {actor:"akane",expression:2,text:pair(pressed)
+        ?t("第 "+pressed.ordinal+" 盘，双灯！你把声音带走，我把灯画下来。","Both lamps on #"+pressed.ordinal+"! You keep the music. I’ll sketch the lights.")
+        :t("我圈了第 "+first.ordinal+" 盘的双灯，你却选了第 "+pressed.ordinal+" 盘。借我听听？",
+          "I circled both lights on #"+first.ordinal+". You picked #"+pressed.ordinal+" instead. Can I listen?")};
+    }
+    if(s.room===2)return nightMail(s,t);
+    if(s.room===4){
+      const take=pressing(s);
+      if(take?.status==="paid")return {actor:"celeste",expression:2,text:take.tier==="gold"?
+        t("金唱片！我把两盘的中心格，藏在最后两声里了。",
+          "Gold. I signed the ending with the two centre tiles. Can you hear which ones?"):
+        take.tier==="silver"?t("银唱片。听下面那一声，像不像有人在楼下跟着你哼？",
+          "Silver. Hear that lower voice? Like someone humming along downstairs."):
+        t("一盘唱，另一盘答。两道声音刻进黑胶，谁也没抢拍。","A call and an answer on vinyl. Neither came in a beat too soon.")};
+    }
+    if(s.room===5){
+      const {natural,spent,pin}=twinSheet(s);
+      const print=s.cards.at(-1)!.spin.ordinal;
+      if(natural&&spent){
+        const stars=t("自然星 #"+natural.ordinal+"，用齿星 #"+spent.ordinal+"。","Natural #"+natural.ordinal+", Notch #"+spent.ordinal+". ");
+        const note=print===natural.ordinal?
+          t("你选了 #"+print+"。我能挨着另一颗坐吗？","You chose #"+print+". May I sit by the other one?"):
+          print===spent.ordinal?
+          t("听，#"+print+" 那一下，像有人拉开了椅子。","Hear #"+print+"? It sounds like someone pulling up a chair."):
+          t("你偏爱 #"+print+"？我再搬把椅子来。","You picked #"+print+"? I’ll fetch another chair.");
+        return {actor:"iris",expression:print===natural.ordinal?1:2,text:
+          (pin===null?t("下半才凑齐！","Both in the second half! "):"")+stars+note};
+      }
+    }
     const voices=[
       ["akane","我带了张练习票。上花园比一盘？分归我，灯归你。","I brought a practice slip. One round in the Garden? I get the points. You get the lights."],
-      ["akane","这一页我没签名。笔放在小票旁边了。","I left this page unsigned. The pen’s beside the slip."],
-      ["shiori","信封上写着『明早收』。奇怪，我明早才来上班。","It says ‘deliver tomorrow morning.’ Funny. That’s when my shift starts."],
+      null, // Garden responds to the actual print above.
+      null, // Shiori handles tonight’s night mail above.
       ["mio","预约号 1313？客人，您先别翻到最后一页。","Booking 1313? Please don’t turn to the last page yet."],
       ["celeste","唱针没坏。我空着这一拍，是在等楼下那位跟上来。","The needle’s fine. I left that beat open for someone downstairs."],
       ["iris","多搬一把椅子不收钱。别让澪知道我这么说。","No charge for the second chair. Don’t tell Mio I said that."],
@@ -50,11 +149,8 @@ export function greeting(s:Stay,t:T,inherited?:Carry):Greeting {
     const [actor,zh,en]=voices[s.room]!;
     return {actor,text:t(zh,en),expression:2};
   }
-  if(!s.spins.length)return desk(t("客人，刚才那笔账我已经划掉了。改签送一次试装，要不要换个花样？","I crossed out that bill. Rebooking comes with a free fitting. Want to try a different setup?"),2);
-  if(s.room===0) {
-    if(margin>=0)return desk(t("客人，房费够啦！剩下三张，挑个好听的声音留在卡上。多出的 "+margin+" 分，结账时归您。","Fee covered! Three tickets to find a sound for your key. You’re "+margin+" points ahead."),2);
-    return {actor:"rika",text:t("还差 "+(-margin)+" 分？先拿刚才三盘试装。合不合适，机器说了算。",(-margin)+" short? Try a part on your last three spins. Let the machine do the talking.")};
-  }
+  if(!s.spins.length)return desk(t("客人，新券先别拆。旧票我留了三张，挑件东西试试？这次改装算我的。","Don’t open the new tickets yet! Try a part on three old slips. This refit’s on me."),2);
+  if(s.room===0)return firstBreak(s,margin,t);
   if(s.room===1){
     const first=inherited?.first;
     if(s.phase==="rest"&&inherited&&first&&s.spins.slice(-3).includes(first)){
@@ -68,14 +164,22 @@ export function greeting(s:Stay,t:T,inherited?:Carry):Greeting {
       return {actor:"akane",expression:2,text:"#"+first.ordinal+t("，",": ")+claim+note};
     }
     const spin=s.spins.find(pair);
-    if(s.phase==="rest"&&spin&&spin===first)return {actor:"akane",text:t(
-      "双灯那张我可没忘。最后三盘，换你来给我记分？",
-      "I remember that double light. Three spins left. Your turn to keep score?")};
+    if(s.phase==="rest"&&s.spins.length===6){
+      if(!spin)return {actor:"akane",text:t(
+        "最后三盘。斜灯要不要转个向？绿线和机件同一盘亮，我才画圈。",
+        "Last three. Turn the vine? I only circle a green win if a device lights up too.")};
+      const {required}=feePlan(s);
+      return {actor:"akane",expression:required?0:2,text:required?t(
+        "双灯那张我收好了。最后三盘，挑件能多拿分的，别让澪来催账！",
+        "I saved your double light. Three spins to earn the rest. Pick a part before Mio calls!"):t(
+        "双灯有了，房费也有着落了。最后三盘，想给房卡留个什么声音？",
+        "Both lamps and enough for the fee. Three spins to find a sound for your key. What’ll it be?")};
+    }
     const part=spin?.effects.find(e=>!["lamp","base","recheck"].includes(e.source));
     if(spin&&part)return {actor:"akane",expression:2,text:t(
       "我圈了第 "+spin.ordinal+" 盘。斜灯和"+title(t,part.source)+"一起亮的那下，看清了吗？",
       "I circled spin "+spin.ordinal+". Did you see the vine and "+title(t,part.source)+" light up together?")};
-    if(s.machine.core==="chapel"&&s.machine.omen===2)return {actor:"suzu",text:t("嘘，钟上满弦了。绿斜线亮的时候，盘上有 7，就留一齿给我敲钟。","Shh. The bell is wound. If a 7 shows with the green diagonal, save a notch for me to ring it.")};
+    if(s.machine.core==="chapel"&&s.machine.omen===2)return {actor:"celeste",text:t("嘘，钟上满弦了。绿斜线亮、盘上又有 7，花一齿敲钟，我就跟上。","The bell’s ready. See a 7 with the green diagonal? Spend a notch to ring. I’ll join in.")};
     return {actor:"suzu",text:t("只亮绿灯可不算。让机件跟它同一盘亮，攒一格也行。","A green light alone won’t do. Trigger a device on the same spin. Even one charge counts.")};
   }
   if(s.room===2){
@@ -100,22 +204,40 @@ export function greeting(s:Stay,t:T,inherited?:Carry):Greeting {
   }
   if(s.room===4)return {actor:"celeste",text:recordMet(s)?
     t("对，就这样。听见那一下回声了吗？","There. Did you catch the echo?"):
-    s.recording===null?t("录下至少 60 分的一盘。最好别太高，后面还得追上它呢。","Record at least 60. Not too high, though. You still have to match it."):
+    s.recording===null?t("低音好追。可要是你敢录到 180 分，我就给这首曲子加个金色的尾声。","Low notes are easy to follow. Record 180 or more and I’ll write a golden coda if you match it."):
     t("唱针放好了。再来一盘至少 "+s.spins[s.recording]!.payout+" 分，就跟上拍子了。","Needle’s down. Another "+s.spins[s.recording]!.payout+" points in one spin will do it.")};
   if(s.room===5){
-    const stars=twinSheet(s);
-    if(stars.firstNatural&&!stars.firstSpent)return {actor:"rika",text:t("自然星我替你别好了。那一齿可别白用，先点一下看分。","I pinned your natural star. Tap to check the prize before spending your notch.")};
-    if(stars.firstSpent&&!stars.firstNatural)return {actor:"rika",text:t("用齿星到手了。接下来？听我的，看到原盘有分就先收一张。","Got the notch star. Next? Trust me. Bank an untouched prize.")};
-    return {actor:"rika",text:stars.count?
-    t("上半场的星留哪颗？选好了，另一颗就得靠相反的手法拿。","Which star are you keeping? Win the other one the opposite way."):
-    t("上半场没点亮？还来得及。用齿赢一盘，再不花齿赢一盘。","No stars yet? You can still win once with a notch and once without.")};
+    const {pin,firstNatural,firstSpent}=twinSheet(s);
+    const star=pin?firstSpent:firstNatural;
+    if(!star)return {actor:"rika",expression:1,text:t(
+      "两颗都没钉？工具先别收。后三盘，原盘、用齿各赢一盘。",
+      "No stars? Tools out. Three spins left. Win untouched and win with a notch.")};
+    const other=pin?firstNatural:firstSpent;
+    const label=pin?t("用齿星","Notch"):t("自然星","Natural");
+    const fixed=t("#"+star.ordinal+" "+label+"钉好啦。",label+" #"+star.ordinal+" pinned. ");
+    const task=pin?t("下半原盘有分就收！","Bank an untouched win next."):
+      t("下半要用齿得分！","Score with a notch next.");
+    const swap=other?t("没焊死，能换 #"+other.ordinal+"。"," Not welded! Want #"+other.ordinal+" instead?"):"";
+    return {actor:"rika",expression:other?2:0,text:fixed+task+swap};
   }
   return {actor:"iris",text:met(s)?
     t("两张卡我都验过了。这一层的窗，我替你留着。","Both keys checked. I’ll keep the window seat for you."):
     t("客人，您挑的两张房卡，各有一项旧约定。点房名能看进度。","Each key came with a promise. Tap the room name at the machine to see both.")};
 }
 
-export function Host({s,t,inherited,english,heading,letter,onRead}:{s:Stay;t:T;inherited?:Carry|undefined;english:boolean;heading:string;letter:string;onRead:()=>void}){
+function BreakTally({s,t}:{s:Stay;t:T}){
+  const {limit,required}=feePlan(s);
+  const banked=total(s), fee=roomAt(s).fee;
+  return <div className="c-break-tally" aria-live="polite">
+    <span>{t("房费 ","Fee ")}{banked} / {fee}</span>
+    <strong>{banked>=fee?t("房费已够","Fee covered"):
+      !required?t("可补 "+(fee-banked)+" 付清","Top up "+(fee-banked)+" to pay"):
+      limit?t("补 "+limit+" 后还差 "+required,"Top up "+limit+" · Need "+required):
+      t("还差 "+required,"Need "+required)}</strong>
+  </div>;
+}
+
+export function Host({s,t,inherited,english,heading,letter,onRead,onSuite}:{s:Stay;t:T;inherited?:Carry|undefined;english:boolean;heading:string;letter:string;onRead:()=>void;onSuite?:(()=>void)|undefined}){
   const {actor,text,expression=0}=greeting(s,t,inherited);
   const pose=actor!=="mio"?null:s.phase==="bill"?(cleared(s)?"proud":"concerned"):
     s.phase==="paid"?"delighted":null;
@@ -129,6 +251,10 @@ export function Host({s,t,inherited,english,heading,letter,onRead}:{s:Stay;t:T;i
       <h2>{heading}</h2>
       <p>{text}</p>
     </div>
-    <button className="c-letter" onClick={onRead}>✉　{letter}　›</button>
+    <div className="c-visit-foot">
+      {onSuite?<button className="c-gold" onClick={onSuite}>{t("推开套房门","Open the suite")}</button>:
+        <button className="c-letter" onClick={onRead}>✉ {letter} ›</button>}
+      {s.phase==="rest"&&s.spins.length>0&&s.room>0&&s.room<6&&<BreakTally s={s} t={t}/>}
+    </div>
   </div>;
 }

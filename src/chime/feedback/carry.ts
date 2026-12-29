@@ -36,7 +36,9 @@ export function carry({ book, stay }: Session): Carry | undefined {
   if (standard?.room !== 0) return;
   if (!silent.has(standard)) silent.set(standard, standardPart(book));
   const part = silent.get(standard);
-  if (!part || !stay.machine.parts.includes(part)) return;
+  // One paid key may lead to two branches: keep it or take the free return.
+  // Buying the original part again later must not bring its old story back.
+  if (!part || !stay.entry.machine.parts.includes(part) || !stay.machine.parts.includes(part)) return;
 
   // Only settled tickets in the live attempt count. A charge worth zero is
   // still a trigger; a pending preview or a discarded attempt never is.

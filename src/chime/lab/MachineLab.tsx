@@ -8,6 +8,7 @@ import type { ReelIndex } from "@/core/types";
 import { playSfx, unlockAudio } from "@/presentation/audio";
 import { useDrumBudget } from "../feedback/motion-budget";
 import { ChimeDrums, CHIME_STOPS } from "../ChimeDrums";
+import { flightOf } from "../feedback/PinFlight";
 import { Clockwork } from "../feedback/Clockwork";
 import { usePrizeSound } from "../feedback/usePrizeSound";
 import { Facts, icon } from "../Panels";
@@ -46,7 +47,7 @@ export function MachineLab({lightweight=false,showRecipes=false,machine,english,
   const payout=shown?.payout??0;
   const actual=rolling&&s.pending?gridAt(s.machine.reels,s.pending):shown?.grid??
     openingDisplay({initialSeed:s.seed,reels:s.machine.reels});
-  const summary=shown?receiptLine(shown.effects,t):null;
+  const summary=shown?receiptLine(shown.effects,t,s.machine.paint,shown.grid):null;
   const mean=s.spins?(s.gross/(s.spins*TICKET)).toFixed(2)+"×":"—";
   const hits=s.spins?(s.hits*100/s.spins).toFixed(1)+"%":"—";
 
@@ -155,7 +156,7 @@ export function MachineLab({lightweight=false,showRecipes=false,machine,english,
           </>}</strong><span>{t("记录","Results")} ›</span>
         </button>
         <div className="c-window">
-          <ChimeDrums lightweight={lightweight||budget.lightweight} grid={actual} strips={s.machine.reels} spinning={rolling} reducedMotion={reduce}
+          <ChimeDrums flight={flightOf(rolling?undefined:s.pending&&shown?{...shown,action:active}:s.recent[0])} lightweight={lightweight||budget.lightweight} grid={actual} strips={s.machine.reels} spinning={rolling} reducedMotion={reduce}
             highlighted={rolling?[]:shown?.lines??[]} preview={typeof active==="number"?active:null}
             spinId={s.spins+Number(!!s.pending)} english={english}
             marked={rolling?[]:shown?.effects.filter(e=>e.source!=="base").flatMap(e=>e.cells??[])??[]}

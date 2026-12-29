@@ -1,0 +1,56 @@
+.rb-check{
+  --paper:#fff1c9;--sumi:#193834;--stamp:#822f19;
+  display:grid;gap:10px;min-width:0;padding:5px 0 8px;line-height:1.4;
+}
+.rb-check p{margin:0;font-size:15px}
+.rb-check .rb-paper{
+  padding:10px 12px;background:repeating-linear-gradient(0deg,#6a778414 0 1px,transparent 1px 21px),
+    linear-gradient(115deg,var(--paper),#e9d09c);
+  border-radius:3px;border:1px solid #af8b4e;box-shadow:0 2px #142b2a,0 4px #96b4a9;
+  font:16px/1.4 var(--type);color:var(--sumi);font-variant-numeric:tabular-nums;
+}
+.rb-paper header{display:flex;flex-wrap:wrap;gap:4px 7px;justify-content:space-between;align-items:center;border-bottom:1px dashed #806946;margin-bottom:4px}
+.rb-paper header b{font:20px/1.3 var(--type)}
+.rb-check .rb-paper p{color:inherit;font:inherit}
+.rb-check .rb-paper .rb-return{color:var(--stamp)}
+.rb-rack,.rb-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.rb-actions{grid-template-columns:1fr 1.35fr}
+.rb-rack button,.rb-actions button{min-height:44px;touch-action:manipulation;color:#ffeabd;border:1px solid #a38b53;border-radius:5px;background:#102720;font:16px/1.2 var(--type)}
+.rb-rack button,.c-page .rb-rack button{display:grid;justify-items:center;align-content:center;min-width:0;padding:4px 0 5px;font:15px/1.1 var(--type)}
+.rb-rack .installed-part-art{position:relative;display:block;width:33px;height:33px}
+.rb-rack .installed-part-art svg{display:block;width:100%;height:100%}
+.rb-voice{font:15px/1.35 var(--type);color:#f7e7c4}
+.rb-voice b{color:#acdfc8}
+.rb-alert{display:block;color:#ffbc92;font:14px/1.35 var(--type)}
+
+.c-page:has(.rb-choice){padding:10px 12px 24px;gap:9px;grid-template-columns:minmax(0,1fr)}
+.c-page:has(.rb-choice) .c-visit{grid-template-columns:70px minmax(0,1fr);gap:5px 10px;padding-bottom:6px}
+.rb-choice{display:grid;gap:7px}
+.rb-test.weld-lesson{gap:6px;padding:1px;min-width:0}
+.rb-test.weld-lesson .wl-board{height:clamp(115px,22dvh,192px)}
+.rb-test .wl-nudges img{width:22px;height:22px;object-fit:contain}
+.rb-test .wl-nudges button{display:flex;gap:4px;align-items:center;justify-content:center}
+.rb-tabs{display:grid;gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.c-page .rb-tabs button{min-height:46px;padding:3px;font:15px/1.18 var(--type);box-shadow:none}
+.rb-tabs span{display:block;font-variant-numeric:tabular-nums}
+.c-page .rb-tabs button[data-hit]{color:#b5ffda;border-color:#8edabd}
+.rb-tally,.rb-move{display:flex;gap:4px 7px;align-items:center;flex-wrap:wrap;font:15px/1.24 var(--type)}
+.rb-tally{justify-content:space-between}
+.rb-tally b{font:20px/1.1 var(--type);color:#ffd996}
+.rb-tally b[data-loss]{color:#ffab90}
+.rb-move span{flex:1;min-width:0}
+.c-page .rb-move button{min-height:44px;padding:4px 10px;font-size:15px}
+.rb-explain{background:#091613;padding:6px 8px;border-inline-start:2px solid #bf9552;font:15px/1.35 var(--type)}
+.rb-explain b{color:#addfc6}
+.rb-test small{font:14px/1.35 var(--type);color:#e2cfa8}
+@media(max-width:350px),(max-height:650px){
+  .rb-rack button,.c-page .rb-rack button{font-size:14px}
+  .rb-rack .installed-part-art{width:26px;height:26px}
+  .rb-check{gap:7px}
+  .rb-check .rb-paper{padding:6px 9px;font-size:15px}
+  .rb-check p,.rb-test .rb-explain,.rb-test .rb-move{font-size:14px}
+  .rb-test.weld-lesson .wl-board{height:110px}
+  .rb-test .wl-nudges img{width:17px;height:17px}
+  .rb-test .wl-nudges button{gap:2px;padding:3px}
+  .rb-test.weld-lesson{gap:4px}
+}

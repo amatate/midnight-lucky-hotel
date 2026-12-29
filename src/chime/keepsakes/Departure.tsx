@@ -5,7 +5,7 @@ import { checkout } from "./checkout";
 import "./departure.css";
 
 export function Departure({s,t,onReplay,onSave}:{s:Stay;t:T;onReplay:()=>void;onSave:()=>void}){
-  const {paid,income,fees,inflow,topups,exchanges,bag,royal,unpaid,highlight}=checkout(s);
+  const {paid,income,fees,inflow,topups,exchanges,royalNotch,bag,royal,unpaid,highlight}=checkout(s);
   const name=t(ROOMS[s.room]!.zh,ROOMS[s.room]!.en);
   const route=s.start===0?t("整晚入住","Full stay"):t("短住","Short stay");
   return <section className="ck-depart" aria-label={t("退房单","Checkout slip")}>
@@ -32,7 +32,8 @@ export function Departure({s,t,onReplay,onSave}:{s:Stay;t:T;onReplay:()=>void;on
       <div>{t("超额入袋","Room surplus")}<b>+{inflow}</b></div>
       <div>{t("从袋里补房费","Top-ups")}<b>−{topups}</b></div>
       <div>{t("换票支出","Exchanges")}<b>−{exchanges}</b></div>
-      <div>{inflow} − {topups} − {exchanges} <b>= {bag}</b></div>
+      {royalNotch>0&&<div>{t("皇家末盘备用齿","Royal · spare notch")}<b>−{royalNotch}</b></div>}
+      <div>{inflow} − {topups} − {exchanges}{royalNotch>0&&" − "+royalNotch} <b>= {bag}</b></div>
     </details>
     {highlight&&<button type="button" onClick={onReplay}>
       {t("本房最高","Room best")} #{highlight.ordinal} · +{highlight.payout}　{t("换芯重演","Remix")} ›

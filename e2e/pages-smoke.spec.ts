@@ -28,10 +28,10 @@ test("Pages assets, PWA scope and offline startup work under the repository path
   // This context is created by Playwright and never reads the player's browser profile.
   await context.setOffline(true);
   await page.reload();
-  await page.getByText("自选种子与收藏", { exact: true }).click();
+  await page.locator("summary.lobby-original-toggle").click();
+  await page.locator(".lobby-seed-options summary").click();
   await page.getByRole("textbox", { name: "游戏种子" }).fill("8");
-  await page.getByRole("button", { name: "开始新局", exact: true }).click();
-  await page.getByRole("dialog", { name: "恢复上次进度" }).getByRole("button", { name: "继续游戏", exact: true }).click();
+  await page.getByRole("button", { name: "新开原版", exact: true }).click();
   await page.getByRole("button", { name: /深夜厨房/ }).click();
   await expect(page.getByTestId("cell")).toHaveCount(9);
   await expect(page.locator('[data-part-art="room-service"]')).toHaveAttribute("data-art-ready", "true");
@@ -41,4 +41,42 @@ test("Pages assets, PWA scope and offline startup work under the repository path
   await page.getByRole("button", { name: "直接结算", exact: true }).click();
   await expect(page.getByRole("button", { name: "拉动老虎机" })).toBeEnabled();
   expect(errors).toEqual([]);
+});
+
+test("first offline visit from reception loads the story, partner and parts before a spin", async ({page,context})=>{
+  await page.goto("./?lang=zh");
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+  await page.reload();
+  await page.evaluate(async()=>{
+    if(!navigator.serviceWorker.controller) throw Error("Reception not controlled");
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole("button",{name:/第十三声.*入住标准房/}).click();
+  await page.getByRole("button",{name:/邀请莉卡/}).click();
+  const scene=page.locator(".cd-balcony");
+  const portrait=await scene.evaluate(async node=>{
+    const url=getComputedStyle(node,"::before").backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
+    if(!url)return false;
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+    return img.naturalWidth>0;
+  });
+  expect(portrait).toBe(true);
+  await page.getByRole("button",{name:/空槽 1/}).click();
+  await expect(page.locator(".ci-grid [data-chime-device]")).toHaveCount(12);
+  await page.getByRole("button",{name:"关闭",exact:true}).click();
+  await page.getByRole("button",{name:"拉动一转",exact:true}).click();
+  const bank=page.getByRole("button",{name:"收下 · 再拉",exact:true});
+  await expect(bank).toBeEnabled();
+  const reels=page.getByRole("button",{name:/第[123]轮:/});
+  const labels=()=>reels.evaluateAll(nodes=>nodes.map(n=>n.getAttribute("aria-label")));
+  await expect(reels).toHaveCount(3);
+  const before=await labels();
+  await page.reload();
+  await expect(bank).toBeEnabled();
+  await expect(reels).toHaveCount(3);
+  expect(await labels()).toEqual(before);
+  await expect(page.getByRole("button",{name:/标准房.*5 张券/})).toBeEnabled();
 });

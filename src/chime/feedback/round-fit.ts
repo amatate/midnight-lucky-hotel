@@ -20,8 +20,12 @@ export function roundFit(s: Stay, proposed: Machine): { from: Encore; to: Encore
     action = ticket.action;
   }
 
-  const run = ({ core, parts, meal }: Machine) => {
+  const run = ({ core, parts, meal, paint, rivetMode }: Machine) => {
     const before = { ...first.before, core, parts, meal };
+    if(paint)before.paint=paint;
+    else delete before.paint;
+    if(rivetMode)before.rivetMode=rivetMode;
+    else delete before.rivetMode;
     const spins = [{ ...first, before }, ...round.slice(1)];
     return encore({ ...s, spins }, core, at, action);
   };

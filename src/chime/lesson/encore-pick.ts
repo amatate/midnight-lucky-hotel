@@ -1,4 +1,4 @@
-import { CORES, lampActive, met, pair, type Stay } from "../campaign";
+import { CORES, lampActive, met, pair, total, type Stay } from "../campaign";
 import type { Core } from "../types";
 import { encore, variations, type Encore } from "./encore";
 
@@ -15,7 +15,9 @@ export function solves(take:Encore, held:Encore):boolean {
   const before=held.tickets[at]!.effects.find(e=>e.source===take.core);
   switch(take.core){
     case "security": return fired.amount>0 && !before?.amount;
-    case "repair": return !before && !!fired.cells?.length && !fired.amount;
+    // Once the welds are full, a bell line pays wages instead of making a
+    // Wild. A nudge that replaces those wages with a spot weld still counts.
+    case "repair": return (!before || before.amount>0) && !!fired.cells?.length && fired.amount===0;
     case "kitchen": return !before;
     case "chapel": return ticket.action==="chime" && fired.amount>0;
   }
@@ -46,6 +48,12 @@ export function demonstration(s:Stay, core:Core):Encore|undefined {
   const held=takes[0];
   if(!held)return;
   const ranked=takes.filter(take=>solves(take,held)).sort((a,b)=>b.total-a.total);
+  // At the first workshop a big nudge can hide what the guest actually adds.
+  // Compare against the core on the slips, even after a swap at this break.
+  if(s.room===0&&s.retry===null&&s.spins.length===3){
+    const original=s.spins[0]!.before.core, banked=total(s);
+    return ranked.find(t=>t.total>banked&&t.total>(sameGesture(s,t,original)?.total??Infinity))??ranked[0];
+  }
   return (needsVine(s)?ranked.find(take=>teachesPair(take,held)):undefined)??ranked[0];
 }
 

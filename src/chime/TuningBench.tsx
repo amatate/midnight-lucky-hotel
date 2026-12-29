@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { symbolLabels } from "@/app/labels";
 import { SymbolFace } from "@/app/components/SymbolFace";
 import type { ReelIndex, ReelStrip, SymbolId } from "@/core/types";
@@ -18,24 +18,50 @@ const tools = {
 } as const;
 
 const count = (strip:ReelStrip, sym:SymbolId) => strip.filter(s => s === sym).length;
+const fruit = (strip:ReelStrip) => count(strip,"cherry")+count(strip,"lemon");
+const share = (strip:ReelStrip) => fruit(strip)+"/"+strip.length;
 
 export function TuningBench(props: BenchProps) {
   const { english, machine, sandbox } = props;
   const [open,setOpen] = useState(false);
+  const id=useId();
+  const tape=machine.reels.map(strip=>strip.join()).join("|");
+  const [preview,setPreview]=useState<{tape:string;step:number}|null>(null);
+  const middle=machine.reels[1];
+  const original=!sandbox&&machine.core==="kitchen"?tune(machine,{kind:"reset",reel:1})?.reels[1]:null;
+  const offer=!!original&&fruit(original)>=fruit(middle)+2;
+  const step=offer&&preview?.tape===tape?preview.step:0;
+  useEffect(()=>{if(!step)setPreview(null);},[step]);
   // Clear the selection on close or tape change so no stale edit is payable.
-  return <details className="tune-bench" onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary>
-      {english ? "Edit reel strips" : "改装轮带"}
-      <small>{sandbox ? (english ? "Practice" : "试机") : (english ? "Instead of a part" : "代替本次强化")}</small>
-    </summary>
-    {open && <ToolTray key={machine.reels.map(strip=>strip.join()).join("|")} {...props} />}
-  </details>;
+  return <>
+    {offer&&<button type="button" className="tune-recover" aria-controls={id} onClick={()=>{
+      setPreview(p=>({tape,step:(p?.step??0)+1}));
+      setOpen(true);
+    }}>
+      <span>{english?"Middle reel fruit ":"中轮水果 "}<b>{share(middle)}</b></span>
+      <strong>{english?"Preview reset":"预览还原"} ›</strong>
+    </button>}
+    <details id={id} className="tune-bench" open={open} onToggle={e => {
+      setOpen(e.currentTarget.open);
+      if(!e.currentTarget.open)setPreview(null);
+    }}>
+      <summary>
+        {english ? "Edit reel strips" : "改装轮带"}
+        <small>{sandbox ? (english ? "Practice" : "试机") : (english ? "Instead of a part" : "代替本次强化")}</small>
+      </summary>
+      {open && <ToolTray key={tape+":"+step} {...props} resetMiddle={step>0}/>}
+    </details>
+  </>;
 }
 
-function ToolTray({ machine, english, onApply, sandbox }: BenchProps) {
+function ToolTray({ machine, english, onApply, sandbox, resetMiddle }: BenchProps & {resetMiddle:boolean}) {
   const t = (zh:string,en:string) => english ? en : zh;
-  const [reel,setReel] = useState<ReelIndex>(0);
-  const [kind,setKind] = useState<Tune["kind"]>("trim");
+  const [reel,setReel] = useState<ReelIndex>(resetMiddle?1:0);
+  const [kind,setKind] = useState<Tune["kind"]>(resetMiddle?"reset":"trim");
+  const effect=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(resetMiddle)effect.current?.focus();
+  },[resetMiddle]);
   const [pick,setPick] = useState<number|null>(null);
   const [other,setOther] = useState<number|null>(null);
   const strip = machine.reels[reel];
@@ -55,6 +81,10 @@ function ToolTray({ machine, english, onApply, sandbox }: BenchProps) {
     else setPick(i);
   }
   function message() {
+    if(kind==="reset"&&after&&reel===1&&!sandbox&&machine.core==="kitchen"){
+      return t("中轮水果 ","Middle reel fruit ")+share(strip)+" → "+share(after)+
+        t("。消耗一次强化，清除中轮的所有改动。",". Uses one upgrade and clears all edits on the middle reel.");
+    }
     if(kind==="reset") return after ?
       t("恢复这一轮最初的 12 格，移除这一列的所有改造。","Restore the original 12 stops. All edits on this reel will be lost.") :
       t("这轮还是出厂顺序，不用还原。","This strip is already original.");
@@ -91,8 +121,11 @@ function ToolTray({ machine, english, onApply, sandbox }: BenchProps) {
             onClick={()=>select(i)}>{inner}</button>;
       })}
     </div>
-    <div role="status" className="tune-effect">
+    <div role="status" className="tune-effect" ref={effect} tabIndex={-1}>
       {message()}
+      {kind==="reset"&&after&&reel===1&&!sandbox&&machine.parts.includes("lacquer")&&machine.paint!=="dab"&&
+        <strong>{t("黄铜漆仍装着，之后还会把连线中的中轮水果涂成铃铛。",
+          "Brass paint stays fitted. It can still turn a middle fruit on a winning line into a bell.")}</strong>}
       {lost>0 && <strong>{t(`将失去 ${lost} 颗百搭。`,`Lose ${lost} wild(s). `)}
         {machine.silver>0 && t("已用焊接次数不退。","Used welds are not refunded.")}</strong>}
     </div>

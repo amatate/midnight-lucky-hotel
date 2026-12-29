@@ -1,7 +1,7 @@
 import type { T } from "../copy";
 import type { LineWin, ReelSet } from "@/core/types";
 import { routeName, type cityView } from "./panorama";
-import { preview, windows, roomAt, type Stay, type Ticket } from "../campaign";
+import { cleared, preview, projectTicket, windows, roomAt, type Stay, type Ticket } from "../campaign";
 import { nudgeStops, score, withoutNewWeld } from "../score";
 import type { Effect, Source } from "../types";
 import type { Weld } from "./weld-trace";
@@ -71,12 +71,34 @@ export function bellFeed(s:Stay,col:0|1|2){
   return strip[(s.pending[col]+3)%strip.length]==="bell";
 }
 
-export function weldLine(ticket:Ticket,marks:Seam[],t:T) {
+/** A bell already on the glass can line up even without an incoming bell.
+ * Use the same visible previews as the keys. Don't pick a reel for the guest
+ * or promote an improvement that still misses the last room payment. */
+export function weldChance(s:Stay,t:T):string|null {
+  if(s.room!==0||s.phase!=="choose"||!s.pending||!s.gear||
+    s.machine.core!=="repair"||s.machine.silver>=2)return null;
+  const held=preview(s,"keep");
+  if(held.machine.silver>s.machine.silver)return null;
+  for(const col of [0,1,2] as const){
+    if(bellFeed(s,col))continue;
+    const moved=preview(s,col);
+    if(moved.machine.silver<=s.machine.silver||moved.payout<=held.payout)continue;
+    if(s.spins.length+1===roomAt(s).tickets&&!cleared(projectTicket(s,col,moved)))continue;
+    return t("试拨让盘里的铃连线，能永久焊","Try lining up bells for a permanent Wild");
+  }
+  return null;
+}
+
+export function weldLine(ticket:Ticket,marks:Seam[],t:T,held?:number) {
   const fresh=marks.find(m=>!m.from);
   if(!fresh)return marks.some(m=>onWeldLine(ticket,m))?
     t("莉卡：旧焊点又搭上线了","Rika: My old weld’s in play."):null;
   const extra=amount(ticket.effects,"recheck");
   const echo=amount(ticket.effects,"echo");
+  if(fresh.kind==="spot"&&extra&&!echo&&held!==undefined&&ticket.payout<=held){
+    return ticket.payout===held?t("临时焊只补回原分 · 不留星","Spot weld ties · No lasting star"):
+      t("临时焊补回 "+extra+"，仍少于原盘","Wild adds "+extra+" · Still behind");
+  }
   if(echo)return t("重验 +","Recheck +")+extra+t(" · 复调针 +"," · Second voice +")+echo;
   const weld=fresh.kind==="spot"?t("点焊仅这盘","One-spin Wild"):t("焊进轮带","Welded to reel");
   if(extra){
@@ -86,7 +108,7 @@ export function weldLine(ticket:Ticket,marks:Seam[],t:T) {
     return weld+(added?t(" · 重验 +"," · Recheck +"):t(" · 原线升奖 +"," · Same line +"))+extra;
   }
   if(fresh.kind==="fixed")return t("莉卡：这颗焊牢了，换芯也在","Rika: This star stays across cores.");
-  return t("点焊仅这盘 · 没添新线","Spot weld · No extra line");
+  return t("临时焊 · 没有额外加分","Spot weld · No extra points");
 }
 
 /** City and Garden already have an objective strip. Preserve warnings, fees

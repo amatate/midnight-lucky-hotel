@@ -1,5 +1,9 @@
 /** @jsxImportSource react */
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { duoName } from "../duo/duo";
+import type { Core } from "../types";
+import { arrange, voiceOf } from "./band";
+import { BandStand, switchNote } from "./BandStand";
 import { RoomBackdrop } from "@/app/components/CabinetArtwork";
 import { symbolLabels } from "@/app/labels";
 import { RoyalSeals } from "../feedback/RoyalKeys";
@@ -9,7 +13,8 @@ import { ROOMS, type KeyCard } from "../campaign";
 import { title, translateFor, type T } from "../copy";
 import { openBook } from "../story/journal";
 import { NightPost } from "./NightPost";
-import type { Book, Duet } from "../journal";
+import { samePrint, type Book, type Cut, type Duet } from "../journal";
+import { RecordSide } from "./RecordSide";
 import { Portrait, speaker } from "../story/Portrait";
 import { findPartner, pairs, unison } from "./echo";
 import { DuetControl, EchoAfterword } from "./EchoPanel";
@@ -33,6 +38,9 @@ const serial = (room: number) => "0" + (room + 1);
 
 interface PrintProps { card: KeyCard; english: boolean }
 interface Selection {
+  selectedSong?:readonly KeyCard[]|undefined;
+  invite?:((core:Core)=>void)|undefined;
+  cut?:Cut|undefined;
   post?:Book["post"];
   royalPair?:readonly Task[]|undefined;
   below?:KeyCard|undefined;
@@ -154,17 +162,22 @@ function Rack({ cards, english, selected, onSelect }: AlbumProps & {selected?: n
   </>;
 }
 
-function Player({cards, english, album, active=true, duets, onChoose, below, royalPair, post}:AlbumProps & {album:boolean; active?:boolean}){
+function Player({cards, english, album, active=true, duets, onChoose, below, royalPair, post, cut,selectedSong,invite}:AlbumProps & {album:boolean; active?:boolean}){
   const t = translateFor(english);
   const { position, play, stop, quiet } = usePlayer(active);
   const [selected,setSelected]=useState<number>();
   const [compare,setCompare]=useState<boolean>();
   const [back,setBack]=useState(false);
   const findDuet=(room:number)=>duets?.find(d=>d.earlier.room===room);
-  const song=cards.map(c=>{
-    const d=findDuet(c.room);
-    return d?.useEarlier?d.earlier:c;
-  });
+  const [showBand,show]=useState(false);
+  const launch=useRef<HTMLButtonElement>(null);
+  const returning=useRef(false);
+  useLayoutEffect(()=>{
+    if(!showBand&&returning.current)launch.current?.focus();
+    returning.current=showBand;
+  },[showBand]);
+  const plan=useMemo(()=>arrange(cards,duets),[cards,duets]);
+  const {song,band,changes}=plan;
   // Duets play the two keys without changing the card being inspected.
   const cursor=position?.echo?null:position;
   const room=cursor?.card.room??selected;
@@ -188,11 +201,20 @@ function Player({cards, english, album, active=true, duets, onChoose, below, roy
   const choices = useMemo(() => active ? openBook(0).journal.choices : {}, [active]);
   const note = position?.echo&&position.card===lead?-1:position?.note??-1;
   const playingScore=position?.echo?scoreKey(position.card):score;
+  if(album&&showBand)return <BandStand plan={plan} english={english} sound={choices.sound}
+    back={()=>show(false)} invite={invite} inspect={(id,old)=>{browse(id,old);show(false)}}/>;
+  const voice=card&&voiceOf(card.spin);
+  const switchLabel=card&&duet&&duet.useEarlier!==earlier&&switchNote(selectedSong??song,card,t);
   return <div className="ck-player" data-album={album} aria-hidden={!active||undefined}>
+    {album&&cards.length>0&&<button ref={launch} className="ck-show" type="button" onClick={()=>{stop();show(true);}}>
+      <b>♫ {t("房卡乐队","Key band")} {band.length}/4</b>
+      <small>{changes.length?t("有可换的声部","Try a swap"):band.length===4?t("四人同台","Full band"):t("看阵容","Lineup")} ›</small>
+    </button>}
     {album && <Rack cards={cards} selected={card?.room} english={english} onSelect={room=>browse(room)}/>}
     {card && score ? <>
       {duet&&latest&&<Takes duet={duet} latest={latest} earlier={earlier} t={t}
         select={old=>browse(latest.room,old)} choose={onChoose?(id,old)=>{stop();onChoose(id,old)}:undefined} active={active}/>}
+      {switchLabel&&<div className="ck-switch" role="status">{switchLabel}</div>}
       <div className="ck-flip" data-back={back||undefined}>
         {back?<CardBack card={card} english={english} street={earlier?post?.earlier:post?.latest} royalPair={earlier?undefined:royalPair}/>:
           <Imprint card={card} english={english} score={score} note={note}/>}
@@ -203,6 +225,7 @@ function Player({cards, english, album, active=true, duets, onChoose, below, roy
       <div className="ck-caption">
         <span aria-live="polite" aria-atomic="true">
           {position && roomName(position.card.room, t) + " · "}{t(...voices[playingScore!.instrument])}
+          {voice&&!position&&<span className="ck-voice"> · {duoName(voice,t)}{!switchLabel&&(!duet||duet.useEarlier===earlier)?t("入选"," in song"):""}</span>}
         </span>
         {quiet && <span>{t("静音 · 看谱", "Muted · Visual score")}</span>}
       </div>
@@ -219,6 +242,7 @@ function Player({cards, english, album, active=true, duets, onChoose, below, roy
           {position?.all ? t("■ 停止连播", "■ Stop all") : t("连播 ", "Play all · ") + cards.length + t(" 张", "")}
         </button>}
       </div>
+      {cut&&card.room===4&&!earlier&&<RecordSide cut={cut} t={t} active={active} stopKey={stop}/>}
       {lead&&<DuetControl lead={lead} reply={card} active={active} quiet={quiet} t={t}
         playing={!!position?.echo} onPlay={()=>{
           if(position?.echo){stop();return;}
@@ -246,9 +270,26 @@ export function EmbossedKey({card, english, active = true,...selection}: PrintPr
   return <Player {...selection} key={card.room} cards={[card]} english={english} active={active} album={false}/>;
 }
 
+function printNotice(card:KeyCard, song:KeyCard, spare:KeyCard|undefined, t:T) {
+  function label(take:KeyCard) {
+    const voice=voiceOf(take.spin);
+    return "#"+take.spin.ordinal+" +"+take.spin.payout+(voice?" · "+duoName(voice,t):"");
+  }
+  const keep=label(song);
+  const repeat=samePrint(song,card);
+  const first=repeat?t("重印合奏版 ","Reprinting your song take "):t("合奏保留 ","Keeping in song: ");
+  const second=!spare
+    ? repeat?t("不占新格。","No extra slot used."):t("新卡存入空位。","New print fills the spare slot.")
+    : repeat?t("保留备用版 ","Keeping spare: ")+label(spare)
+      : samePrint(spare,card)?t("重印备用版 ","Reprinting spare: ")+label(spare)
+        : t("付款会替换备用版 ","Payment replaces spare: ")+label(spare);
+  return <small role="status">{first}{keep}<br/>{second}</small>;
+}
+
 // Only a needle test. The actual key and its receipt come from the pay command.
-export function PressPreview({card,previous,below,active,english}:PrintProps&{
+export function PressPreview({card,previous,spare,below,active,english}:PrintProps&{
   below?:KeyCard|undefined;
+  spare?:KeyCard|undefined;
   previous:KeyCard|undefined;active:boolean
 }){
   const t=translateFor(english);
@@ -273,6 +314,6 @@ export function PressPreview({card,previous,below,active,english}:PrintProps&{
     </div>
     <div className="ck-roll" aria-hidden="true">{score.notes.map((n,i)=>
       <span key={i} data-note={position?.note===i} data-accent={n.accent}>{noteName(n.midi)}</span>)}</div>
-    {previous&&<small>{t("合奏版会保留。不同的新卡会占用另一格。","Your song stays. A different print takes the other slot.")}</small>}
+    {previous&&printNotice(card,previous,spare,t)}
   </div>;
 }

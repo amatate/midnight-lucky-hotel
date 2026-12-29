@@ -17,13 +17,27 @@ const rulesFingerprint = createHash("sha256")
   .digest("hex").slice(0, 16);
 // Root hosting and local development stay unchanged; Pages builds opt into a subpath.
 const deployBase = process.env.DEPLOY_BASE_PATH ?? "/";
+// Identify this actual build, including a local, as-yet uncommitted beta.
+// Deliberately independent of the original hotel's save compatibility hash.
+function betaId() {
+  const digest = createHash("sha256").update(deployBase);
+  for (const path of ["vite.config.ts", "package-lock.json", "index.html"]) {
+    digest.update(readFileSync(join(rulesRoot, "..", path)));
+  }
+  for (const path of readdirSync(rulesRoot, { recursive: true, encoding: "utf8" }).sort()) {
+    if (/\.(?:tsx?|css|webp|svg)$/.test(path)) {
+      digest.update(path).update(readFileSync(join(rulesRoot, path)));
+    }
+  }
+  return "beta-0.95-" + digest.digest("hex").slice(0, 10);
+}
 
 export default defineConfig({
   base: deployBase,
   // These are local source modules, not dependencies. Prebundling them would
   // create a second language store and make dev mode ignore the UI preference.
   optimizeDeps: { exclude: ["@/i18n/jsx-runtime", "@/i18n/jsx-dev-runtime"] },
-  define: { __RULES_FINGERPRINT__: JSON.stringify("rules-" + rulesFingerprint), __BUILD_VERSION__: JSON.stringify("playtest-2026.12.19-chime-c10") },
+  define: { __RULES_FINGERPRINT__: JSON.stringify("rules-" + rulesFingerprint), __BUILD_VERSION__: JSON.stringify(betaId()) },
   plugins: [
     {
       name: "restart-on-rule-change",
@@ -83,7 +97,9 @@ export default defineConfig({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        globPatterns: ["**/*.{js,css,html,svg,woff2}", "assets/chime-*.webp"],
+        // CSS and import URLs from src/ are hashed directly under assets/.
+        // Include the balcony as well as the named chime atlases on first visit.
+        globPatterns: ["**/*.{js,css,html,svg,woff2}", "assets/*.webp"],
         // Optional WASM-backed coin effects must not inflate every player's initial offline download.
         // First use needs a connection; later uses can be served from this bounded runtime cache.
         globIgnores: ["**/coin-scene-*.js"],

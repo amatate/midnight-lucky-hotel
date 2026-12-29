@@ -9,7 +9,7 @@ try {
   const page = await context.newPage();
   await page.goto(process.env.PLAYTEST_URL ?? "http://localhost:5173/");
   await page.getByRole("textbox", { name: "游戏种子" }).fill("20260812");
-  await page.getByRole("button", { name: "开始新局", exact: true }).click();
+  await page.getByRole("button", { name: "新开原版", exact: true }).click();
   const recovery = page.getByRole("dialog", { name: "恢复上次进度" });
   if (await recovery.isVisible()) await recovery.getByRole("button", { name: "继续游戏", exact: true }).click();
   await page.locator(".service-choice").first().click();

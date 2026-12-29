@@ -14,13 +14,21 @@
 .cr-tape>span[data-stored]{color:#b8f7df;background:linear-gradient(#192926,#0c1815 49%,#1b3930);border-color:#548572}
 .cr-tape>span[data-empty]{background:#0b1816;border-color:#635842;color:#ddd3b7}
 .cr-tape b{font:clamp(19px,3dvh,24px)/1 var(--num);color:#fff2c8}
+.chime .c-live .c-cabinet[data-deco] .cr-links {
+  grid-area:1/1/2/-1;z-index:4;place-self:end end;pointer-events:none;
+  padding:4px 10px;border-radius:15px;border:1px solid #ffdf96;
+  font:600 14px/1.15 var(--type);color:#fff1c8;background:#24182af2;
+  box-shadow:inset 0 1px 2px #ffe6a350,0 0 6px #f0bc6044;
+}
+.chime .c-live .c-cabinet[data-deco]:has(.cr-links) :is(.cr-tour,.cr-signatures),
+.chime .c-live .c-cabinet[data-deco]:has(.pm-stage) .cr-links {visibility:hidden}
 .cr-tape [data-stored] b{color:inherit}
 .cr-tape:has(>span:nth-child(3))>span{flex-direction:column;gap:1px}
 @media(max-width:359px){
   .cr-tape>span{flex-direction:column;gap:1px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .chime:not([data-reduce]) .cr-tape>span:not([data-empty]){animation:cr-tap 210ms ease-out both}
+  .chime:not([data-reduce]) .cr-tape:not([data-quiet])>span:not([data-empty]){animation:cr-tap 210ms ease-out both}
   .chime:not([data-reduce]) [data-chime] .chime-winlines polyline{animation:cr-thread 470ms ease-out}
 }
 @keyframes cr-tap{

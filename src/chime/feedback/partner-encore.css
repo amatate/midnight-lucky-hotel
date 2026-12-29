@@ -1,0 +1,57 @@
+.chime .c-window { position:relative }
+.cp-encore {
+  position:absolute; inset:0; z-index:5; overflow:hidden;
+  pointer-events:none; user-select:none; -webkit-user-select:none;
+  display:flex; align-items:flex-start; padding:4px; container-type:size;
+}
+.cp-encore[data-bottom] { align-items:flex-end }
+.cp-encore[data-right] { justify-content:flex-end }
+.cp-ribbon {
+  --face:clamp(31px,min(15cqw,20cqh),46px);
+  --enter:-12px;
+  display:flex; align-items:center; gap:clamp(4px,2cqw,8px);
+  height:calc(var(--face) - 4px); margin-block:2px;
+  color:#fff5d8; font:clamp(13px,5.9cqw,17px)/1 var(--type); white-space:nowrap;
+  background:linear-gradient(135deg,var(--shade),#081714 78%);
+  border:1px solid #f7db96; border-radius:40px;
+  box-shadow:0 2px 4px #1f100ab3,inset 0 0 0 1px #251a0d,inset 0 3px 5px #fff2b922;
+  text-shadow:0 1px 2px #000;
+}
+.cp-encore[data-tight] .cp-ribbon { --face:clamp(24px,13cqh,34px); margin-block:0 }
+.cp-encore[data-right] .cp-ribbon { flex-direction:row-reverse; --enter:12px }
+.cp-encore .cs-portrait, .cp-brass {
+  margin:0; height:var(--face); width:var(--face); position:relative;
+  flex:none; overflow:hidden; border-radius:50%; border:1px solid #f8de9d;
+  box-shadow:0 0 0 1px #765023,0 2px 4px #0009;
+}
+.cp-encore .cs-portrait { background:#183628; display:grid; place-items:center }
+.cp-encore .cs-portrait svg {
+  position:absolute; width:120%; height:120%; top:0; left:-10%;
+  max-width:none; display:block; image-rendering:pixelated;
+}
+.cp-brass {
+  display:grid; place-items:center; color:#493119;
+  background:linear-gradient(125deg,#9b641c,#ffecb2 35%,#dbad52 72%,#fff5b8);
+  box-shadow:0 0 0 1px #613c16,inset 0 0 0 2px #ac792e,inset 0 0 0 3px #ffeda7;
+}
+.cp-engraving { width:84%; fill:currentColor; transform:rotate(-9deg) }
+
+@media (prefers-reduced-motion:no-preference) {
+  .cp-encore:not([data-quiet]) .cp-ribbon { animation:cp-sign 1150ms ease-out both }
+  .cp-encore:not([data-quiet]) .cp-brass { animation:cp-press 190ms 365ms ease-out both }
+  .cp-encore:not([data-quiet]) .cp-ink { animation:cp-write 140ms ease-out both }
+}
+@keyframes cp-sign {
+  0%,12% { opacity:0; transform:translateX(var(--enter)) }
+  25%,88% { opacity:1; transform:none }
+  100% { opacity:0; transform:translateX(var(--enter)) }
+}
+@keyframes cp-press {
+  from { opacity:0; transform:scale(1.2) rotate(20deg) }
+  60% { opacity:1; transform:scale(.92) }
+  to { transform:none }
+}
+@keyframes cp-write {
+  from { opacity:0; transform:translateY(-4px) }
+  to { opacity:1; transform:none }
+}

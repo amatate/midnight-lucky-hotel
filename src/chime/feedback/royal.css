@@ -16,6 +16,8 @@
 .cr-tasks span {text-align:right}
 .cr-tasks b {flex:none;color:#efcf92}
 .cr-tasks>div[data-done=true] b {color:#b7e3c2}
+.chime .c-bill-totals .cr-receipt {align-items:baseline}
+.chime .c-bill-totals .cr-receipt b {font:15px/1.2 var(--type);text-align:right}
 .cr-seals {display:flex;flex-wrap:wrap;gap:4px;font:14px/1.2 var(--type);padding-block:2px}
 .cr-seals span {border:1px solid currentColor;border-radius:3px;padding:2px 5px;white-space:nowrap}
 .cr-seals i {font:700 12px Georgia,serif}

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { makeBackup, previewBackup, MAX_BACKUP_BYTES } from "@/chime/backup/backup";
+import { makeBackup, makeRescueBackup, previewBackup, MAX_BACKUP_BYTES } from "@/chime/backup/backup";
 import { ChimeBackup } from "@/chime/backup/ChimeBackup";
 import { CHIME_SAVE, dispatch, openStay, restore } from "@/chime/journal";
 import { CHIME_STORY_KEY } from "@/chime/story/journal";
@@ -88,6 +88,45 @@ describe("Chime backup", () => {
     expect(()=>previewBackup(text,to).apply()).toThrow("partial");
     expect([...to.map.values()]).toContain("different tab");
     expect(to.setItem).toHaveBeenCalledTimes(1);
+  });
+
+  it("distinguishes same-seed rescue files before replacing or rolling back either branch", async()=>{
+    const pending=dispatch(openStay(1,"repair"),{type:"pull"});
+    const local=dispatch(pending,{type:"collect",action:"keep"});
+    const file=dispatch(pending,{type:"collect",action:2});
+    expect(local.book.revision).toBe(file.book.revision);
+    const to=device();
+    to.map.set(CHIME_SAVE,JSON.stringify(local.book));
+    vi.stubGlobal("localStorage",to);
+    const previous=makeBackup(to),rescue=makeRescueBackup(file).text;
+    const select=(text:string)=>fireEvent.change(screen.getByLabelText("选择第十三声备份"),
+      {target:{files:[{size:text.length,text:async()=>text}]}});
+    render(<ChimeBackup english={false} onRestored={vi.fn()}/>);
+    select(rescue);
+    expect(await screen.findByText(/本机：标准房/)).toHaveTextContent(/维修间.*房账 15.*原盘.*有齿/);
+    expect(screen.getByText(/备份：标准房/)).toHaveTextContent(/维修间.*房账 21.*拨第3轮.*已用齿/);
+    const selectStay=()=>{
+      const check=screen.getByRole("checkbox",{name:"入住与房卡"});
+      expect(check).not.toBeChecked();
+      fireEvent.click(check);
+      expect(screen.getByRole("button",{name:"确认恢复 · 1"})).toBeDisabled();
+      fireEvent.click(screen.getByText("手动复制副本"));
+      fireEvent.focus(screen.getByLabelText("本机副本"));
+      fireEvent.click(screen.getByRole("checkbox",{name:"我已另存本机副本"}));
+    };
+    selectStay();
+    expect(to.setItem).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button",{name:"确认恢复 · 1"}));
+    expect(restore(to.getItem(CHIME_SAVE)!)).toEqual(file);
+    expect(makeBackup(to)).toBe(rescue);
+    select(previous);
+    expect(await screen.findByText(/备份：标准房/)).toHaveTextContent(/房账 15.*有齿/);
+    selectStay();
+    fireEvent.click(screen.getByRole("button",{name:"确认恢复 · 1"}));
+    expect(makeBackup(to)).toBe(previous);
+    select(makeRescueBackup(pending).text);
+    expect(await screen.findByText(/备份：标准房/)).toHaveTextContent(/房账 0.*第 1 转待收/);
+    expect(makeBackup(to)).toBe(previous);
   });
 
   it("requires explicit confirmation, and cancel leaves all progress untouched", async () => {

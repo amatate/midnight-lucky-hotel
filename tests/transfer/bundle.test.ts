@@ -88,6 +88,20 @@ describe("device backup through the real validators, preview, and storage transa
     }
   });
 
+  it("shows branch and unbanked ticket details without changing the device payload",()=>{
+    const pending=dispatch(openStay(1,"repair"),{type:"pull"});
+    const target=device({"chime.stay.v1":JSON.stringify(dispatch(pending,{type:"collect",action:"keep"}).book)});
+    const file=send({"chime.stay.v1":JSON.stringify(dispatch(pending,{type:"collect",action:2}).book)});
+    const preview=previewDevice(file,true,target.store);
+    expect(preview.rows[0]?.current).toMatch(/Repair.*Room total 15.*held.*Notch ready/);
+    expect(preview.rows[0]?.file).toMatch(/Repair.*Room total 21.*nudged reel 3.*Notch used/);
+    const pendingFile=send({"chime.stay.v1":JSON.stringify(pending.book)});
+    expect(previewDevice(pendingFile,true,target.store).rows[0]?.file).toContain("Spin 1 pending");
+    expect(target.writes).toEqual([]);
+    preview.apply(["stay"]);
+    expect(exportDevice(target.store)).toBe(file);
+  });
+
   it("selectively replaces only the pending Vault cabinet and leaves settlement to the game", () => {
     const target = device({ language: "zh", "classic.vault.v1": JSON.stringify(createMachine("vault", 1)) });
     const plan = previewDevice(send(all), true, target.store);

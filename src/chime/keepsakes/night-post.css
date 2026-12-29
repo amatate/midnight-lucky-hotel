@@ -45,6 +45,12 @@
 .c-crown .cp-street {width:min(92%,480cqh);height:100%;border:1px solid #ae9970;border-radius:8px 8px 3px 3px;flex-shrink:0;}
 .chime-winlines polyline[data-new-line] {stroke:#005f57;stroke-dasharray:6 1.8;stroke-width:3;}
 .cp-plate .cp-gap {color:#d1f4ea;}
+.chime .c-strip .cp-offer {
+  font:clamp(14px,4vw,17px)/1.18 var(--type);color:#fff0bd;
+  font-variant-numeric:tabular-nums;text-wrap:balance;
+}
+.chime .cp-offer .cp-option {display:block;white-space:nowrap;color:#eee3cb}
+.chime .cp-option[aria-current=true] {color:#a5ffdd;text-decoration:underline;text-underline-offset:2px}
 @media(min-height:588px){
   .chime .ct-plate.cp-plate .ct-sky{display:none}
 }

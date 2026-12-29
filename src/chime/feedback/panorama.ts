@@ -1,7 +1,7 @@
 import type { LineWin } from "@/core/types";
-import { allowance, deficit, roomAt, preview, windows, type Stay } from "../campaign";
+import { allowance, canRing, deficit, roomAt, preview, windows, type Stay } from "../campaign";
 import type { T } from "../copy";
-import type { Settlement } from "../types";
+import type { Action, Settlement } from "../types";
 
 export { lanes, windows } from "../campaign";
 export type Lane = LineWin["lineId"];
@@ -16,6 +16,35 @@ export function routeName(ids:readonly Lane[],t:T){
 }
 export function markName(count:number,t:T){
   return count===5?t("破晓戳","Dawn stamp"):count===4?t("月夜戳","Moon stamp"):t("夜邮","Night post");
+}
+
+// Two real, affordable endings for the same visible stop. A more valuable
+// stamp is never a promise about the next ticket, or a command to bank.
+export function postChoice(s:Stay){
+  if(s.room!==2||s.phase!=="choose"||!s.pending||!s.gear||windows(s.spins).length===5)return;
+  const moves:Action[]=["keep",0,1,2];
+  if(canRing(s))moves.push("chime");
+  const due=deficit(s)-allowance(s);
+  const choices=moves.map(action=>{
+    const spin=preview(s,action);
+    return {action,payout:spin.payout,count:windows([...s.spins,spin]).length};
+  }).filter(c=>c.payout>=due&&c.count>=2);
+  const cash=choices.sort((a,b)=>b.payout-a.payout||b.count-a.count)[0];
+  if(!cash)return;
+  const stamp=choices.sort((a,b)=>b.count-a.count||b.payout-a.payout)[0]!;
+  if(stamp.count<4||cash.count===stamp.count)return;
+  return {cash,stamp,cost:cash.payout-stamp.payout};
+}
+
+export function postOffer(pair:NonNullable<ReturnType<typeof postChoice>>,t:T){
+  const move=(action:Action)=>action==="keep"?t("原盘","Hold"):action==="chime"?t("敲钟","Ring"):
+    [t("左","L"),t("中","M"),t("右","R")][action];
+  const {cash,stamp,cost}=pair;
+  return [cash,stamp].map(option=>({
+    action:option.action,
+    label:move(option.action)+" "+option.payout,
+    result:option.count>=4?markName(option.count,t):t("多 "+cost+" 分",cost+" more pts")
+  }));
 }
 export function cityView(s:Stay,next:Stay=s){
   const lit=windows(s.spins);

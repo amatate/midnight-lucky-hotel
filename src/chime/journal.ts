@@ -3,10 +3,11 @@ import { BASE_PAYTABLE } from "@/content/base-machine";
 import { PAYLINES } from "@/core/paylines";
 import type { LineWin } from "@/core/types";
 import { begin, CORES, ROOMS, step, windows, type Command, type Entry, type KeyCard, type Print, type Stay, type Task } from "./campaign";
-import { PARTS, type Core } from "./types";
+import { PARTS, isRivetMode, type Core } from "./types";
 import { CURRENT_RULES, type Rules } from "./score";
 
 export const CHIME_SAVE="midnight-lucky-hotel.chime.stay.v1";
+const MAX_COMMANDS=12_000;
 // The wallet is replayable from commands. The optional B-side is a player
 // preference from a previous stay and can never affect the wallet or the seed.
 export interface Duet { earlier:KeyCard; useEarlier:boolean }
@@ -35,10 +36,30 @@ export function openStay(seed:number,core:Core,start:Entry=0,previous?:Book):Ses
   };
 }
 
+/** Transfer proven recordings before a new stay replaces the old command log.
+ * Never infer a performance from the album: its prints may span many nights. */
+export function rebookStay(previous:Session,seed:number,core:Core,start:Entry=0):Session {
+  const next=openStay(seed,core,start,previous.book);
+  const {book}=next;
+  const needsRoyal=(!book.concert||!book.lastPair)&&previous.stay.cards.at(-1)?.room===6;
+  const needsCut=!book.cut&&previous.stay.cards.some(card=>card.room===4);
+  if(!needsRoyal&&!needsCut)return next;
+
+  // Only legacy stays need replay. Validate using the original rules and
+  // write missing evidence into the fresh book, never the saved snapshot.
+  const {stay,cut}=checkedJournal(JSON.stringify(previous.book));
+  if(stay.cards.at(-1)?.room===6){
+    book.concert??=stay.cards;
+    book.lastPair??=stay.royal;
+  }
+  if(cut)book.cut??=cut;
+  return next;
+}
+
 // Array order is musical/visual; JSON property order is not.
 const printFields=["room","total","topup","spin","ordinal","action","payout","grid","lines","effects",
   "lineId","symbol","cells","multiplier","source","amount"];
-function samePrint(a:KeyCard|Print,b:KeyCard|Print) {
+export function samePrint(a:KeyCard|Print,b:KeyCard|Print) {
   return JSON.stringify(a,printFields)===JSON.stringify(b,printFields);
 }
 
@@ -68,6 +89,21 @@ function paidPost(s:Stay, book:Book, duets:Book["duets"]):NonNullable<Book["post
   return earlier ? {latest,earlier} : {latest};
 }
 
+// Only used at the V1 limit. Adjacent core selections are assignments; valid
+// paint and rivet changes alternate and cost nothing. Keep one or two changes,
+// never zero: even runs can turn an implicit default into an explicit one. Nothing
+// crosses a different command (including any other workshop edit).
+function compactChoices(commands:Command[]):Command[] {
+  const kept:Command[]=[];
+  for(const command of commands){
+    if(command.type==="core"&&kept.at(-1)?.type==="core")kept.pop();
+    if((command.type==="paint"||command.type==="rivetMode")&&
+      kept.at(-1)?.type===command.type&&kept.at(-2)?.type===command.type)kept.length-=2;
+    kept.push(command);
+  }
+  return kept;
+}
+
 export function dispatch(session:Session,c:Command):Session {
   const {stay,book}=session;
   const next=step(stay,c);
@@ -90,7 +126,13 @@ export function dispatch(session:Session,c:Command):Session {
     if(card.room===2)archive={post:paidPost(next,book,duets)};
     collection=[...collection.filter(k=>k.room!==card.room),card].sort((a,b)=>a.room-b.room);
   }
-  return {stay:next,book:{...book,...(duets?{duets}:{}),...archive,commands:[...book.commands,c],revision:book.revision+1,collection}};
+  const commands=[...book.commands,c];
+  const log=commands.length<=MAX_COMMANDS?commands:compactChoices(commands);
+  const result={stay:next,book:{...book,...(duets?{duets}:{}),...archive,commands:log,revision:book.revision+1,collection}};
+  // Auto-bank or another turn can follow an unconfirmed write before Retry.
+  const receipt=unconfirmed.get(session);
+  if(receipt)unconfirmed.set(result,receipt);
+  return result;
 }
 
 /** The last paid performance, never a mixture of album preferences. */
@@ -109,6 +151,12 @@ export function cutOf({book,stay}:Session):Cut|undefined {
 export function playlist(book:Book):readonly KeyCard[] {
   if(!book.duets?.length)return book.collection;
   return book.collection.map(card=>book.duets!.find(d=>d.earlier.room===card.room&&d.useEarlier)?.earlier??card);
+}
+
+/** The unselected print is not necessarily the older one. */
+export function spareTake(book:Book,room:number):KeyCard|undefined {
+  const duet=book.duets?.find(d=>d.earlier.room===room);
+  return duet?.useEarlier ? book.collection.find(card=>card.room===room) : duet?.earlier;
 }
 
 /** One selection per room. No turn, payment or narrative progression. */
@@ -137,15 +185,22 @@ function checkCommand(c: Command) {
   check(record(c));
   const keys = (...fields:string[]) => Object.keys(c).every(k => k === "type" || fields.includes(k));
   switch (c.type) {
-    case "pull": case "retry": case "next": case "leave": case "exchange":
+    case "next": return check(keys("trade") && (!("trade" in c) || PARTS.includes(c.trade)));
+    case "pull": return check(keys("request") && (!("request" in c) || inRange(c.request,2)));
+    case "retry": case "leave": case "exchange":
     case "flip": case "contract": case "meal": return check(keys());
     case "core": return check(keys("core") && CORES.includes(c.core));
-    case "collect": return check(keys("action","again") && action(c.action) &&
+    case "paint": return check(keys("paint") && (c.paint==="coat"||c.paint==="dab"));
+    case "rivetMode": return check(keys("rivetMode") && isRivetMode(c.rivetMode));
+    case "collect": return check(keys("action","again","royalNotch") && action(c.action) &&
+      (c.royalNotch===undefined || (c.royalNotch===true && c.action!=="keep" && c.again!==true)) &&
       (c.again === undefined || typeof c.again === "boolean"));
     case "record": case "pay": return check(keys("index") && inRange(c.index,8));
     case "tune": return check(keys("edit") && isTune(c.edit));
-    case "install": return check(keys("part","slot","meal") && (c.part === null || PARTS.includes(c.part)) &&
+    case "install": return check(keys("part","slot","meal","paint","rivetMode") && (c.part === null || PARTS.includes(c.part)) &&
+      (!("rivetMode" in c) || (c.part==="rivet" && isRivetMode(c.rivetMode))) &&
       (c.meal === undefined || (c.part === "supper" && (c.meal === "fruit" || c.meal === "other"))) &&
+      (c.paint === undefined || (c.part === "lacquer" && (c.paint==="coat"||c.paint==="dab"))) &&
       (c.slot === undefined || inRange(c.slot,3)));
     case "swap": return check(keys("index","slot") && inRange(c.index,1) && inRange(c.slot,3));
     case "star": return check(keys("used") && typeof c.used === "boolean");
@@ -233,14 +288,14 @@ function replay(book:Book) {
   return {stay,cut,sky};
 }
 
-export function restore(raw:string):Session {
+function checkedJournal(raw:string) {
   check(raw.length<=1_000_000);
   const book = JSON.parse(raw) as Book;
-  check(record(book) && book.version===1 && inRange(book.revision,Number.MAX_SAFE_INTEGER-1)
+  check(record(book) && !Object.hasOwn(book,"royalNotch") && book.version===1 && inRange(book.revision,Number.MAX_SAFE_INTEGER-1)
     && inRange(book.seed,0xffffffff));
   check(book.rules===undefined || book.rules===9 || book.rules===CURRENT_RULES);
   check([0,2,4].includes(book.start) && CORES.includes(book.core));
-  check(Array.isArray(book.commands) && book.commands.length<=12000 && book.revision>book.commands.length);
+  check(Array.isArray(book.commands) && book.commands.length<=MAX_COMMANDS && book.revision>book.commands.length);
   check(Array.isArray(book.collection) && book.collection.length<=ROOMS.length);
   const cards = new Map<number,KeyCard>();
   for (const card of book.collection) {
@@ -288,7 +343,8 @@ export function restore(raw:string):Session {
   // A paid room in this stay has a uniquely replayable print. Never display
   // one record in the wallet and another on the same room's collectible.
   for (const card of stay.cards) {
-    check(JSON.stringify(cards.get(card.room)) === JSON.stringify(card));
+    const saved=cards.get(card.room);
+    check(saved && samePrint(saved,card));
   }
   if(cut && book.cut)check(samePrint(book.cut.recorded,cut.recorded) && samePrint(book.cut.reply,cut.reply));
   if(sky && book.post)check(JSON.stringify(sky)===JSON.stringify(book.post.latest));
@@ -297,16 +353,58 @@ export function restore(raw:string):Session {
     const set=book.concert;
     if(set)check(set.length===stay.cards.length && set.every((card,i)=>samePrint(card,stay.cards[i]!)));
   }
+  return {stay,book,cut};
+}
+
+export function restore(raw:string):Session {
+  const {stay,book}=checkedJournal(raw);
   return {stay,book};
 }
+// Keep the exact bytes we read, including whitespace from a legacy writer.
+// This token belongs only to the live session, never to a seed or revision.
+const snapshots=new WeakMap<Session,string>();
+// setItem returned, but its read-back threw. Only the writer and its live
+// descendants can confirm these bytes, never a replay or a parallel branch.
+const unconfirmed=new WeakMap<Session,{writer:Session;previous:Session|null;base:string|null;output:string}>();
 export function readSession():Session|null {
   const raw=localStorage.getItem(CHIME_SAVE);
-  return raw===null?null:restore(raw);
+  if(raw===null)return null;
+  const session=restore(raw);
+  snapshots.set(session,raw);
+  return session;
 }
 export function saveSession(next:Session,previous:Session|null) {
-  const raw=localStorage.getItem(CHIME_SAVE);
-  if(raw!==(previous?JSON.stringify(previous.book):null))throw new Error("Journal changed in another tab");
+  const base=previous?(snapshots.get(previous)??JSON.stringify(previous.book)):null;
+  const pending=unconfirmed.get(next);
+  const receipt=pending && unconfirmed.get(pending.writer)===pending && pending.previous===previous && pending.base===base
+    ? pending : undefined;
+  const expected=receipt?.output??base;
+  const conflict=()=>{
+    if(receipt)unconfirmed.delete(receipt.writer);
+    throw new Error("Journal changed in another tab");
+  };
+  const verify=(value:string|null)=>{
+    if(localStorage.getItem(CHIME_SAVE)!==value)conflict();
+  };
+  verify(expected);
   const output=JSON.stringify(next.book);
-  check(output.length<=1_000_000&&next.book.commands.length<=12000&&inRange(next.book.revision,Number.MAX_SAFE_INTEGER-1));
-  localStorage.setItem(CHIME_SAVE,output);
+  if(receipt&&(receipt.writer===next?output:JSON.stringify(receipt.writer.book))!==receipt.output)conflict();
+  check(output.length<=1_000_000&&next.book.commands.length<=MAX_COMMANDS&&inRange(next.book.revision,Number.MAX_SAFE_INTEGER-1));
+  // localStorage has no atomic compare-and-swap. Catch writes during encoding
+  // and never report a lost write as saved or roll back another tab's data.
+  verify(expected);
+  if(receipt?.writer!==next){
+    localStorage.setItem(CHIME_SAVE,output);
+    let actual:string|null;
+    try {actual=localStorage.getItem(CHIME_SAVE);}
+    catch(error){
+      if(receipt)unconfirmed.delete(receipt.writer);
+      unconfirmed.set(next,{writer:next,previous,base,output});
+      throw error;
+    }
+    if(actual!==output)conflict();
+  }
+  if(receipt)unconfirmed.delete(receipt.writer);
+  unconfirmed.delete(next);
+  snapshots.set(next,output);
 }

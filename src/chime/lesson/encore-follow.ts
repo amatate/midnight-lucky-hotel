@@ -1,15 +1,26 @@
 import type { Stay } from "../campaign";
-import type { T } from "../copy";
+import {title,type T} from "../copy";
+import {refitPart} from "../feedback/rebooking";
 import { invite } from "./encore-lines";
 
 /** The last three banked slips, never the rehearsal or the next fitting. */
 export function fieldNote(s:Stay,t:T):string|undefined{
   const n=s.spins.length;
-  if((s.phase!=="rest"&&s.phase!=="bill")||n<6||n%3!==0)return;
+  if(s.phase==="rest"&&s.retry===s.room&&n===3){
+    const part=refitPart(s);
+    if(part){
+      const fired=s.spins.filter(spin=>spin.effects.some(e=>e.source===part));
+      const direct=fired.flatMap(spin=>spin.effects).reduce((n,e)=>e.source===part?n+e.amount:n,0);
+      return title(t,part)+" · "+(!fired.length?t("新券前三盘没触发","No trigger on the first three new tickets"):
+        fired.map(spin=>"#"+spin.ordinal).join("/") + t(" 触发"," fired")+
+        (direct?t(" · 直接加分 +"," · Direct +")+direct:t(" · 无直接加分"," · No direct points")));
+    }
+  }
+  if((s.phase!=="rest"&&s.phase!=="bill")||n<3||n%3!==0)return;
   const round=s.spins.slice(-3);
   const start=round[0]!.before;
   const core=start.core;
-  if(s.spins[n-4]!.before.core===core||round.some(x=>x.before.core!==core))return;
+  if((n===3?s.retry!==s.room:s.spins[n-4]!.before.core===core)||round.some(x=>x.before.core!==core))return;
 
   const name=invite(core,t).name;
   const say=(zh:string,en:string)=>name+t("："+zh,": "+en);

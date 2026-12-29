@@ -1,7 +1,7 @@
 import { BASE_REELS } from "@/content/base-machine";
 import { CORES } from "../campaign";
 import { MAX_STOPS, MIN_STOPS } from "../tuning";
-import { PARTS } from "../types";
+import { PARTS, isRivetMode } from "../types";
 import type { Setup } from "./trial";
 
 export const STORAGE_LAB="midnight-lucky-hotel.chime.lab.v1";
@@ -40,7 +40,9 @@ function check(recipe:unknown):asserts recipe is Recipe {
     bounded(setup.index,2) && (setup.index!==0 || setup.gear));
   const m=setup.machine;
   fields(m,["core","reels","parts","fruit","scrap","omen","silver","sugar","warmth",
-    "hymn","pastry","rivet","rooted","meal","used"]);
+    "hymn","pastry","rivet","rivetMode","rooted","meal","paint","used"]);
+  requireValid(!("rivetMode" in m)||isRivetMode(m.rivetMode));
+  requireValid(m.paint===undefined||m.paint==="coat"||m.paint==="dab");
   requireValid(CORES.some(c=>c===m.core) && unique(m.parts,PARTS,4) &&
     unique(m.used,["repair","infection","twins","lacquer","echo","supper"],6));
   requireValid(Array.isArray(m.reels) && m.reels.length===3 && m.reels.every(col=>

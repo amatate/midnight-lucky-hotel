@@ -24,6 +24,7 @@ export interface Checkout {
   inflow: number;
   topups: number;
   exchanges: number;
+  royalNotch: number;
   spent: number;
   bag: number;
   royal: boolean;
@@ -31,6 +32,11 @@ export interface Checkout {
   /** Highest positive settled ticket of the final attempt in this room only. */
   highlight: Ticket | null;
 }
+
+// A trial carries the same flag but has not yet banked the final ticket.
+// A normal ninth spin can also have a notch of its own.
+export const royalNotchCost = (s: Stay) =>
+  s.rules === 10 && s.room === 6 && s.royalNotch === true && s.spins.length === roomAt(s).tickets ? roomAt(s).bet : 0;
 
 /** Project this stay only. No journal replay, RNG, persistence or previous stays. */
 export function checkout(s: Stay): Checkout {
@@ -43,8 +49,10 @@ export function checkout(s: Stay): Checkout {
     topups += card.topup;
   }
   // Every entry starts at zero. Retrying restores the entry bag; transient exchanges
-  // on discarded attempts cannot be counted. Remaining outflow is paid redraws.
+  // on discarded attempts cannot be counted. Split off the spent final notch
+  // before attributing the remaining outflow to paid redraws.
   const spent = inflow - s.bag;
+  const royalNotch = royalNotchCost(s);
   const lastPaid = s.cards.at(-1)?.room;
   let unpaid: UnpaidRoom | null = null;
   if (lastPaid !== s.room) {
@@ -65,7 +73,7 @@ export function checkout(s: Stay): Checkout {
     if (ticket.payout > (highlight?.payout ?? 0)) highlight = ticket;
   }
   return {
-    paid: s.cards.length, income, fees, inflow, topups, exchanges: spent - topups,
+    paid: s.cards.length, income, fees, inflow, topups, royalNotch, exchanges: spent - topups - royalNotch,
     spent, bag: s.bag, royal: lastPaid === ROOMS.length - 1, unpaid, highlight
   };
 }

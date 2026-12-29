@@ -24,7 +24,7 @@ function line(machine:Machine,t:T,legacy:boolean) {
     case "security":return t("赤音：拨出绿线。这一拨，我算一份料。","Akane: Nudge a win on green. I count the nudge as scrap.");
     case "repair":return t("莉卡：拨进一只孤铃，我给你焊颗百搭。","Rika: Nudge in a lone bell. I’ll weld a Wild.");
     case "chapel":return t("瑟蕾丝：","Celeste: ")+(machine.omen===2||legacy?vineClue(machine,t,legacy):
-      t("钟没满。绿线中了，留一齿，听。","Bell not full? Hold a green win with a notch left. Listen."));
+      t("钟没满时，留着齿收下绿线。蓄钟也能点亮机件灯。","Bell not full? Keep your notch on a green win. Charging lights the device lamp."));
   }
 }
 

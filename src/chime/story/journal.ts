@@ -98,7 +98,10 @@ export function saveBook(book: Book, journal: Journal): Book {
 
 export function nextChapter(j: Journal, finale = false, roomStep?: number): Scene | undefined {
   if (finale && j.step === 14) {
-    return sceneById(j.completed.includes("desk") ? "epilogue" : "desk");
+    // Resume an unfinished coda. Once both are read the concert button
+    // must play the bells again, including the latest stay's new keys.
+    const finishing=j.completed.includes("desk")&&!j.completed.includes("epilogue");
+    return sceneById(finishing ? "epilogue" : "desk");
   }
   const unread = scenes.filter(scene => available(scene, j) && !j.completed.includes(scene.id));
   // A return guest may own higher keys. Offer the current room first; the
@@ -120,6 +123,7 @@ export function chimeStoryProgress(stage: number, english: boolean, intermission
   return {
     label: next?.title[english ? 1 : 0] ?? (english ? "The visitor book" : "来访簿"),
     pending: !!next,
+    resumeCoda: j.step === 14 && nextChapter(j,true)?.id === "epilogue",
     completed: j.completed.length,
     total: scenes.length,
     ending: j.choices.ending ?? null

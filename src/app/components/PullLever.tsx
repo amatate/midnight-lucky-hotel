@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { playLeverDetentTone, unlockAudio } from "@/presentation/audio";
 import { vibrateLeverDetent } from "@/presentation/haptics";
+import { onGestureInterruption } from "./gesture-interruption";
 
 const TRAVEL_PX = 120;
 const DETENT_PROGRESS = 0.72;
@@ -38,6 +39,10 @@ function clampProgress(distance: number): number {
 
 function displayedProgress(progress: number): number {
   return Math.round(progress * 1_000) / 1_000;
+}
+
+function primaryPress(event: ReactPointerEvent): boolean {
+  return event.button === 0 && (!event.pointerType || event.isPrimary);
 }
 
 function releaseCapture(gesture: Gesture): void {
@@ -79,7 +84,7 @@ export function PullLever({ english = false, disabled = false, reducedMotion, on
   };
 
   const triggerPull = (actuation: Actuation): void => {
-    if (disabled || busyRef.current) return;
+    if (disabled || busyRef.current || gestureRef.current || document.hidden) return;
     busyRef.current = true;
     clearTimers();
     unlockAudio();
@@ -104,8 +109,8 @@ export function PullLever({ english = false, disabled = false, reducedMotion, on
     if (gesture === null || gesture.pointerId !== event.pointerId) return;
     const progress = cancelled ? 0 : clampProgress(event.clientY - gesture.startY);
     if (!cancelled && progress >= DETENT_PROGRESS) emitDetent(gesture);
-    releaseCapture(gesture);
     gestureRef.current = null;
+    releaseCapture(gesture);
     if (!cancelled && progress >= TRIGGER_PROGRESS) triggerPull("pointer");
     else beginReturn("pointer");
   };
@@ -120,10 +125,22 @@ export function PullLever({ english = false, disabled = false, reducedMotion, on
     beginReturn("pointer");
   }, [disabled]);
 
-  useEffect(() => () => {
-    clearTimers();
-    if (gestureRef.current !== null) releaseCapture(gestureRef.current);
-    gestureRef.current = null;
+  useEffect(() => {
+    const stop = onGestureInterruption(() => {
+      buttonArmed.current = false;
+      const gesture = gestureRef.current;
+      if (!gesture) return;
+      gestureRef.current = null;
+      releaseCapture(gesture);
+      setVisual({ progress: 0, motion: "idle", actuation: "pointer" });
+    });
+    return () => {
+      stop();
+      clearTimers();
+      const gesture = gestureRef.current;
+      gestureRef.current = null;
+      if (gesture) releaseCapture(gesture);
+    };
   }, []);
 
   const progressText = String(visual.progress);
@@ -143,7 +160,8 @@ export function PullLever({ english = false, disabled = false, reducedMotion, on
         aria-disabled={inputDisabled}
         style={style}
         onPointerDown={(event) => {
-          if (inputDisabled || gestureRef.current !== null) return;
+          if (inputDisabled || gestureRef.current !== null || !primaryPress(event) || document.hidden) return;
+          buttonArmed.current = false;
           clearTimers();
           unlockAudio();
           const gesture: Gesture = {
@@ -163,6 +181,10 @@ export function PullLever({ english = false, disabled = false, reducedMotion, on
         onPointerMove={updateProgress}
         onPointerUp={(event) => endGesture(event, false)}
         onPointerCancel={(event) => endGesture(event, true)}
+        onLostPointerCapture={(event) => endGesture(event, true)}
+        onPointerLeave={(event) => {
+          if (!event.currentTarget.hasPointerCapture?.(event.pointerId)) endGesture(event, true);
+        }}
       >
         <span aria-hidden="true" className="lever-slot" />
         <span aria-hidden="true" className="lever-detent" />
@@ -176,8 +198,8 @@ export function PullLever({ english = false, disabled = false, reducedMotion, on
         aria-label={buttonLabel ?? "拉动老虎机"}
         aria-describedby={[costLabel ? costId : null, disabled && statusLabel ? statusId : null].filter(Boolean).join(" ") || undefined}
         data-thumb-control="true"
-        disabled={inputDisabled}
-        onPointerDown={() => { buttonArmed.current = !inputDisabled; }}
+        disabled={inputDisabled || visual.motion === "dragging"}
+        onPointerDown={(event) => { buttonArmed.current = !inputDisabled && primaryPress(event); }}
         onPointerCancel={() => { buttonArmed.current = false; }}
         onClick={(event) => {
           // A pointer released after a phase change must not become the next wager.

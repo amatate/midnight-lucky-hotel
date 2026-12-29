@@ -1,3 +1,24 @@
+.tune-recover, .chime .tune-recover {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 7px 10px;
+  color: #f6ecd5;
+  background: linear-gradient(100deg,#102a22,#26483a);
+  border: 1px solid #968157;
+  border-radius: 6px;
+  font: 14px/1.35 var(--type,sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+.tune-recover strong, .tune-recover b { color: #ffe3a2; }
+.tune-recover strong { margin-left: auto; }
+.tune-recover b { font-variant-numeric: tabular-nums; }
+.tune-effect:focus-visible { outline: 2px solid var(--foil); outline-offset: 2px; }
 .tune-bench {
   --rim: #b59560;
   --foil: #ffe3a2;

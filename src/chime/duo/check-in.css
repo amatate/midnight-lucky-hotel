@@ -1,0 +1,82 @@
+/* The surrounding HelpWindow owns the title, close button and scroll area. */
+.ci-check-in {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:9px; min-width:0; padding:6px 2px;
+  color:#f5e9ce; font:14px/1.4 system-ui,sans-serif;
+}
+.ci-check-in button {
+  min-width:0; min-height:44px; border:1px solid #b29964; border-radius:6px;
+  background:linear-gradient(#234337,#10251f); box-shadow:inset 0 1px #f9d69133,0 2px #070c0b;
+  color:#fff0cb; font:16px/1.25 var(--type); touch-action:manipulation;
+}
+.ci-check-in button:active { transform:translateY(1px); }
+.ci-check-in button:focus-visible { outline:2px solid #ffe7ae; outline-offset:1px; }
+.ci-check-in i { font-style:normal; }
+.ci-check-in .ci-heading,.ci-check-in .ci-practice {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:3px 8px;
+}
+.ci-check-in .ci-heading { font:16px/1.25 var(--type); }
+.ci-check-in .ci-heading span { font:14px/1.25 var(--type); color:var(--gold); }
+.ci-check-in .ci-roster { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.ci-check-in .ci-roster button {
+  display:grid; justify-items:center; gap:3px; padding:2px 1px 5px;
+  border-radius:30px 30px 4px 4px; border-color:#9f8858; background:#0a1715;
+}
+.ci-check-in .ci-roster .cs-portrait {
+  display:block; position:relative; width:min(100%,76px); height:auto; aspect-ratio:4/5;
+  margin:0; overflow:hidden; border-radius:inherit; border:0; box-shadow:none; background:#20503c;
+}
+.ci-check-in .ci-roster [data-core=security] .cs-portrait { background:#733224; }
+.ci-check-in .ci-roster [data-core=repair] .cs-portrait { background:#21465a; }
+.ci-check-in .ci-roster [data-core=chapel] .cs-portrait { background:#4e3568; }
+.ci-check-in .ci-roster .cs-portrait svg { display:block; width:100%; height:100%; image-rendering:pixelated; }
+.ci-check-in .ci-roster b { font:15px/1.2 var(--type); }
+.ci-check-in .ci-roster small { font:12px/1.25 system-ui,sans-serif; color:#c1c5b2; }
+.ci-check-in .ci-roster [data-heard=true] small { color:#ffe098; }
+.ci-check-in .ci-roster button[aria-pressed=true] {
+  background:linear-gradient(135deg,#fff1c5,#d9b571); border-color:#fff1bb; color:#13291e; box-shadow:0 0 9px #ffca613d;
+}
+.ci-check-in .ci-roster button[aria-pressed=true] small { color:#593718; }
+.ci-check-in .ci-cue { min-height:4.1em; text-wrap:pretty; }
+.ci-check-in .ci-cue b,.ci-check-in .ci-practice b { color:var(--gold); }
+.ci-check-in .ci-cue small { display:block; color:#c9ceb9; font-size:13px; }
+.ci-check-in .ci-practice { padding:5px 10px; background:#0c211b; }
+.ci-check-in .ci-notice {
+  margin:3px 0 0; padding-top:9px; border-top:1px dashed #c8a86b70; color:#f9d5af;
+  font:13px/1.45 system-ui,sans-serif; text-wrap:pretty;
+}
+.ci-check-in .ci-rooms { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; }
+.ci-check-in .ci-rooms button {
+  display:grid; align-items:center; text-align:left; padding:7px 10px;
+  grid-template-columns:minmax(0,1fr) auto; gap:2px 6px; border-left:3px solid #d4af65;
+}
+.ci-check-in .ci-rooms strong { font-weight:500; }
+.ci-check-in .ci-rooms span { color:var(--gold); white-space:nowrap; font-size:14px; }
+.ci-check-in .ci-rooms small {
+  grid-column:1/-1; color:#d3d7c2; font:13px/1.35 system-ui,sans-serif; text-wrap:balance;
+}
+.ci-check-in:lang(en) :is(.ci-rooms strong,.ci-roster b,.ci-practice) { font:600 17px/1.13 var(--num); }
+@media (max-height:670px), (max-width:359px) {
+  .help-window:has(.ci-check-in,.ck-band) {
+    padding:8px; padding-bottom:max(8px,env(safe-area-inset-bottom));
+  }
+  .help-window:has(.ci-check-in,.ck-band) .help-heading {align-items:center;padding-block:0 4px;}
+  .help-window:has(.ci-check-in,.ck-band) .help-heading .eyebrow {display:none;}
+  .help-window:has(.ci-check-in,.ck-band) .help-heading h2 {font-size:1.1rem;}
+  .help-window:has(.ci-check-in,.ck-band) .help-footnote {margin-top:4px;}
+  .ci-check-in { gap:6px; padding-block:4px; font-size:13px; }
+  .ci-check-in .ci-roster button { gap:2px; padding-bottom:3px; }
+  .ci-check-in .ci-roster .cs-portrait { width:min(100%,44px); }
+  .ci-check-in .ci-notice { padding-top:6px; margin-top:0; line-height:1.35; }
+  .ci-check-in .ci-rooms { gap:4px; }
+  .ci-check-in .ci-cue { min-height:3.9em; }
+  .ci-check-in .ci-rooms button { padding:4px 7px; }
+  .ci-check-in .ci-rooms small,.ci-check-in .ci-cue small { font:12px/1.32 system-ui,sans-serif; }
+}
+@media (max-height:600px) {
+  .help-window:has(.ci-check-in,.ck-band) .help-heading { padding-bottom:0; }
+  .help-window:has(.ci-check-in,.ck-band) .help-close { height:44px; padding:0; line-height:1; }
+  .ci-check-in { padding-block:2px; gap:4px; }
+  .ci-check-in .ci-notice { padding-top:4px; }
+  .ci-check-in .ci-rooms button { padding-block:2px; }
+  .ci-check-in .ci-rooms small { text-wrap:pretty; }
+}

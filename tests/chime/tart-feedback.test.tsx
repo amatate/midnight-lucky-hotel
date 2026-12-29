@@ -71,3 +71,21 @@ it("reserves the first spin upstairs only for a cleared room below the top floor
   expect(tartCue(poor,zh)?.text).toContain("不结转");
   expect(tartCue({...bill,room:6},en)?.text).toContain("won’t carry");
 });
+
+it("does not ask the paid Garden key for a second top-up before carrying the tart upstairs", () => {
+  const round = (s:Stay) => hold(hold(hold(s)));
+  const pass = (s:Stay) => step(s,{type:"install",part:null});
+  const pay = (s:Stay) => step(s,{type:"pay",index:0});
+  const garden = step(pay(round(pass(round(begin(88))))),{type:"next"});
+  const bill = round(step(round(pass(round(garden))),{type:"install",part:"pastry"}));
+  expect(bill).toMatchObject({room:1,phase:"bill",bag:27,machine:{pastry:true}});
+  const paid = pay(bill);
+  expect(paid.cards.at(-1)).toMatchObject({total:200,topup:20});
+  expect(paid.bag).toBe(7);
+  expect(partStatus(zh,paid.machine,"pastry",paid)).toContain("上楼首转");
+  expect(tartCue(paid,en)).toEqual(tartCue(bill,en));
+  expect(tartCue(step(paid,{type:"leave"}),en)?.text).toContain("won’t carry");
+  const first = draw(step(paid,{type:"next"}));
+  expect(first.room).toBe(2);
+  expect(preview(first,1).effects.some(e=>e.source==="pastry")).toBe(true);
+});

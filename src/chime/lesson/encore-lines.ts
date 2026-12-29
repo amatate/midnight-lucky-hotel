@@ -1,5 +1,6 @@
 import type { Ticket } from "../campaign";
 import type { T } from "../copy";
+import { rivetSpots } from "../rivet";
 import type { Core, Source } from "../types";
 
 export function invite(core:Core,t:T):{name:string;line:string;tip:string}{
@@ -46,12 +47,13 @@ export function describeTake(ticket:Ticket,t:T):string {
       if(!core)return t("没空白，没添新料","No blanks, no new scrap");
       const blanks=core.cells?.length??0;
       const nudged=typeof action==="number";
-      const split=!!hit("rivet")?.cells?.length;
+      const {pin,split}=rivetSpots(ticket);
       const from=split?t("松钉拆出两份","Split blank"):blanks&&nudged?t("空白加拨齿","Blank + nudge"):
         nudged?t("拨齿","Nudge"):t("空白","Blank");
       if(!core.amount)return from+t("攒一份料"," · one scrap saved");
-      const spare=before.scrap+blanks+Number(nudged)+Number(split)>2;
-      return from+t("回收 +"," · salvage +")+core.amount+(spare?t("，留一份"," · 1 left"):"");
+      const spare=before.scrap+blanks+Number(nudged)+Number(!!split)>2;
+      return from+t("回收 +"," · salvage +")+core.amount+(spare?t("，留一份"," · 1 left"):"")+
+        (pin?t(" · 回钉补线"," · Re-pin adds a line"):"");
     }
     case "repair":{
       if(!core)return t("这盘没焊上","No weld this spin");

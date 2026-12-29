@@ -14,15 +14,20 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); setLanguage("zh", false); });
 const front = (onClassic = vi.fn()) => render(<FrontDesk library={readLibrary()} error={null} defaultSeed={8} onLibrary={() => {}} onPlay={() => {}} onClassic={onClassic} />);
 
-it.each(["zh", "en"] as const)("distinguishes the Chime check-in, original new game and tutorial (%s)", lang => {
+it.each(["zh", "en"] as const)("distinguishes the Chime check-in, original new game and tutorial (%s)", async lang => {
   setLanguage(lang, false);
   const en = lang === "en", chime = vi.fn(), play = vi.fn(), classic = vi.fn();
   render(<FrontDesk library={readLibrary()} error={null} defaultSeed={8} onLibrary={vi.fn()} onPlay={play} onClassic={classic} onChime={chime} />);
   const original = screen.getByRole("group", {name: en ? "Original stay" : "原版入住"});
-  expect(within(original).getByRole("button", {name: en ? "New game" : "开始新局"})).toBeEnabled();
-  fireEvent.click(screen.getByRole("button", {name: en ? /The Thirteenth Chime.*Check in/ : /第十三声.*入住标准房/}));
+  expect(within(original).getByRole("button", {name: en ? "Start Original" : "新开原版"})).toBeEnabled();
+  fireEvent.click(await screen.findByRole("button", {name: en ? /The Thirteenth Chime.*Check in/ : /第十三声.*入住标准房/}));
   expect(chime).toHaveBeenCalledOnce();
-  fireEvent.click(screen.getByRole("button", {name: en ? "Original guide" : "原版手册"}));
+  const mio = screen.getByRole("region", {name: en ? "Talk to Mio at reception" : "与前台澪交谈"});
+  expect(mio).toHaveTextContent(en ? /Refit after 3 spins.*32 points in 6 spins.*pick a spin.*singing key/ : /3 盘后能改装.*6 盘攒够 32 分.*挑一盘.*会唱歌的房卡/);
+  expect(within(mio).queryByRole("button", {name: en ? "Original guide" : "原版手册"})).toBeNull();
+  fireEvent.click(within(mio).getByRole("button", {name: en ? "Talk to Mio" : "和澪聊聊"}));
+  expect(mio).toHaveTextContent(en ? /The Thirteenth Chime.*partner.*points.*Original stay.*¥100.*Classic/ : /第十三声.*搭档.*攒分.*原版入住.*¥100.*经典机台/);
+  fireEvent.click(within(original).getByRole("button", {name: en ? "Original guide" : "原版手册"}));
   const first = screen.getByRole("heading", {name: en ? "Your first spin" : "学会第一转"});
   fireEvent.click(within(first.closest("li")!).getByRole("button", {name: en ? /Go explore/ : /去完成/}));
   expect(classic).toHaveBeenCalledWith({machine:"original", welcome:"lesson"});
@@ -30,21 +35,36 @@ it.each(["zh", "en"] as const)("distinguishes the Chime check-in, original new g
   expect(readLibrary().runs).toHaveLength(0);
 });
 
-it("keeps both resumes and the unclaimed stamp accessible when both stays exist", async () => {
+it.each(["zh", "en"] as const)("keeps both resumes and the unclaimed stamp accessible when both stays exist (%s)", async lang => {
+  setLanguage(lang, false);
+  const en = lang === "en";
   const library = startArchivedRun(initializeLibrary(), 7, true);
   saveSession(openStay(8,"kitchen"), null);
   const saved = localStorage.getItem(CHIME_SAVE);
   noteGuestActivity("ledger");
   const chime = vi.fn(), play = vi.fn();
   render(<FrontDesk library={library} error={null} defaultSeed={null} onLibrary={vi.fn()} onPlay={play} onChime={chime} />);
-  fireEvent.click(await screen.findByRole("button", {name:/第十三声.*继续.*标准房/}));
+  fireEvent.click(await screen.findByRole("button", {name: en ? /The Thirteenth Chime.*Resume.*Standard/ : /第十三声.*继续.*标准房/}));
   expect(chime).toHaveBeenCalledOnce();
   expect(play).not.toHaveBeenCalled();
-  fireEvent.click(within(screen.getByRole("group", {name:"原版入住"})).getByRole("button", {name:"继续游戏"}));
+  const original = within(screen.getByRole("group", {name: en ? "Original stay" : "原版入住"}));
+  expect(original.getByRole("button", {name: en ? "Start Original" : "新开原版"})).toBeEnabled();
+  fireEvent.click(original.getByRole("button", {name: en ? "Resume Original" : "继续原版"}));
   expect(play).toHaveBeenCalledWith("resume");
-  expect(screen.getByRole("button", {name:"领取纪念章"})).toBeVisible();
+  expect(screen.getByRole("button", {name: en ? "Collect keepsakes" : "领取纪念章"})).toBeVisible();
+  expect(original.getByRole("button", {name: en ? "Original guide" : "原版手册"})).toBeEnabled();
   expect(localStorage.getItem(CHIME_SAVE)).toBe(saved);
   expect(readLibrary().activeId).toEqual(library.activeId);
+});
+
+it.each(["zh", "en"] as const)("keeps the original controls when there is no story entry (%s)", lang => {
+  setLanguage(lang, false);
+  const en = lang === "en";
+  const props = {error:null, defaultSeed:8, onLibrary:vi.fn(), onPlay:vi.fn()};
+  const view = render(<FrontDesk {...props} library={readLibrary()} />);
+  expect(screen.getByRole("button", {name: en ? "New game" : "开始新局"})).toBeEnabled();
+  view.rerender(<FrontDesk {...props} library={startArchivedRun(initializeLibrary(), 7, true)} />);
+  expect(screen.getByRole("button", {name: en ? "Continue game" : "继续游戏"})).toBeEnabled();
 });
 
 it("opens an explicit lesson from the first quest without starting a hotel run", () => {

@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
 import { ChimeDrums } from "../ChimeDrums";
+import { flightOf } from "../feedback/PinFlight";
 import { translateFor } from "../copy";
 import { playName } from "../feedback/match";
 import { gridAt, nudgeStops } from "../score";
@@ -15,7 +16,7 @@ export function NotchBoard({ticket,untouched,core,english,reduce,test,allDevices
   const t=translateFor(english);
   return <>
     <div className="wl-board">
-      <ChimeDrums lightweight vine={ticket.lamp} grid={ticket.grid} strips={ticket.before.reels} spinning={false} reducedMotion={reduce}
+      <ChimeDrums flight={flightOf(ticket)} lightweight vine={ticket.lamp} grid={ticket.grid} strips={ticket.before.reels} spinning={false} reducedMotion={reduce}
         english={english} highlighted={ticket.lines} preview={typeof ticket.action==="number"?ticket.action:null}
         marked={ticket.effects.filter(e=>allDevices?!["base","recheck","lamp"].includes(e.source):e.source===core).flatMap(e=>e.cells??[])}
         spinId={ticket.ordinal} onColumn={test} onSwipe={test}/>

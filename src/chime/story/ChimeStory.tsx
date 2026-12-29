@@ -25,6 +25,7 @@ interface Props {
   answer?: Print | undefined;
   concert?: readonly KeyCard[] | undefined;
   reduced?: boolean;
+  readOnly?: boolean;
 }
 
 function Keepsakes({ choices, english }: { choices: Choices; english: boolean }) {
@@ -35,8 +36,7 @@ function Keepsakes({ choices, english }: { choices: Choices; english: boolean })
     c.recipe === "annotated" ? t("早餐 · 旧配方，铃音注","Breakfast · Suzu’s notes") : c.recipe === "original" && t("早餐 · 铃音的夜露果园","Breakfast · Suzu's Dewfall Orchard"),
     c.signature === "together" ? t("署名 · 客人与赤音","Signed · our guest & Akane") : c.signature === "separate" && t("署名 · 各写一页","Signed · one page each"),
     c.letter === "book" ? t("夜邮 · 预约簿里的信","Mail · the letter in the ledger") : c.letter === "receipt" && t("夜邮 · 诗织的回执","Mail · Shiori’s receipt"),
-    c.sleeve === "ink" ? t("唱片 · 赤音的墨迹","Sleeve · Akane's handwriting") : c.sleeve === "line" && t("唱片 · 一条金线","Sleeve · a golden line"),
-    c.ending === "dawn" ? t("我的结局 · 大厅日出","My ending · daybreak") : c.ending === "night" && t("我的结局 · 轮班夜场","My ending · lamplight")
+    c.sleeve === "ink" ? t("唱片 · 赤音的墨迹","Sleeve · Akane's handwriting") : c.sleeve === "line" && t("唱片 · 一条金线","Sleeve · a golden line")
   ].filter(Boolean);
   if (!items.length) return null;
   return <div className="cs-keepsakes"><h4>{t("澪的纪念页", "Mio’s keepsakes")}</h4>
@@ -52,7 +52,7 @@ function opening(stage: number, intermission: boolean, finale: boolean, royal: b
 }
 
 /** Optional reader only. Its parent owns the modal, the focus trap and all game state. */
-export function ChimeStory({ english, stage, onClose, intermission = false, tag = "other", finale = false,
+export function ChimeStory({ english, stage, onClose, intermission = false, tag = "other", finale = false, readOnly = false,
   roomStep, royal = false, cards = [], selected = [], recording, answer, concert, reduced=false }: Props) {
   const t = (zh: string, en: string) => english ? en : zh;
   const copy = (pair: StoryCopy) => pair[english ? 1 : 0];
@@ -60,7 +60,10 @@ export function ChimeStory({ english, stage, onClose, intermission = false, tag 
   const [ringing, setRinging] = useState(false);
   const [screening, setScreening] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
-  const {scene, book, page} = state;
+  const {scene, page} = state;
+  // An unconfirmed stay may be played locally but cannot write its unlocks
+  // or ending into the separate visitor book of a different, saved stay.
+  const book = readOnly ? {...state.book, readonly:true} : state.book;
   const j = book.journal;
   const replay = scene && j.completed.includes(scene.id);
   const choices = screening ? { ...j.choices, ending: j.choices.ending === "night" ? "dawn" as const : "night" as const } : j.choices;
@@ -101,7 +104,7 @@ export function ChimeStory({ english, stage, onClose, intermission = false, tag 
     const cursor = j.positions[scene.id] ?? 0;
     if (replay || page < cursor) {
       if (isLast) visit(royal && scene.id === "royal" ? sceneById("desk") :
-        royal && scene.id === "desk" ? sceneById("epilogue") : undefined);
+        (royal || finale) && scene.id === "desk" ? sceneById("epilogue") : undefined);
       else setState({...state, page: page + 1});
       return;
     }
@@ -133,12 +136,13 @@ export function ChimeStory({ english, stage, onClose, intermission = false, tag 
     : clock && ringing ? t("跳过演出 ›", "Skip chimes ›")
     : !isLast ? t("下一句 ›", "Next ›")
       : royal && scene?.id === "royal" ? t("下楼听终曲", "Hear the finale")
-      : royal && scene?.id === "desk" ? t("尾声 ›", "Coda ›")
+      : (royal || finale) && scene?.id === "desk" ? t("尾声 ›", "Coda ›")
       : replay ? t("回到目录", "Contents")
         : scene?.id === "royal" ? t("下楼听终曲", "Hear the finale")
           : scene?.id === "desk" ? t("尾声 ›", "Coda ›")
             : t("收好便笺", "Keep this note");
   const actorId = activeActor && "actor" in activeActor ? activeActor.actor : "room";
+  const ending = j.completed.includes("epilogue") && j.choices.ending;
   return <section className="cs-reader" lang={english ? "en" : "zh-CN"}>
     <div className="cs-toolbar">
       {scene ? <button type="button" onClick={() => visit()}>{t("‹ 目录", "‹ Contents")}</button> : <span>{t("来访簿","Guest book")}</span>}
@@ -154,7 +158,7 @@ export function ChimeStory({ english, stage, onClose, intermission = false, tag 
         <small>{copy(scene.location)}</small>
         <h3>{copy(scene.title)}</h3>
         {clock ? <Chimes english={english} onPlaying={setRinging} live={concert} selected={selected} reduced={reduced}/> :
-          royalView ? <RoyalView concert={concert} english={english} cards={cards} selected={selected} sound={choices.sound}/> :
+          royalView ? null :
           cue === "overture" && record ? <RecordedBar reply={answer} english={english} spin={record} sound={choices.sound} recorded={!!recording}/> :
           <Portrait key={actorId} id={scene.id} actor={actorId} expression={activeActor && "actor" in activeActor ? activeActor.expression : 0} english={english} />}
         <div className="cs-letter" aria-live="polite" aria-atomic="true">
@@ -168,10 +172,26 @@ export function ChimeStory({ english, stage, onClose, intermission = false, tag 
                 onClick={() => advance(option.value)}>{copy(option.text)}{choices[beat.choice] === option.value ? " ✓" : ""}</button>)}
               <small>{screening ? t("试映不会更改我的结局。", "Preview only. Your ending stays the same.") :
                 choices[beat.choice] ? t("保留原选择。", "Your original choice.") :
+                beat.choice==="ending"&&!book.readonly?t("选择后会记下结局。读完可试映另一条，不改原选择。","This choice saves your ending. Finish to preview the other one without changing it.") :
                 t("只改变故事与纪念页。", "Only the story and keepsakes change.")}</small>
             </div>}
         </div>
+        {royalView&&<RoyalView concert={concert} english={english} cards={cards} selected={selected} sound={choices.sound}/>}
       </div> : <>
+        {ending && <section className="cs-postscript" data-ending={ending} aria-label={t("结局留念","Ending keepsake")}>
+          <div className="cs-afterword" role="status">
+            <Portrait actor="mio" id="epilogue" english={english} expression={ending==="dawn"?2:0}/>
+            <div>
+              <small>№ 1313 · {book.readonly?t("仅本次阅读","This reading only"):t("我的结局","My ending")}</small>
+              <h3>{ending==="dawn"?t("大厅日出","Daybreak"):t("轮班夜场","Lamplight")}</h3>
+              <p>{ending==="dawn"?t("澪：客人，日出替我看一眼。我再睡五分钟。","Mio: Watch the sunrise for me, dear guest. Five more minutes…"):
+                t("澪：客人，前台换班了。咖啡我请！……小杯哦。","Mio: Shift’s over, dear guest. Coffee’s on me! …A small one.")}</p>
+            </div>
+          </div>
+          <button type="button" className="cs-preview" onClick={() => visit(sceneById("epilogue"), j, true)}>
+            {t("试映另一结局 · 不覆盖记录","Preview the other ending · no changes")}
+          </button>
+        </section>}
         <div className="cs-index">
           <h3>{t("第十三声", "The Thirteenth Chime")}</h3>
           <small>{t("随时翻看，不影响机台。", "Read in any order. The reels stay untouched.")}</small>
@@ -183,10 +203,6 @@ export function ChimeStory({ english, stage, onClose, intermission = false, tag 
             <small>{j.completed.includes(s.id) ? t("重温","Replay") : j.positions[s.id] ? t("接着读","Resume") : t("未读","New")}</small>
           </button>)}
         </div>
-        {j.completed.includes("epilogue") && <button type="button" className="cs-preview"
-          onClick={() => visit(scenes.find(s => s.id === "epilogue"), j, true)}>
-          {t("试映另一结局 · 不覆盖记录","Preview the other ending · no changes")}
-        </button>}
         {firstLock && <p className="cs-note">{firstLock.id === "epilogue" ? t("读完「第十三声」开启尾声。", "Finish The Thirteenth Chime for the coda.")
           : firstLock.step % 2 ? t("下一张便笺在休息时送达。", "Next note at a room break.") : t("下一张便笺在收卡后送达。", "Next note with a new room key.")}</p>}
         <Keepsakes choices={j.choices} english={english} />

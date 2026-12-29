@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import ChimeScreen from "@/chime/ChimeScreen";
 import { dispatch, CHIME_SAVE, openStay, readSession } from "@/chime/journal";
+import { makeBackup } from "@/chime/backup/backup";
 import { getLanguage, setLanguage } from "@/i18n/language";
 
 vi.mock("@/presentation/audio",()=>({playSfx:vi.fn(),playLeverDetentTone:vi.fn(),unlockAudio:vi.fn(),playMechanicalBed:vi.fn(()=>vi.fn())}));
@@ -15,7 +16,8 @@ beforeEach(()=>{
   local.set("midnight-lucky-hotel.reduce-flash","1");
   vi.stubGlobal("localStorage",{
     getItem:(key:string)=>local.get(key)??null,
-    setItem:(key:string,value:string)=>{local.set(key,value);}
+    setItem:(key:string,value:string)=>{local.set(key,value);},
+    removeItem:(key:string)=>{local.delete(key);}
   });
   vi.stubGlobal("scrollTo",vi.fn());
   setLanguage("en",false);
@@ -25,6 +27,59 @@ afterEach(()=>{
   cleanup();vi.useRealTimers();vi.unstubAllGlobals();vi.restoreAllMocks();
   setLanguage(lang,false);
 });
+it("never turns an unreadable existing stay into a writable new one; Retry reads the original ticket",()=>{
+  const original=dispatch(openStay(16,"security"),{type:"pull"});
+  local.set(CHIME_SAVE,"broken");
+  const writes=vi.spyOn(localStorage,"setItem");
+  render(<ChimeScreen seed={42} onHome={vi.fn()}/>);
+  expect(document.querySelector(".pull-button")).toBeNull();
+  expect(screen.queryByRole("button",{name:"Retry save"})).toBeNull();
+  expect(screen.getByRole("button",{name:"Export raw copy"})).toBeVisible();
+  click(/Retry loading/);
+  expect(local.get(CHIME_SAVE)).toBe("broken");
+  expect(document.querySelector(".pull-button")).toBeNull();
+  local.set(CHIME_SAVE,JSON.stringify(original.book));
+  click(/Retry loading/);
+  expect(screen.queryByRole("button",{name:"Retry loading"})).toBeNull();
+  expect(screen.getByRole("button",{name:/Bank & spin/})).toBeEnabled();
+  expect(readSession()).toEqual(original);
+  expect(writes.mock.calls.some(([key])=>key===CHIME_SAVE)).toBe(false);
+});
+it("can repair a damaged stay from the entry screen without a new spin or a reload",async()=>{
+  vi.useRealTimers();
+  const original=dispatch(openStay(16,"security"),{type:"pull"});
+  local.set(CHIME_SAVE,JSON.stringify(original.book));
+  const good=makeBackup();
+  local.set(CHIME_SAVE,"damaged");
+  render(<ChimeScreen seed={42} onHome={vi.fn()}/>);
+  fireEvent.change(screen.getByLabelText("Choose Chime backup"),
+    {target:{files:[{size:good.length,text:async()=>good}]}});
+  fireEvent.click(await screen.findByRole("checkbox",{name:"Stay & keys"}));
+  fireEvent.click(screen.getByText("Copy manually"));
+  const raw=screen.getByLabelText<HTMLTextAreaElement>("Local copy");
+  expect(JSON.parse(raw.value).records.stay).toBe("damaged");
+  fireEvent.focus(raw);
+  fireEvent.click(screen.getByRole("checkbox",{name:"I saved a separate copy"}));
+  expect(local.get(CHIME_SAVE)).toBe("damaged");
+  click(/Confirm restore · 1/);
+  expect(screen.queryByRole("button",{name:"Retry loading"})).toBeNull();
+  expect(screen.getByRole("button",{name:/Bank & spin/})).toBeEnabled();
+  expect(readSession()).toEqual(original);
+});
+it("keeps an opt-in temporary stay off disk even if storage later becomes available",()=>{
+  const read=vi.spyOn(localStorage,"getItem").mockImplementation(()=>{throw Error("blocked");});
+  render(<ChimeScreen seed={42} onHome={vi.fn()}/>);
+  expect(document.querySelector(".pull-button")).toBeNull();
+  read.mockRestore();
+  click(/Play a temporary stay/);
+  pull();tick();
+  expect(local.has(CHIME_SAVE)).toBe(false);
+  click(/Lobby/);
+  expect(screen.queryByRole("button",{name:"Retry save"})).toBeNull();
+  expect(JSON.parse(screen.getByLabelText<HTMLTextAreaElement>("Stay backup").value).stay)
+    .toMatchObject({seed:42,commands:[{type:"pull"}]});
+});
+
 it("saves the in-memory ticket separately from the other tab and guards every exit",()=>{
   const home=vi.fn();
   render(<ChimeScreen seed={42} onHome={home}/>);
@@ -44,6 +99,25 @@ it("saves the in-memory ticket separately from the other tab and guards every ex
   click(/Confirm discard/);
   expect(home).toHaveBeenCalledOnce();
   expect(readSession()).toEqual(other);
+});
+it("returns to the original pending ticket when Retry confirms an interrupted first save",()=>{
+  const home=vi.fn();
+  render(<ChimeScreen seed={42} onHome={home}/>);
+  const writes=vi.spyOn(localStorage,"setItem").mockImplementationOnce((key,value)=>{
+    local.set(key,value);
+    vi.spyOn(localStorage,"getItem").mockImplementationOnce(()=>{throw new Error("read interrupted")});
+  });
+  pull();tick();
+  const pending=readSession()!;
+  expect(pending.stay.phase).toBe("choose");
+  click(/Lobby/);click(/Retry save/);
+  expect(screen.queryByLabelText("Stay backup")).not.toBeInTheDocument();
+  expect(screen.queryByText(/Not saved/)).not.toBeInTheDocument();
+  expect(writes.mock.calls.filter(([key])=>key===CHIME_SAVE)).toHaveLength(1);
+  expect(readSession()).toEqual(pending);
+  expect(fireEvent(window,new Event("beforeunload",{cancelable:true}))).toBe(true);
+  click(/Lobby/);
+  expect(home).toHaveBeenCalledOnce();
 });
 it("does not auto-bank in the background or double count on return",()=>{
   const h=vi.spyOn(document,"hidden","get").mockReturnValue(false);

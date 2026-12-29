@@ -4,7 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { begin, preview, projectTicket, step, type Stay } from "@/chime/campaign";
 import { translateFor } from "@/chime/copy";
 import { MissionPlate } from "@/chime/feedback/MissionPlate";
-import { cityHint, cityView } from "@/chime/feedback/panorama";
+import { cityHint, cityView, postChoice, postOffer } from "@/chime/feedback/panorama";
+import {openStay} from "@/chime/journal";
+import {play,k,next,pay,pull} from "./royal-route";
 import { NightPost } from "@/chime/keepsakes/NightPost";
 import { Bill, BreakRoom } from "@/chime/Panels";
 import type { Action } from "@/chime/types";
@@ -21,6 +23,18 @@ function fullStay(){
   const garden=up(round(pass(round(begin(506)))));
   return up(round(pass(round(pass(round(garden))))));
 }
+
+it("shows both postmarks when even the high prize buys a Moon stamp",()=>{
+  const city=play(openStay(33,"kitchen"),0,k,k,{type:"install",part:"infection"},k,k,k,pay,next,
+    0,k,k,{type:"install",part:"twins"},2,k,k,{type:"install",part:"curtain"},k,0,k,pay,next,
+    k,k,0,{type:"install",part:"pastry"},k,k,pull);
+  const offer=postChoice(city.stay)!;
+  expect(postOffer(offer,t)).toEqual([
+    {action:0,label:"左 141",result:"月夜戳"},
+    {action:2,label:"右 78",result:"破晓戳"}
+  ]);
+  expect(postOffer(offer,translateFor(true)).map(x=>x.result)).toEqual(["Moon stamp","Dawn stamp"]);
+});
 
 it("compares cash and windows on the same stops without banking either option",()=>{
   const s=draw(bank(bank(begin(15,"kitchen",2))));
@@ -73,6 +87,8 @@ it("lets the guest trace a third-slip loss back to the first slip before fitting
   const s=round(begin(2,"kitchen",2)), send=vi.fn();
   const {container}=render(<BreakRoom s={s} send={send} t={t}/>);
   fireEvent.click(screen.getByRole("button",{name:/黄铜漆/}));
+  expect(screen.getByRole("button",{name:/^点漆/})).toHaveAttribute("aria-pressed","true");
+  fireEvent.click(screen.getByRole("button",{name:/^厚涂/}));
   expect(container.querySelector(".cp-gross")).toHaveTextContent("114 → 36");
   expect(container.querySelector(".cp-sum")).toHaveTextContent("2 → 1 · 不够两窗");
   expect(container.querySelector(".cp-receipt")).toHaveTextContent("此前 #1 触发黄铜漆");

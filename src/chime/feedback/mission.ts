@@ -1,5 +1,11 @@
-import { allowance, deficit, met, missingChance, roomAt, twinSheet, type Stay } from "../campaign";
+import { allowance, deficit, met, missingChance, preview as heldPreview, ROOMS, roomAt, twinSheet, type Stay } from "../campaign";
 import type { T } from "../copy";
+
+export type PressingTier = "plain" | "silver" | "gold";
+export function pressingTier(score:number):PressingTier|undefined {
+  if(!Number.isFinite(score)||score<ROOMS[4].bet)return;
+  return score>=180?"gold":score>=120?"silver":"plain";
+}
 
 // A recording is not its own reply. Freeze the first later match; neither
 // a bigger prize nor the ticket eventually printed on the key replaces it.
@@ -29,7 +35,10 @@ function recordingHint(s:Stay,next:Stay,t:T) {
     if(preview.ordinal===deadline)return score>=target
       ?t("收下后录音，末盘再追","Bank, record, then match")
       :t("最后录音机会 · 差 ","Last chance to record · short ")+(target-score);
-    return score>=target?t("收下可录 · 再赢 ≥","Bank to record · match ≥")+score:null;
+    const tier=pressingTier(score);
+    if(!tier)return null;
+    return (tier==="gold"?t("可录金版","Gold take"):tier==="silver"?t("可录银版","Silver take"):t("可录黑胶","Vinyl take"))+
+      t(" · 再赢 ≥"," · Match ≥")+score;
   }
   if(score>=target){
     if(next.phase==="bill"){
@@ -69,6 +78,10 @@ export function twinHint(s:Stay,next:Stay,t:T):string|null {
   }
   if(missingChance(next)==="notch")return t("用齿没得分，之后没齿补星","No prize · last notch lost");
   if(missingChance(next)==="tickets")return t("还需两颗星，收下后只剩一张","Need both · one ticket left after");
+  if(used&&s.pending&&ticket.payout>0&&before.count===1&&heldPreview(s,"keep").payout===ticket.payout){
+    return before.natural?t("同分 · 这手补用齿星","Same score · Gain notch star"):
+      t("同分 · 复原可补自然星","Same score · Cancel for natural star");
+  }
   if(after.count===2)return t("收下，双星就齐了","Bank to light both stars");
   if(after.count>before.count)return used?t("得用齿星 · 再原盘赢","Notch star · next win untouched"):
     t("得自然星 · 再用齿赢","Natural star · next win with notch");

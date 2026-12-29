@@ -12,8 +12,8 @@ const devices:Record<Core|Part,[string,string,string,string]>={
   chapel:["小教堂","Chapel","空盘蓄一格。留着齿中斜线或结束回合，再蓄一格。满两格见 7，用齿敲钟拿 4.5 倍券面。","Miss to charge. Save a notch on a diagonal or the last spin to gain a charge. At two, spend a notch with a 7 for 4.5×."],
   infection:["柠檬菌","Lemon zest","不拨齿，三颗柠檬自然连线，邻格永久变柠檬（每房一次）。其余柠檬奖只传染当转，每回合一次。","Three real lemons without a nudge permanently spread once per room. Other lemon wins spread for one spin once per round."],
   twins:["双生枝","Twin stem","厨房里，每回合第一次不拨齿中樱桃，多攒一格。","First unnudged cherry win each round adds one extra kitchen mark."],
-  rivet:["松动铆钉","Loose rivet","保安拨齿后没连线，下转同列一颗空白多给一份料，变成裂纹。","With Security, nudge without a line. Next spin, a blank on that reel cracks for one extra scrap."],
-  lacquer:["黄铜漆","Brass paint","每回合第一条水果线的中心水果，下转起变成铃铛。","Once per round, the center fruit on a winning line becomes a bell from the next spin."],
+  rivet:["黄铜铆钉","Brass rivet","松钉：保安拨齿后没中基础线，下盘同列一颗空白多给一份料，先于修表匠变裂纹。","Loose: With Security, nudge without a base win. Next spin a blank there cracks for extra scrap before Watchmaker can patch it."],
+  lacquer:["黄铜漆","Brass paint","每回合一次，水果线中间的水果从下盘起永久变铃。拆下不复原。","Once per round, paint the center fruit on a line into a bell from the next spin. Removing the part won’t undo it."],
   sugar:["糖渍齿轮","Sugared cog","保安每回收一次攒一格糖，满三格额外拿 2 倍券面。","Each Security salvage adds one sugar mark. Three pay an extra 2×."],
   watchmaker:["修表匠","Watchmaker","回收时把一处空白补成铃铛，再找一次中奖线。","Salvage patches a blank with a bell, then checks lines again."],
   hymn:["礼拜铃","Chapel bell","中铃铛后，下一转第一个 7 暂时变成百搭。","A bell win turns the first 7 next spin into a Wild."],
@@ -29,7 +29,12 @@ export function title(t:T,id:Source){
   if(id==="lamp")return t("斜枝灯","Vine");
   return t(devices[id][0],devices[id][1]);
 }
-export function rule(t:T,id:Part|Core,rules:Rules=10){
+export function rule(t:T,id:Part|Core,rules:Rules=10,paint:Machine["paint"]="coat",rivetMode:Machine["rivetMode"]="loose"){
+  if(rules===10&&id==="rivet"&&rivetMode==="pin")return t(
+    "回钉：保安拨走的顶格能补出新线，就钉到剩下的第一处合适空白。只管这盘，不留松钉。",
+    "Re-pin: Security pins the outgoing top symbol to the first free blank that makes a line. One spin; no loose mark.");
+  if(id==="lacquer"&&paint==="dab")return t("拨进来的水果能补出新铃线时，点成一颗铃。仅本盘，不改轮带。",
+    "Nudged fruit turns into a bell only if it completes a new bell line.");
   if(rules===9){
     if(id==="chapel")return t("没连线，或留着齿收下回合末盘，各蓄一格。满两格见 7，用齿敲钟拿 4.5 倍券面。","No line or a saved notch at round end each add one charge. At two, spend a notch with a 7 for 4.5×.");
     if(id==="twins")return t("厨房每回合第一次中樱桃，多攒一格。拨齿也算。","First cherry win each round adds a Kitchen mark, even after a nudge.");

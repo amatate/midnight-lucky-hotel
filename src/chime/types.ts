@@ -24,12 +24,19 @@ export interface Machine {
   hymn: boolean;
   pastry: boolean;
   rivet: ReelIndex | null;
+  /** Absent means Loose. A pending loose mark belongs to the ticket, not this selector. */
+  rivetMode?: "pin" | "loose";
   /** One lemon can take permanent root in each room. */
   rooted?: boolean;
   meal: "fruit" | "other";
+  /** Absent on prior stays. A dab changes only the newly nudged fruit, never the strip. */
+  paint?: "dab" | "coat";
   // Per-round triggers; reset at the end of each three-ticket round.
   used: readonly (Part | "repair")[];
 }
+
+export const isRivetMode=(value:unknown):value is NonNullable<Machine["rivetMode"]> =>
+  value==="pin" || value==="loose";
 
 export function newMachine(core:Core, reels:ReelSet): Machine {
   return {core, reels, parts:[], fruit:1, scrap:0, omen:0, silver:0, sugar:0,

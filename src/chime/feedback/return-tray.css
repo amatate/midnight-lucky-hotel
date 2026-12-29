@@ -1,0 +1,22 @@
+.c-page .cr-return,.cr-tray .cr-option {
+  display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:3px 7px;
+  background:linear-gradient(120deg,#3a2419,#251910);border:1px solid #bc965b;border-radius:6px;
+  color:#ffe8bf;padding:4px 8px;text-align:left;font:15px/1.26 var(--type);
+}
+.cr-return b,.cr-tray .cr-option span {color:#ffdc90;font-weight:400;}
+.cr-return .installed-part-art,.cr-option .installed-part-art {width:36px;height:36px;position:relative;display:block;}
+.cr-tray {display:grid;gap:10px;padding-top:8px;color:#f1e6cf;font:15px/1.43 system-ui,sans-serif;}
+.cr-tray p {margin:0;}
+.cr-tray button {min-height:44px;font:16px/1.2 var(--type);background:#132c27;color:#ffebc1;border:1px solid #ac8e56;border-radius:7px;}
+.cr-tray small {font:14px/1.35 system-ui,sans-serif;color:#e2d7c0;}
+.cr-tray .cr-option {padding:7px 8px;background:#0e1e19;}
+.cr-option .installed-part-art {grid-row:1/3;}
+.cr-tray .cr-replay {color:#ffdf9d;}
+.cr-option small {grid-column:2/-1;}
+.cr-tray .cr-option b {font:17px/1.2 var(--type);}
+.cr-tray .cr-option[aria-pressed=true] {background:#26473e;border-color:#ffde92;}
+.cr-tray .cr-option[aria-pressed=true] b::before {content:"✓ ";}
+@media(max-height:630px){
+  .cr-tray {font-size:14px;gap:7px;}
+  .cr-tray small {font-size:13px;}
+}

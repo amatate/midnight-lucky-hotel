@@ -5,6 +5,7 @@ import { meter, title, translateFor } from "../copy";
 import type { Core, Action } from "../types";
 import { score } from "../score";
 import { ChimeDrums } from "../ChimeDrums";
+import { flightOf } from "../feedback/PinFlight";
 import { GardenLights } from "../feedback/GardenLights";
 import { arrow, lights } from "../feedback/garden";
 import { reviewTicket } from "../feedback/garden-review";
@@ -70,7 +71,7 @@ export function Reprise({s,ticket,english,reduce,onClose,onTry}:{
       </button>
     </div>}
     <div className="wl-board">
-      <ChimeDrums lightweight vine={lamp} grid={result.grid} strips={machine.reels} spinning={false} reducedMotion={reduce}
+      <ChimeDrums flight={flightOf({...result,action})} lightweight vine={lamp} grid={result.grid} strips={machine.reels} spinning={false} reducedMotion={reduce}
         english={english} highlighted={result.lines} preview={typeof action==="number"?action:null}
         marked={result.effects.filter(e=>e.source!=="base"&&e.source!=="lamp"&&e.source!=="recheck").flatMap(e=>e.cells??[])}
         spinId={ticket.ordinal} onColumn={ticket.gear?tryMove:undefined} onSwipe={ticket.gear?tryMove:undefined}/>
@@ -87,7 +88,7 @@ export function Reprise({s,ticket,english,reduce,onClose,onTry}:{
     </div>
     <div className="cc-note" role="status">
       <b>{lamp?comment():note.heading}</b>
-      <span>{receiptLine(result.effects,t)}</span>
+      <span>{receiptLine(result.effects,t,machine.paint,result.grid)}</span>
     </div>
     <div className="wl-controls">
       <button type="button" onClick={onClose}>{t("返回","Back")}</button>

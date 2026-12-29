@@ -18,8 +18,17 @@ export function ConciergeDesk({ book, onTasks, onMeet, hasRun, state, greeting, 
       : hasRun ? t("客人回来啦！房间还留着。今晚想继续改造，还是来听我讲讲楼上的好房间？我保证只介绍，不乱收钱。", "Welcome back, dear guest! Your room is waiting. More tinkering, or a little talk about the finer rooms upstairs? An introduction is free, I promise.")
       : book.played.length > 0 ? t("客人，又见面啦。换台机器，还是试试酒店旅程？房卡经过我手时，可都是擦亮了的。", "Back again, dear guest! Another cabinet, or a hotel adventure? Every keycard that passes through my hands gets a polish.")
       : t("客人，欢迎！我是前台澪，房卡和账本都归我管。带着 ¥100 从标准房开始，完成任务、交好房费就能领房卡。皇家套房的水晶灯可漂亮了——咳，先看今晚的任务。", "Welcome, dear guest! I am Mio; keycards and accounts are my department. Start with ¥100 in the Standard Room, complete the task and pay the fee for its card. The Royal Suite has lovely chandeliers—ahem. Tonight's task first."),
-    ...MIO_CHAT.map(line => line.text[english ? 1 : 0])
+    ...MIO_CHAT.map((line, index) => separateStay && index === 0 ? t(
+      "客人，在《第十三声》和搭档一起改机台，攒分交房费。原版入住从 ¥100 起步。经典机台的筹码，我另记一本账。",
+      "In The Thirteenth Chime, tune your machine with a partner and pay rent in points. Original stay starts with ¥100. I keep Classic credits separate."
+    ) : line.text[english ? 1 : 0])
   ];
+  const actions = <div className="concierge-dialogue-actions">
+    {(ready > 0 || !separateStay) && <button type="button" onClick={onTasks}>
+      {ready ? t("领取纪念章", "Collect keepsakes") : t("今晚做什么？", "What can I do tonight?")} <span aria-hidden="true">↗</span>
+    </button>}
+    <button type="button" onClick={() => { onMeet(); setTopic((topic + 1) % lines.length); }}>{t("和澪聊聊", "Talk to Mio")} <span aria-hidden="true">…</span></button>
+  </div>;
   const expression: MioExpression = topic === 0 && greeting ? "welcome" : topic === 0 && state?.stay ? mioBrief(state, english).expression : topic > 0 ? MIO_CHAT[topic - 1]!.expression : ready ? "delighted" : "welcome";
   return <section className="concierge-scene" aria-label={t("与前台澪交谈", "Talk to Mio at reception")}>
     <div className="concierge-stage">
@@ -28,11 +37,13 @@ export function ConciergeDesk({ book, onTasks, onMeet, hasRun, state, greeting, 
       <span className="concierge-counter" aria-hidden="true" />
     </div>
     <div className="concierge-dialogue">
-      <div className="concierge-speaker"><span>{t("澪", "Mio")}</span><small>{t("夜班前台", "RECEPTION")}</small><span aria-hidden="true">☾</span></div>
+      <div className="concierge-speaker">
+        <span>{t("澪", "Mio")}</span>
+        {(!separateStay || !ready) && <small>{t("夜班前台", "RECEPTION")}</small>}
+        {separateStay ? actions : <span aria-hidden="true">☾</span>}
+      </div>
       <p aria-live="polite">{topic===0&&greeting?greeting:lines[topic]}</p>
-      <div className="concierge-dialogue-actions"><button type="button" onClick={onTasks}>{ready ? t("领取纪念章", "Collect keepsakes")
-        : separateStay ? t("原版手册", "Original guide") : t("今晚做什么？", "What can I do tonight?")} <span aria-hidden="true">↗</span></button>
-        <button type="button" onClick={() => { onMeet(); setTopic((topic + 1) % lines.length); }}>{t("和澪聊聊", "Talk to Mio")} <span aria-hidden="true">…</span></button></div>
+      {!separateStay && actions}
     </div>
   </section>;
 }

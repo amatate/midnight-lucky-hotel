@@ -24,8 +24,6 @@
 .carbon[data-won=true] .cb-verdict{background:#173832;border-left-color:#99d7ae}
 .carbon[data-won=true] .cb-verdict strong{color:#caffcb}
 .cb-detail{font-size:14px;color:#f4e3c7}
-.carbon-check{display:grid;gap:10px;padding:12px 4px}
-.carbon-check button{min-height:44px;touch-action:manipulation;color:#fff1bd;border:1px solid #a18c58;border-radius:5px;background:#132c28}
 .chime-content .carbon .wl-controls>button:only-child{grid-column:1/-1}
 .chime-content .carbon .cex-voice b{display:inline;margin-right:8px}
 @media(max-height:750px),(max-width:360px){

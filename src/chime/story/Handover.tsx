@@ -1,8 +1,9 @@
 /** @jsxImportSource react */
 import type { ReactNode } from "react";
 import { MioPortrait } from "@/meta/MioPortrait";
-import type { KeyCard, Stay } from "../campaign";
+import { allowance,roomAt,step,type KeyCard,type Stay } from "../campaign";
 import type { T } from "../copy";
+import { RoyalNotchReceipt } from "../feedback/FeePlan";
 import { greeting } from "./Host";
 
 // On the paid screen, the guest may audition a previous print. The key
@@ -22,7 +23,10 @@ export function keyLine({spin,topup}:KeyCard,top:number,t:T) {
 
 export function Handover({s,t,children}:{s:Stay;t:T;children:ReactNode}){
   const card=s.cards.at(-1)!;
-  const bag=<small>{t("旅费余额","Travel bag")} {s.bag}</small>;
+  const royal=s.room===5?step(s,{type:"next"}):null;
+  const bag=<><RoyalNotchReceipt s={s} t={t}/><small>{t("旅费余额","Travel bag")} {s.bag}
+    {royal&&<><br/>{t("皇家房费 ","Royal fee ")}{roomAt(royal).fee}{t(" · 最多补 "," · Top-up limit ")}{allowance(royal)}</>}
+  </small></>;
   if(greeting(s,t).actor==="mio")return <>{bag}{children}</>;
   const top=Math.max(...s.spins.map(x=>x.payout));
   return <div className="c-handover">

@@ -1,0 +1,353 @@
+/* Lower console only. The room owns the upper case; the installed movement
+   owns the enamel, castings and lenses below the drums. */
+.chime .c-cabinet {
+  --cw-rim:#e8b875;
+  --cw-burnish:#985226;
+  --cw-key:#81442c;
+  --cw-enamel:#411e15;
+  --cw-lens:#ffb449;
+  --cw-radius:12px;
+  --cw-cut:50%;
+  --cw-grain:repeating-linear-gradient(110deg,#ffdd9c09 0 1px,transparent 1px 4px);
+  --cw-casting:linear-gradient(116deg,var(--cw-burnish),#fff1cd 12%,var(--cw-rim) 18%,#402a19 46%,var(--cw-rim) 70%,#fff2d8 74%,var(--cw-burnish));
+  --cw-rivet:radial-gradient(circle,#fef0c4 0.5px,var(--cw-burnish) 1px,#18140f 2px,transparent 3px);
+}
+.chime[data-core=security] .c-cabinet {
+  --cw-rim:#d6a685;
+  --cw-burnish:#774430;
+  --cw-key:#674338;
+  --cw-enamel:#1f2022;
+  --cw-lens:#ff9063;
+  --cw-radius:4px;
+  --cw-cut:12%;
+  --cw-grain:repeating-linear-gradient(135deg,#06080142 0 4px,transparent 4px 9px);
+}
+.chime[data-core=repair] .c-cabinet {
+  --cw-rim:#bce0d9;
+  --cw-burnish:#547777;
+  --cw-key:#16606a;
+  --cw-enamel:#0c2830;
+  --cw-lens:#81f6f8;
+  --cw-radius:6px 13px;
+  --cw-cut:7% 46%;
+  --cw-grain:repeating-linear-gradient(#b6f2ff11 0 1px,transparent 1px 7px),
+    repeating-linear-gradient(90deg,#b6f2ff11 0 1px,transparent 1px 7px);
+}
+.chime[data-core=chapel] .c-cabinet {
+  --cw-rim:#e0c5e2;
+  --cw-burnish:#76516d;
+  --cw-key:#61427b;
+  --cw-enamel:#271933;
+  --cw-lens:#d3acff;
+  --cw-radius:18px 18px 5px 5px;
+  --cw-cut:52% 52% 10% 10%;
+  --cw-grain:repeating-conic-gradient(from 0deg at 50% 100%,#ffe9bc12 0deg 4deg,transparent 4deg 14deg);
+}
+
+/* Each part sits inside a numbered socket. Use the existing isolated atlas
+   illustrations; no new network requests on a swap or on first payout. */
+.chime .c-cabinet .c-devices.clockwork {
+  background:var(--cw-casting);
+  border-color:var(--cw-rim);
+  box-shadow:0 0 0 1px #120f09,0 3px 4px #020708a8,inset 0 0 0 1px #161309b0;
+  border-radius:var(--cw-radius);
+}
+.chime .c-cabinet .clockwork :is(.c-core,.c-set,.c-device) {
+  border-radius:inherit;
+  border:1px solid #0a0d0c;
+  color:#fff0d1;
+  text-shadow:0 1px 2px #000;
+  background:
+    radial-gradient(ellipse at 25% 0%,var(--cw-key),transparent 70%),
+    var(--cw-grain),linear-gradient(var(--cw-enamel),#0e1212);
+  box-shadow:inset 0 1px 0 #ffeac15e,inset 0 -2px 0 #0008,inset 0 0 6px #000b;
+}
+.chime .c-cabinet .clockwork .c-set {
+  background:var(--cw-rivet) left 5px center / 6px 6px no-repeat,
+    var(--cw-rivet) right 5px center / 6px 6px no-repeat,
+    linear-gradient(112deg,transparent 20%,#ffefcc10 33%,transparent 55%),
+    linear-gradient(#ffffff18,transparent 42%,#0003 45%,#0001),
+    linear-gradient(var(--cw-key),var(--cw-enamel) 85%);
+  padding-inline:10px;
+  box-shadow:inset 0 1px #fff4d77a,inset 0 -3px #0007,inset 0 0 0 1px #ffefc33b;
+}
+.chime .c-cabinet .clockwork .c-device {
+  border-radius:5px;
+  container-type:inline-size;
+  background:radial-gradient(ellipse 64% 58% at 50% 36%,var(--cw-key),transparent 80%),
+    var(--cw-grain),linear-gradient(#191918,var(--cw-enamel));
+}
+.chime .c-cabinet .clockwork .c-device::before {
+  content:attr(data-port);
+  position:absolute;
+  top:2px;
+  left:3px;
+  font:11px/1 var(--num);
+  color:var(--cw-rim);
+}
+.chime .c-cabinet .clockwork .c-device small {
+  width:calc(100% + 4px);
+  margin-bottom:-1px;
+  background:#070d0dda;
+  border-top:1px solid #ffedc52e;
+  font:clamp(11px,17cqi,14px)/1.22 var(--num);
+}
+.chime .c-cabinet .clockwork .c-device i {
+  border-radius:2px;
+  top:0;
+  border-color:var(--cw-rim);
+  text-shadow:none;
+}
+.chime .c-cabinet .clockwork .cw-mount::before {
+  content:"";
+  position:absolute;
+  width:min(100cqw,100cqh);
+  aspect-ratio:1;
+  background:
+    radial-gradient(closest-side,var(--cw-key) 16%,#0001 70%,#0e110fc9 92%,transparent 94%),
+    repeating-conic-gradient(#ffe49944 0deg 2deg,transparent 2deg 12deg),var(--cw-enamel);
+  border-radius:var(--cw-cut);
+  box-shadow:inset 0 0 0 1px var(--cw-rim),inset 0 0 0 3px #110c08a3,0 2px 2px #0009;
+  opacity:.77;
+}
+.chime .c-cabinet .clockwork .cw-asset {position:relative}
+.chime .c-cabinet .clockwork .cw-gauge {
+  width:clamp(59px,52%,88px);
+  flex-shrink:0;
+  gap:clamp(2px,.5dvh,5px);
+}
+.chime .c-cabinet .clockwork .cw-gauge small {
+  font-variant-numeric:tabular-nums;
+  color:#ffebc2;
+}
+.chime .c-cabinet .clockwork .cw-gauge b {color:#fff4ce}
+.chime .c-cabinet .clockwork [data-pay] .cw-gauge small {color:var(--cw-lens)}
+/* Four 44px touch targets plus four seams, even on a 320px handset. */
+@media (max-width:359px) {
+  .chime .c-cabinet .c-devices.clockwork[data-fitted="4"] {
+    --mount:min(38%,calc(100% - 180px));
+    gap:1px;
+    padding:1px;
+  }
+  .chime .c-cabinet .clockwork[data-fitted="4"] .c-core {
+    padding-inline:1px;
+    gap:2px;
+  }
+  .chime .c-cabinet .clockwork[data-fitted="4"] .cw-gauge {width:56px}
+  .chime .c-cabinet .clockwork .c-set small {font:12px/1.15 var(--num)}
+}
+.chime .c-cabinet .clockwork button[data-lit] {
+  border-color:var(--cw-lens);
+  box-shadow:inset 0 0 9px var(--filament-ink),inset 0 1px #ffffff70,0 0 3px #fff8;
+}
+.chime .c-cabinet .clockwork[data-forecast] button[data-lit] {
+  border-style:dashed;
+  box-shadow:inset 0 0 7px var(--filament-ink);
+}
+.chime .c-cabinet .clockwork button:not(:disabled):active {
+  box-shadow:inset 0 3px 5px #030304c7,inset 0 0 0 1px var(--cw-rim);
+}
+.chime .c-cabinet .clockwork .c-device:active:not(:disabled) .installed-part-art {
+  transform:translateY(1px);
+}
+
+/* Glass reservoirs. The diagonal mesh means a projected gain, a single
+   unlit slit means a projected cost. No false income on a spent lamp. */
+.chime .c-cabinet .clockwork .cw-lights {
+  gap:3px;
+  background:#090e0f;
+  border-radius:var(--cw-radius);
+  box-shadow:0 1px 0 #f8dfb47a,0 -1px 1px #040707;
+}
+.chime .c-cabinet .clockwork .cw-lights i {
+  height:clamp(7px,1.05dvh,10px);
+  border-radius:var(--cw-radius);
+  border-color:#151616;
+  background:linear-gradient(#3f4241,#292922 40%,#181919 55%,#41433d);
+  box-shadow:inset 0 1px 2px #0009;
+}
+.chime .c-cabinet .clockwork .cw-lights [data-light=on] {
+  border-color:var(--cw-lens);
+  background:linear-gradient(#fffdea,var(--cw-lens) 42%,var(--filament-ink) 90%);
+  box-shadow:inset 0 1px #fff9,0 0 5px var(--cw-lens);
+}
+.chime .c-cabinet .clockwork .cw-lights [data-light=incoming] {
+  background:repeating-linear-gradient(130deg,var(--cw-lens) 0 2px,var(--filament-ink) 2px 4px);
+  border-color:var(--cw-lens);
+}
+.chime .c-cabinet .clockwork .cw-lights [data-light=spent] {
+  background:linear-gradient(transparent 38%,var(--cw-lens) 38% 60%,transparent 60%),#100e0d;
+  border-color:var(--filament-ink);
+}
+.chime .c-cabinet .c-keys button {
+  min-width:0;
+  background:linear-gradient(#fff3cf33,transparent 46%,#0002 48%,#0000 80%),
+    linear-gradient(var(--cw-key),var(--cw-enamel)) padding-box,
+    var(--cw-casting) border-box;
+  border:1px solid transparent;
+  border-radius:var(--cw-radius);
+  box-shadow:inset 0 2px 0 #fff4, inset 0 -3px #0007,0 2px 0 #070b0c,0 3px 3px #0009;
+  color:#fff0c9;
+  text-shadow:0 1px 2px #070708;
+  font-size:clamp(14px,4.1vw,17px);
+  white-space:nowrap;
+}
+.chime .c-cabinet .c-keys button img {width:min(38%,32px);object-fit:contain}
+.chime .c-cabinet .c-keys button:disabled {
+  background:var(--cw-grain),linear-gradient(#252927,#121918);
+  border-color:#806e51;
+  color:#dac598;
+  box-shadow:inset 0 2px 1px #0008,0 1px #fff0c74d;
+}
+.chime .c-cabinet .c-keys button[data-bell] {
+  border-color:#a3f6fc;
+  box-shadow:inset 0 0 10px #63d5e27a,0 2px #0a0f0d;
+}
+.chime .c-cabinet .c-keys button[aria-pressed=true],
+.chime .c-cabinet .c-keys button:not(:disabled):active {
+  border-color:var(--cw-lens);
+  color:#fff3cf;
+  background:radial-gradient(ellipse at bottom,var(--cw-key),#100e0d);
+  box-shadow:inset 0 3px 4px #080c0dc9,inset 0 -3px var(--cw-lens),0 1px #ffedce59;
+  transform:translateY(2px);
+}
+.chime .c-cabinet .c-keys.cr-tape > span:not([data-empty]) {
+  border-color:var(--cw-rim);
+  box-shadow:inset 0 3px 4px #000b,inset 0 -1px #fff0b344;
+}
+.chime .c-cabinet .c-keys.cr-tape > span[data-stored] {
+  background:linear-gradient(var(--cw-key),var(--cw-enamel) 50%,#0c1312);
+  color:var(--cw-lens);
+}
+
+/* PullLever moves exactly 120px. Keep the lower end pinned in its socket
+   while the ball descends, also on the shortest supported display. */
+.chime .c-cabinet .lever-track {
+  border-color:var(--cw-rim);
+  background:linear-gradient(90deg,#1d180f,var(--cw-rim) 5%,var(--cw-burnish) 9%,#101516 17%,#070c0c 50%,#1b201f 83%,var(--cw-burnish) 91%,var(--cw-rim) 95%,#221f1b);
+  box-shadow:inset 0 2px 3px #ffedc06b,inset 0 -3px 3px #030301dc,0 2px 4px #000c;
+}
+.chime .c-cabinet .lever-slot {
+  background:#060908;
+  border-color:#7f6d4f;
+  box-shadow:0 1px #fff3c657,inset 0 4px 4px #000c;
+}
+.chime .c-cabinet .lever-shaft {
+  height:calc(100% - 68px - var(--pull-progress) * 120px);
+  border:0;
+  width:8px;
+  left:calc(50% - 4px);
+  background:linear-gradient(90deg,#624c37,var(--cw-rim) 25%,#fff5d2 47%,var(--cw-burnish) 83%,#fff0cc);
+}
+.chime .c-cabinet .lever-knob {
+  background:
+    radial-gradient(ellipse at 32% 22%,#fff7e6 1%,#fff7e69c 6%,transparent 15%),
+    radial-gradient(circle at 38% 30%,#ed7973,#aa2330 36%,#5d0a1c 64%,#360912 71%,#e95e48 96%);
+  box-shadow:inset 0 1px 2px #ffe4c680,inset -2px -3px 5px #280b19,0 0 0 1px #40201b,0 6px 6px #040402d9;
+}
+.chime .c-cabinet .lever-detent {
+  /* 30px ball centre + .72 × 120px to its mechanical click. */
+  top:116px;
+  background:linear-gradient(90deg,var(--cw-rim) 20%,transparent 20% 80%,var(--cw-rim) 80%);
+  opacity:.88;
+}
+.chime .c-cabinet .lever-track small {
+  bottom:9px;
+  color:#fff0c9;
+  text-shadow:0 1px 1px #080701;
+}
+.chime .c-cabinet .lever-track:is([data-lever-state=dragging],[data-lever-state=impact]) {
+  border-color:var(--cw-lens);
+  box-shadow:inset 0 0 8px var(--cw-lens),0 2px 2px #090705;
+}
+.chime .c-cabinet .lever-track[data-lever-state=dragging] .lever-slot {
+  background:linear-gradient(var(--cw-lens),var(--cw-key) 45%,#090b0b) no-repeat #060908;
+  background-size:100% calc(15px + var(--pull-progress) * 120px);
+}
+.chime .c-cabinet .pull-control .pull-button {
+  border:2px solid transparent;
+  border-radius:var(--cw-radius);
+  background:
+    linear-gradient(#fff4d184,transparent 24%,transparent 48%,#ac7a371e 50%,#fff6d72e 90%) padding-box,
+    linear-gradient(110deg,#d1ae67,#fff0bf 18%,#f3d799 40%,#ffe7af 68%,#cea965) padding-box,
+    var(--cw-casting) border-box;
+  box-shadow:inset 0 1px 0 #fff9e9,inset 0 -3px 0 #aa7c3c88,0 3px 0 var(--cw-burnish),0 5px 0 #0b0a06,0 7px 4px #000b;
+  text-shadow:0 1px 0 #fff5d680;
+}
+.chime .c-cabinet .pull-control .pull-button::before,
+.chime .c-cabinet .pull-control .pull-button::after {
+  /* One stamped wing on each side of the ivory key. */
+  width:clamp(25px,9vw,42px);
+  height:20px;
+  inset:calc(50% - 10px) auto auto 4%;
+  background:linear-gradient(var(--cw-burnish),var(--cw-enamel) 50%,var(--cw-burnish));
+  clip-path:polygon(0 46%,23% 46%,23% 27%,45% 27%,45% 5%,57% 5%,57% 27%,80% 27%,80% 44%,100% 44%,100% 56%,80% 56%,80% 73%,57% 73%,57% 95%,45% 95%,45% 73%,23% 73%,23% 54%,0 54%);
+  border:0;
+}
+.chime .c-cabinet .pull-control .pull-button::after {
+  left:auto;
+  right:4%;
+  transform:scaleX(-1);
+}
+.chime .c-cabinet .pull-control .pull-button small {font:clamp(12px,3.3vw,14px)/1.1 var(--num);color:#333827}
+.chime .c-cabinet[data-short-bill] .pull-control .pull-button {
+  background:linear-gradient(#fff4d184,transparent 34%,#9a512627) padding-box,
+    linear-gradient(110deg,#c77856,#ffd6b5 20%,#edb18b 45%,#ffcea2 70%,#cf7959) padding-box,
+    var(--cw-casting) border-box;
+}
+.chime .c-cabinet[data-short-bill] .pull-control .pull-button small {color:#561c11;font-weight:700}
+.chime .c-cabinet .pull-control .pull-button:active:not(:disabled),
+.chime .c-cabinet .pull-control[data-lever-state=impact] .pull-button {
+  transform:translateY(3px);
+  box-shadow:inset 0 3px 5px #69451f55,0 1px 0 #6a4726,0 2px 0 #050808;
+}
+.chime .c-cabinet :is(.clockwork button,.c-keys button,.pull-button):focus-visible {
+  outline:2px solid #fff6cf;
+  outline-offset:1px;
+  z-index:2;
+}
+
+@media (hover:hover) {
+  .chime .c-cabinet .c-keys button:not(:disabled):hover,
+  .chime .c-cabinet .clockwork button:not(:disabled):hover {border-color:var(--cw-rim)}
+  .chime .c-cabinet .pull-control .pull-button:hover:not(:disabled) {border-color:#fff1c3}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .chime:not([data-reduce],[data-light]) .c-cabinet .cw-lights [data-switch=fill] {
+    animation:cw-fill 320ms ease-out;
+  }
+  .chime:not([data-reduce],[data-light]) .c-cabinet .cw-lights [data-switch=drain] {
+    animation:cw-drain 260ms ease-out;
+  }
+  .chime:not([data-reduce],[data-light]) .c-cabinet .clockwork[data-banking] [data-pay] .cw-mount::before {
+    animation:cw-halo 410ms ease-out;
+  }
+  .chime:not([data-reduce],[data-light]) .c-cabinet .c-keys button[aria-pressed=true] img {
+    animation:cw-notch 180ms ease-out;
+  }
+}
+@keyframes cw-fill {
+  0% {opacity:.35}
+  42% {box-shadow:0 0 8px var(--cw-lens);background:#fff7d6}
+}
+@keyframes cw-drain {
+  from {background:var(--cw-lens);box-shadow:0 0 6px var(--cw-lens)}
+  65% {opacity:.42}
+}
+@keyframes cw-halo {
+  35% {opacity:1;box-shadow:inset 0 0 10px var(--cw-lens),0 0 8px var(--cw-lens)}
+}
+@keyframes cw-notch {
+  from {transform:translateY(3px)}
+  55% {transform:translateY(-2px)}
+}
+.chime .c-cabinet .pull-control.reduce-motion .lever-shaft {
+  height:calc(100% - 68px);
+}
+.chime[data-reduce] .c-cabinet :is(.c-keys button,.clockwork .installed-part-art,.pull-button) {transform:none!important}
+@media (prefers-reduced-motion:reduce) {
+  .chime .c-cabinet :is(.c-keys button,.clockwork .installed-part-art,.pull-button) {
+    transform:none!important;
+    transition:none;
+  }
+}

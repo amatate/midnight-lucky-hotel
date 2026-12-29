@@ -1,5 +1,6 @@
 import { hasShape } from "@/persistence/codec-shared";
 import { restore, type Book } from "@/chime/journal";
+import { describeStay, summarizeStay } from "@/chime/backup/stay-summary";
 import { parseChimeJournal } from "@/chime/story/journal";
 import { parseShelf } from "@/chime/lab/recipes";
 import { PREFIX, SUFFIXES } from "./keys";
@@ -118,10 +119,7 @@ function summary(id:Group, data:Data, english:boolean):string {
   if(!key)return english?"None":"无";
   const value=data.get(key)!;
   switch(id) {
-    case "stay":{
-      const b=JSON.parse(value);
-      return (english?"Seed ":"种子 ")+b.seed+" · "+b.collection.length+(english?" keys":" 张卡")+" · #"+b.revision;
-    }
+    case "stay":return summarizeStay(describeStay(restore(value)),english);
     case "hotel":return key===archive ? JSON.parse(value).runs.length+(english?" records":" 局") : (english?"Old checkpoint":"旧检查点");
     case "classic": case "diamond": case "wheel": case "vault":{
       const m=JSON.parse(value);

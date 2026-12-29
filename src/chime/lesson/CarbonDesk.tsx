@@ -4,6 +4,7 @@ import {playSfx,unlockAudio} from "@/presentation/audio";
 import {cleared,CORES,deficit,met,roomAt,total} from "../campaign";
 import {meter,mission,title,translateFor,type T} from "../copy";
 import {playName} from "../feedback/match";
+import {Rebook} from "../feedback/Rebook";
 import {Portrait} from "../story/Portrait";
 import type {Action,Core} from "../types";
 import {bestOf,gap,moves,type Carbon,type Trial} from "./carbon";
@@ -14,6 +15,15 @@ import "./carbon.css";
 const at=(pick:Trial)=>moves(pick).findIndex(a=>a!=="keep");
 const focusAt=(pick:Trial)=>Math.max(0,at(pick));
 const actors={kitchen:"suzu",security:"akane",repair:"rika",chapel:"celeste"} as const;
+
+function takeChange(original:Trial,trial:Trial,t:T){
+  if(trial.stay.room!==4)return null;
+  const take=({stay}:Trial)=>stay.recording===null?t("未录","None"):
+    "#"+(stay.recording+1)+" · "+stay.spins[stay.recording]!.payout;
+  const before=take(original), after=take(trial);
+  if(before===after)return null;
+  return <small>{t("录音 ","Recording ")}{before} → {after}</small>;
+}
 
 function verdict({best,original}:Carbon,t:T){
   if(!cleared(best.stay))return t("按这份配件单，换芯挪齿也没法过。","Even switching cores can’t clear it with this order.");
@@ -66,11 +76,12 @@ function voice(pick:Trial,original:Trial,index:number,t:T){
 }
 
 type Props={
+  unsigned:readonly Core[];
   review:Carbon;english:boolean;reduce:boolean;
   close:()=>void;rebook:boolean;proceed:((core:Core)=>void)|undefined;
 };
 
-export function CarbonDesk({review,english,reduce,close,rebook,proceed}:Props){
+export function CarbonDesk({review,english,reduce,close,rebook,proceed,unsigned}:Props){
   const t=translateFor(english);
   const {original,choices,best}=review;
   const [pick,setPick]=useState(original);
@@ -108,13 +119,7 @@ export function CarbonDesk({review,english,reduce,close,rebook,proceed}:Props){
     apply(same??alternatives[0]!);
   }
   const demoPossible=cleared(answer.stay);
-  if(confirm&&proceed)return <section className="carbon-check">
-    <h3>{t("改签 · ","Rebook with ")}{title(t,core)}</h3>
-    <p>{t("用掉本次入住唯一的改签。退回入房时的旅费和配件，换上这枚机芯，再免费改装一次。","This uses your only rebooking. Your bag and parts reset to room entry. Fit this core and make one free modification.")}</p>
-    <p>{t("这间房重新发券。刚才的试分和手法不会带过去。","New tickets for this room. Trial scores and moves won’t carry over.")}</p>
-    <button onClick={()=>ask(false)}>{t("回去接着试","Back to practice")}</button>
-    <button className="c-gold" onClick={()=>proceed(core)}>{t("确认改签","Confirm rebooking")}</button>
-  </section>;
+  if(confirm&&proceed)return <Rebook s={original.stay} t={t} initial={core} unsigned={unsigned} back={()=>ask(false)} confirm={proceed} fromTrial/>;
 
   return <section className="weld-lesson clock-lesson cex-stage carbon" data-core={core} data-won={won}>
     <div className="cex-voice">
@@ -160,8 +165,8 @@ export function CarbonDesk({review,english,reduce,close,rebook,proceed}:Props){
       {s.room>0&&<small>
         {paidFromBag>0&&t("旅费补 ","Bag +")+paidFromBag+" · "}
         {met(s)?"✓ ":"◇ "}{mission(t,s)}
-        {s.recording!==original.stay.recording&&t(" · 录音有变"," · Take changed")}
       </small>}
+      {takeChange(original,pick,t)}
     </div>
     <div className="cb-detail">#{ticket.ordinal} · {describeTake(ticket,t)}
       {core==="chapel"&&ticket.action!=="chime"&&ring&&t(" · 可敲钟"," · Ring ready")}

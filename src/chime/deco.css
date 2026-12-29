@@ -1,0 +1,279 @@
+/* The Midnight balcony. Only the live cabinet owns these surfaces.
+   Keep the grid fixed through casting, preview, banking and reel flight. */
+.chime:where(:has(.c-live [data-deco])) {
+  --deco-brass:#ebca91;
+  --deco-enamel:#132623;
+  --deco-shine:#457268;
+  --balcony-x:0%;
+  --balcony-y:0%;
+  background:#090d13;
+  align-items:center;
+}
+.chime[data-core=repair] {--balcony-y:100%;--deco-enamel:#102734;--deco-shine:#3f7383}
+.chime[data-core=security] {--balcony-x:100%;--deco-enamel:#2e161c;--deco-shine:#824437}
+.chime[data-core=chapel] {--balcony-x:100%;--balcony-y:100%;--deco-enamel:#271a2a;--deco-shine:#755067}
+.chime[data-room] .c-frame.c-live:has([data-deco]) {
+  position:relative;
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top) 0 max(12px,env(safe-area-inset-bottom));
+  background:#090d13;
+  min-height:568px;
+  box-shadow:0 12px 72px #000b;
+  --rail:clamp(10px,3.4vw,16px);
+  --mast:clamp(44px,6.7dvh,61px);
+  --display:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+}
+.chime[data-room] .c-frame.c-live:has(.c-error) {min-height:670px}
+.chime .c-frame.c-live .c-nav {
+  height:var(--mast);position:relative;z-index:2;
+  flex:none;padding:0 7px;
+  background:linear-gradient(#070c15c9,transparent);
+}
+.chime .c-live .c-nav button {
+  background:none;border:none;box-shadow:none;padding:0 5px;
+  color:#fff1d5;font:500 14px/1.1 system-ui,sans-serif;
+  text-shadow:0 1px 3px #000,0 0 8px #060510;
+}
+.chime .c-live .c-nav button:first-child{text-align:left}
+.chime .c-live .c-nav button:last-child{text-align:right}
+.chime .c-live .c-nav b {font:700 clamp(18px,2.6dvh,24px)/1 var(--display);letter-spacing:.09em}
+.chime .c-live .c-nav small {margin-top:2px;color:#edd8b7;font-weight:500}
+.chime[data-room] .c-live .c-cabinet[data-deco] {
+  --gap:clamp(3px,.64dvh,6px);
+  --key-h:clamp(54px,8.8dvh,81px);
+  isolation:isolate;
+  grid-template-rows:clamp(140px,27dvh,261px) clamp(17px,3dvh,29px) minmax(131px,1fr)
+    clamp(44px,6.5dvh,59px) clamp(62px,10dvh,91px) 44px var(--key-h);
+  gap:var(--gap) clamp(8px,2.4vw,12px);
+  margin-top:calc(-1 * var(--mast));padding:0 var(--rail) 0;
+  border:0;border-radius:0;box-shadow:none;background:none;
+}
+/* One continuous shell with a polished arch over the glass. */
+.chime .c-live [data-deco]::before {
+  content:"";position:relative;pointer-events:none;z-index:-1;grid-area:2/1/-1/-1;
+  margin:0 calc(2px - var(--rail)) -10px;
+  border-radius:47% 47% 10px 10px / 5% 5% 10px 10px;border:2px solid transparent;
+  background:
+    linear-gradient(90deg,#100d145c,#ffe2be19 2%,transparent 6%,transparent 91%,#ffe3bb19 98%,#05050b66) padding-box,
+    radial-gradient(ellipse 50% 18% at 65% -3%,var(--deco-shine),transparent) padding-box,
+    linear-gradient(160deg,var(--deco-enamel),#090d14 62%,var(--deco-enamel) 82%,#090d13) padding-box,
+    linear-gradient(110deg,#7e502c,#ffe2a9 10%,#ab683a 19%,#fff2c9 53%,#b47846 70%,#54321d 84%,#e8b67e) border-box;
+  box-shadow:inset 0 2px 1px #f8d8ae47,inset 0 0 0 3px #10091177,0 -3px 8px #08060aaf;
+}
+
+.cd-balcony {
+  grid-area:1/1/3/-1;position:relative;z-index:-2;
+  margin:0 calc(0px - var(--rail)) -6px;overflow:hidden;
+  background:#090d16;container-type:size;
+}
+.cd-balcony::before,.cd-balcony::after {
+  content:"";position:absolute;inset:0;
+}
+.cd-balcony::before {
+  top:auto;left:auto;aspect-ratio:836/470;width:min(100%,153cqh);
+  bottom:0;
+  mask-image:linear-gradient(transparent,#000 9%);
+  background:url(./duo/midnight-balcony-v1.webp) var(--balcony-x) var(--balcony-y) / 200% 200% no-repeat;
+}
+.cd-balcony::after {
+  background:linear-gradient(90deg,#080d18bb 5%,#090c1799 38%,transparent 63%),
+    linear-gradient(#090d16 1%,transparent 26%,transparent 64%,#0b0c14ac 87%,#090d16 99%);
+}
+.chime .c-live [data-deco] .c-crown {
+  grid-area:2/1/3/-1;visibility:visible;gap:5px;align-items:end;padding-bottom:1px;
+}
+.chime .c-live [data-deco] .c-crown>i {
+  margin-bottom:3px;max-width:37%;height:4px;border-color:#b78350;box-shadow:none
+}
+.chime .c-live [data-deco] .c-crown>i::after {display:none}
+.cd-sun {
+  display:block;width:46px;height:86%;border-radius:100% 100% 0 0;
+  background:radial-gradient(ellipse 30% 57% at 50% 108%,#ffeac2,#bf7946 58%,#442c22 66%,transparent 75%),
+    repeating-conic-gradient(from -58deg at 50% 110%,#efc18b 0deg 3deg,transparent 3deg 12deg);
+  border-bottom:1px solid #bd8754;
+}
+.chime .c-live [data-deco] .c-crown[data-scene] {align-items:center}
+.chime .c-live [data-deco] .cd-meter {
+  grid-area:1/1/2/-1;width:54%;margin-top:var(--mast);padding-left:2px;
+  display:flex;flex-direction:column;justify-content:space-evenly;
+}
+.chime [data-deco] .cd-meter :is(.c-score,.c-bill) {
+  opacity:1;background:none;border:0;box-shadow:none;min-width:0;
+  gap:3px;padding:0;justify-content:center;align-items:start;
+  text-shadow:0 2px 3px #080915,0 0 8px #080915;color:#ffefcf;
+}
+.chime [data-deco] .cd-meter .c-bill {flex-direction:column;min-height:44px}
+.chime [data-deco] .cd-meter .c-bill>span:first-child {gap:2px}
+.chime [data-deco] .cd-meter .c-bill small {font:500 clamp(12px,1.65dvh,15px)/1.2 system-ui,sans-serif;color:#f3e2c7}
+.chime [data-deco] .cd-meter .c-bill b {font:600 clamp(24px,3.7dvh,36px)/1 var(--num);color:#fff0cc}
+.chime [data-deco] .cd-meter .c-bill em {color:#eed9ba;font:500 76%/1 var(--num)}
+.chime [data-deco] .ct-panel>progress {
+  order:1;position:relative;inset:auto;height:4px;flex:none;width:84%;
+  box-shadow:0 0 0 1px #eeb96762;background:#090a15cc;margin-block:1px 3px
+}
+.chime [data-deco] .ct-panel .ct-plate {order:2;width:100%;align-items:stretch;flex:none}
+.chime [data-deco] .ct-panel .ct-stubs small {text-align:left;font-weight:400;color:#dfcaab}
+.chime [data-deco] .ct-panel .ct-coupons {display:none}
+.chime [data-deco] .cd-meter .c-score {
+  flex-wrap:wrap;align-items:baseline;justify-content:start;column-gap:6px;
+  min-height:44px;align-content:center;position:relative
+}
+.chime [data-deco] .c-score>strong {font:600 clamp(30px,5.9dvh,56px)/1 var(--num);color:#ffe8b5}
+.chime [data-deco] .c-score>strong em {color:#e1c5a2;font-size:50%}
+.chime [data-deco] .c-score>span {color:#fde7c4;font:500 clamp(12px,1.7dvh,15px)/1.15 system-ui,sans-serif}
+.chime [data-deco] .c-score>span:last-child {color:#dec6a7;font-size:12px}
+.chime [data-deco] .cd-meter .c-score[data-compare] {
+  display:grid;grid-template-columns:max-content 1fr;align-items:baseline;
+  row-gap:1px;column-gap:5px;white-space:nowrap
+}
+.chime [data-deco] .cd-meter .c-score[data-compare]>strong {
+  font-size:clamp(23px,min(8.6vw,4.55dvh),42px);grid-column:1/-1;grid-row:1
+}
+.chime [data-deco] .c-score[data-compare]>span:first-child {
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
+}
+.chime [data-deco] .c-score[data-compare]>.cd-delta {font-size:clamp(12px,3.25vw,14px);font-weight:600}
+.chime [data-deco] .c-score[data-compare="1"]>.cd-delta {color:#a1f2d7}
+.chime [data-deco] .c-score[data-compare="-1"]>.cd-delta {color:#ffb397}
+.chime [data-deco] .c-score .cr-perk {flex:auto;text-align:left;color:#ffebc5}
+.chime [data-deco] .cr-perk b {font:bold 1em/1.2 var(--display)}
+.chime [data-deco] .c-score:has(.cr-perk)>span:not(.cr-perk),
+.chime [data-deco] .c-score .cr-perk b {
+  position:absolute;display:block;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
+}
+
+/* The portrait itself opens the playbill. Cast selectors borrow the inactive
+   nudge row on the very first ticket, never the physical part sockets. */
+.chime .c-live .c-cabinet[data-deco] .cr-partners {display:contents}
+.chime .c-live .c-cabinet[data-deco] :is(.cr-partners .cr-signatures,.cr-tour) {
+  grid-area:1/1/2/-1;align-self:stretch;justify-self:end;
+  margin-top:var(--mast);width:45%;height:auto;min-height:44px;
+  background:none;border:none;box-shadow:none;padding:0 0 2px;
+  display:flex;align-items:end;justify-content:end;gap:6px;
+  text-shadow:0 1px 3px #000,0 0 6px #050310;color:#fff1cf;
+  font:500 14px/1.15 var(--type);opacity:1;
+}
+.chime [data-deco] :is(.cr-tour>.cs-portrait,.cr-tour>svg,.cr-cameo,.cr-switch,.cr-signed small) {display:none}
+.chime .c-live [data-deco] .cr-signatures .cr-signed {
+  display:flex;align-items:end;font:500 16px/1 var(--num);border:0;padding:0;
+}
+.chime .c-live [data-deco] .cr-signatures .cr-signed::before {content:"♪";font-size:13px;padding-right:3px}
+.chime .c-live [data-deco] .cr-signatures .cr-message {
+  display:grid;font:500 clamp(12px,1.62dvh,15px)/1.25 system-ui,sans-serif;
+  text-align:right;justify-items:end;gap:3px;
+}
+.chime .c-live [data-deco] .cr-signatures .cr-message b {font:700 clamp(14px,2dvh,18px)/1.1 var(--display);color:#ffe5b6}
+.chime .c-live [data-deco] .cr-signatures .cr-message>span {
+  display:none;grid-row:1;grid-column:1;
+}
+.chime [data-deco] .cr-partners:is([data-risk],[data-ready]) .cr-signatures .cr-message>span {
+  display:block;background:#160d17d9;padding:4px;border-radius:5px;
+}
+.chime [data-deco] .cr-partners:is([data-risk],[data-ready]) .cr-signed {display:none}
+.chime .c-live [data-deco] .cr-tour span {background:#130d18a8;color:#ffedc5;border-radius:16px;padding:4px 10px}
+.chime .c-live [data-deco] .cr-roster {
+  display:grid;grid-area:4/1/5/-1;padding:0;gap:5px;
+}
+.chime .c-live [data-deco] .cr-roster button {
+  border-radius:11px;border-color:#86664b;background:#0f151c;min-height:44px;padding:0 5px 3px 0;
+}
+.chime .c-live [data-deco] .cr-roster button[aria-pressed=true] {border-color:#ffe7a9}
+.chime .c-live [data-deco] .cr-roster button .cs-portrait {width:65%;height:100%;left:-3px}
+.chime .c-live [data-deco] .cr-roster b {display:block;font:600 14px/1.1 var(--display)}
+.chime .c-live [data-deco] .cr-roster small {display:block;font-size:12px}
+.chime .c-live [data-deco][data-casting] .c-keys {display:none}
+.chime .c-live [data-deco][data-casting] .lever-track {grid-row-end:4}
+.chime .c-live [data-deco] .c-window {
+  grid-area:3/1/4/2;margin:3px 2px 4px;
+  border-radius:clamp(15px,2.8dvh,26px);
+  border:3px solid #29190f;
+  box-shadow:0 0 0 1px #ffd99f,0 0 0 3px #845532,0 0 0 4px #c29461,
+     0 0 0 6px #110e11,0 7px 5px #000a,0 -4px 12px #fab17144;
+}
+.chime .c-live [data-deco] .lever-track {
+  grid-row:3/5;min-height:0;min-width:44px;
+  background:linear-gradient(90deg,#352329,#100c11 19%,#0b0a11 70%,#492e2c);
+  border:1px solid #a88155;box-shadow:inset 0 3px 8px #050309,0 1px 1px #f4d19e70,0 0 0 3px #171115;
+}
+.chime .c-live [data-deco] .lever-shaft {min-height:0}
+.chime .c-live [data-deco] .lever-knob {outline:1px solid #e6a97875;outline-offset:0}
+.chime .c-live [data-deco] .c-keys {grid-area:4/1/5/2}
+.chime .c-live [data-deco] .c-keys button {
+  min-height:44px;border-radius:8px;border-color:#c8a67a88;
+  color:#ffebc7;background:linear-gradient(#ffffff15,#110f1655),var(--deco-enamel);
+  box-shadow:inset 0 1px #ffedc73b,inset 0 -2px #08060a,0 2px 3px #08060a;
+}
+.chime .c-live [data-deco] .c-keys button:is([data-note],[data-bell],[aria-pressed=true]) {
+  border-color:#ffd996;color:#ffefc3;background:linear-gradient(#74522c,#3e2920);
+  box-shadow:inset 0 0 9px #ebad5544,0 0 6px #e8b54b66;
+}
+
+.chime .c-live [data-deco] .clockwork {grid-area:5/1/6/-1}
+.chime .c-live [data-deco] .c-strip {grid-area:6/1/7/-1;gap:5px}
+.chime .c-live [data-deco] .c-strip>span {
+  font:500 clamp(12px,1.68dvh,15px)/1.24 system-ui,sans-serif;color:#f9e5c1;text-wrap:pretty
+}
+.chime .c-live [data-deco] .c-strip>b {color:#eac18d;font-weight:500}
+.chime .c-live [data-deco] .c-strip button {
+  background:linear-gradient(#ffffff14,#0d0a1670),var(--deco-enamel);
+  color:#ffe5ad;border:1px solid #cd9d6e;box-shadow:inset 0 1px 2px #ffefb82e;
+  border-radius:15px;
+}
+.chime .c-live [data-deco] .pull-control .pull-button {
+  grid-area:7/1/8/-1;border-radius:clamp(19px,3.8dvh,32px);
+  padding:2px 8px;gap:2px;
+  box-shadow:inset 0 2px 2px #fff9e9,inset 0 -4px 3px #a26936a1,0 3px #7f512e,0 0 0 4px #100a10,0 5px 6px #060408;
+}
+.chime .c-live [data-deco] .pull-button strong {
+  font:700 clamp(21px,3.3dvh,30px)/1.07 var(--display);color:#311e19;letter-spacing:.045em;
+}
+.chime .c-live [data-deco] .pull-control .pull-button small {font:500 clamp(12px,1.58dvh,15px)/1.14 system-ui,sans-serif;color:#553725;text-wrap:balance}
+.chime .c-live [data-deco] .pull-control .pull-button:is(:active,[disabled]) {box-shadow:inset 0 3px 5px #814c3099,0 1px #906b46}
+.chime .c-live [data-deco] .pull-control .pull-button::before,
+.chime .c-live [data-deco] .pull-control .pull-button::after {top:25%;height:14px;opacity:.72}
+@media(max-height:700px) {
+  .chime[data-room] .c-live .c-cabinet[data-deco] {
+    --key-h:54px;
+    grid-template-rows:clamp(153px,26dvh,180px) 18px minmax(129px,1fr) 44px 62px 44px var(--key-h);
+    row-gap:3px;
+  }
+  .chime .c-live [data-deco] .c-bill>span:first-child {flex-direction:row;align-items:baseline;gap:6px}
+  .chime .c-live [data-deco] .cd-meter .c-bill b {font-size:20px}
+  .chime .c-live [data-deco] .cd-meter .c-score {column-gap:5px}
+  .chime [data-deco] .cd-meter .c-score>strong {font-size:26px}
+  .chime [data-deco] .cd-meter .c-score>span {font-size:12px}
+  .chime [data-deco] .ct-panel .ct-plate small {font-size:12px}
+  .chime .c-live [data-deco] .cr-roster small {font-size:11px}
+  .chime .c-live [data-deco] .pull-control .pull-button::before,
+  .chime .c-live [data-deco] .pull-control .pull-button::after {display:none}
+  .chime .c-live [data-deco] .lever-track small {display:none}
+  .chime .c-live [data-deco] .cr-roster button {align-items:end}
+  .chime .c-live [data-deco] .cr-roster button[aria-pressed=true] small {color:#ffdf95;background:none;width:auto}
+  .chime .c-live [data-deco] .cr-roster button:before {background:linear-gradient(130deg,transparent 22%,#080b1666 49%,var(--dyad) 80%)}
+}
+/* An available bell, or undo, fits beside the primary key. The cue remains
+   above both. On compact screens keep the whole width for the receipt. */
+@media(min-height:701px) and (min-width:350px){
+  .chime .c-live [data-deco]:has(.cd-alternate) {--second:32%}
+  .chime .c-live [data-deco] .c-strip:has(.cd-alternate) {justify-content:center}
+  .chime .c-live [data-deco] .c-strip .cd-alternate {
+    display:flex;align-items:center;gap:3px;justify-content:center;
+    position:absolute;bottom:0;left:var(--rail);height:var(--key-h);
+    width:calc(var(--second) - var(--rail));border-radius:24px;
+    font:700 16px/1.05 var(--display);color:#ffe9c1;
+    background:linear-gradient(130deg,#5f373a,#271123 76%);border:2px solid #e5af76;
+    box-shadow:inset 0 1px 3px #fdf4c65c,inset 0 -3px #130912aa,0 3px #734734;
+  }
+  .chime .c-live [data-deco]:has(.cd-alternate) .pull-control .pull-button {
+    justify-self:end;width:calc(100% - var(--second) - 5px);
+  }
+  .chime .c-live [data-deco]:has(.cd-alternate) .pull-control .pull-button small {
+    font-size:clamp(12px,3.05vw,14px);
+  }
+  .chime .c-live [data-deco]:has(.cd-alternate) .pull-button:before,
+  .chime .c-live [data-deco]:has(.cd-alternate) .pull-button:after {display:none}
+}
+.chime .c-live [data-deco] .cd-alternate img {width:24px;height:24px;vertical-align:middle}
+@media(max-height:700px),(max-width:349px){
+  .chime .c-live [data-deco] .cd-alternate img {display:none}
+}

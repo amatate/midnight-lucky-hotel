@@ -112,5 +112,7 @@ it("rebooking from a refitted Garden restores the entry core, not the trial or t
   mount(failed);
   expect(screen.getByText(/改签会换回深夜厨房/)).toBeVisible();
   press(/改签 · 回到入房时/);
+  expect(readSession()).toEqual(failed);
+  press("确认改签");
   expect(readSession()!.stay).toMatchObject({machine:{core:"kitchen",parts:["twins"]},lamp:"diagonal-up",spins:[]});
 });

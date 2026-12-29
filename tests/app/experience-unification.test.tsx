@@ -17,7 +17,7 @@ const checkpoint = () => activeRecord(readLibrary())!.snapshot;
 const home = () => fireEvent.click(within(screen.getByRole("navigation", { name: "机台导航" })).getByRole("button", { name: "返回前台" }));
 function start() {
   render(<App seed={8} />);
-  fireEvent.click(screen.getByRole("button", { name: "开始新局" }));
+  fireEvent.click(screen.getByRole("button", { name: "新开原版" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /^维修间/ }));
 }
@@ -30,7 +30,7 @@ it("returns home during a spin without accepting or redrawing, and Escape cancel
   home();
   await act(async () => vi.advanceTimersByTimeAsync(3000));
   expect(checkpoint()).toEqual(before);
-  fireEvent.click(screen.getByRole("button", { name: "继续游戏" }));
+  fireEvent.click(screen.getByRole("button", { name: "继续原版" }));
   const dialog = screen.getByRole("dialog", { name: "恢复上次进度" });
   fireEvent.keyDown(dialog, { key: "Escape" });
   expect(screen.getByRole("region", { name: "酒店前台" })).toBeVisible();
@@ -45,7 +45,7 @@ it("returning mid-settlement and continuing never pays the receipt twice", async
   const before = checkpoint();
   expect(before.phase).toBe("RESOLVING_EFFECTS");
   home();
-  fireEvent.click(screen.getByRole("button", { name: "继续游戏" }));
+  fireEvent.click(screen.getByRole("button", { name: "继续原版" }));
   fireEvent.click(within(screen.getByRole("dialog", { name: "恢复上次进度" })).getByRole("button", { name: "直接结算" }));
   await act(async () => vi.advanceTimersByTimeAsync(100));
   expect(checkpoint().bankroll).toBe(before.bankroll);

@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { HotelDrums } from "@/app/components/HotelDrums";
+import { onGestureInterruption } from "@/app/components/gesture-interruption";
 import { SymbolFace } from "@/app/components/SymbolFace";
+import { PinArc, type PinFlight } from "./feedback/PinFlight";
 import { symbolLabels } from "@/app/labels";
 import { BASE_REELS } from "@/content/base-machine";
 import type { Grid, LineWin, ReelIndex, ReelSet, ReelStrip, ReelWindow, SymbolId } from "@/core/types";
@@ -23,6 +25,9 @@ interface ChimeDrumsProps {
   vine?: "diagonal-up"|"diagonal-down"|null;
   welds?: readonly import("./feedback/weld").Seam[]|undefined;
   marked?: readonly (readonly [number, number])[];
+  flight?: PinFlight | undefined;
+  request?: import("./campaign").RequestNote | undefined;
+  requesting?: boolean;
   preview: ReelIndex | null;
   onColumn?: ((index: ReelIndex) => void) | undefined;
   onSwipe?: ((index: ReelIndex) => void) | undefined;
@@ -124,34 +129,49 @@ function ReelTouch({ reel, label, selected, onColumn, onSwipe }: {
   reel: ReelIndex; label: string; selected: boolean;
 } & Pick<ChimeDrumsProps, "onColumn" | "onSwipe">) {
   const press = useRef<{ x: number; y: number; id: number } | null>(null);
-  const skipClick = useRef(false);
+  const tap = useRef(false);
+  const enabled = !!onColumn;
+  useLayoutEffect(() => {
+    const abort = () => { press.current = null; tap.current = false; };
+    if (!enabled) { abort(); return; }
+    return onGestureInterruption(abort);
+  }, [enabled]);
+  const cancel = (id: number) => {
+    // Normal capture loss follows pointerup and must not swallow a valid tap.
+    if (press.current?.id === id) press.current = null;
+  };
   if (!onColumn) return <span role="img" aria-label={label} />;
   return <button type="button" className="chime-reel-touch" aria-label={label} aria-pressed={selected}
     onPointerDown={e => {
-      if (!e.isPrimary || e.button !== 0) return;
-      skipClick.current = false;
+      if (!e.isPrimary || e.button !== 0 || document.hidden) return;
+      tap.current = false;
       press.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+      try { e.currentTarget.setPointerCapture?.(e.pointerId); }
+      catch { /* A press that leaves the reel without capture cancels below. */ }
     }}
-    onPointerCancel={() => { press.current = null; skipClick.current = true; }}
+    onPointerCancel={e => cancel(e.pointerId)}
+    onLostPointerCapture={e => cancel(e.pointerId)}
+    onPointerLeave={e => {
+      if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) cancel(e.pointerId);
+    }}
     onPointerUp={e => {
       const start = press.current;
       if (!start || start.id !== e.pointerId) return;
       press.current = null;
       const rise = start.y - e.clientY, drift = Math.abs(e.clientX - start.x);
-      if (Math.max(Math.abs(rise), drift) < 12) return;
-      skipClick.current = true;
+      if (Math.max(Math.abs(rise), drift) < 12) { tap.current = true; return; }
       const threshold = Math.max(36, Math.min(64, e.currentTarget.clientHeight * 0.22));
       if (rise >= threshold && drift < rise * 0.75) (onSwipe ?? onColumn)(reel);
     }}
     onClick={e => {
-      if (!skipClick.current || e.detail === 0) onColumn(reel);
-      skipClick.current = false;
+      const accepted = tap.current || e.detail === 0;
+      tap.current = false;
+      if (accepted && !document.hidden) onColumn(reel);
     }}
   />;
 }
 
-function Column({ reel, from, gpu, startedAt, grid, strips = BASE_REELS, spinning, reducedMotion, highlighted, marked, welds, vine, preview, onColumn, onSwipe, english, spinId }:
+function Column({ reel, from, gpu, startedAt, grid, strips = BASE_REELS, spinning, reducedMotion, highlighted, marked, welds, vine, flight, request, requesting, preview, onColumn, onSwipe, english, spinId }:
   ChimeDrumsProps & { reel: ReelIndex; from: ReelWindow; gpu: boolean; startedAt: number }) {
   const faces = grid[reel];
   const selected = !spinning && preview === reel;
@@ -165,10 +185,12 @@ function Column({ reel, from, gpu, startedAt, grid, strips = BASE_REELS, spinnin
       ? <RollingTape key={spinId} faces={faces} from={from} strip={strips[reel]} reel={reel} startedAt={startedAt}/>
       : <PaperTape faces={spinning ? from : faces} slide={slide}/>)}
     {!spinning && <>
-      <div className="chime-drum-lamps" aria-hidden="true">
+      <div className="chime-drum-lamps" data-request={requesting&&request?.reel===reel?"ask":undefined} aria-hidden="true">
         {REELS.map(row => <span key={row} data-cell={`${reel}-${row}`}
           data-vine={vine && row===(vine==="diagonal-up"?2-reel:reel)?(vine==="diagonal-up"?"↗":"↘"):undefined}
           data-weld={welds?.find(w=>w.cell[0]===reel&&w.cell[1]===row)?.kind}
+          data-pin={flight&&flight.to[0]===reel&&flight.to[1]===row||undefined}
+          data-request={!requesting&&request?.reel===reel&&faces[row]===request.symbol?"matched":undefined}
           data-win={highlighted.some(line => line.cells[reel][1] === row) || undefined}
           data-part={marked?.some(([x,y]) => reel === x && row === y) || undefined}><i/></span>)}
       </div>
@@ -205,6 +227,7 @@ export function ChimeDrums(props: ChimeDrumsProps) {
     role="group" aria-busy={spinning} aria-label={english ? "Reels" : "转轮"}>
     {allow3D && <HotelDrums frame={frame} reducedMotion={false} onReady={setReady} />}
     {REELS.map(reel => <Column key={reel} {...props} reel={reel} from={settled[reel]} gpu={gpu} startedAt={startedAt} />)}
+    {!spinning&&props.flight&&<PinArc flight={props.flight}/>}
     {!spinning && highlighted.length > 0 && <svg className="chime-winlines" aria-hidden="true" viewBox="0 0 300 300" preserveAspectRatio="none">
       {highlighted.map(line => <polyline key={line.lineId} data-line={line.lineId} data-new-line={props.freshLines?.includes(line.lineId)||undefined} data-vine-line={line.lineId===props.vine||undefined} pathLength="100"
         points={line.cells.map(([reel, row]) => `${reel * 100 + 50},${row * 100 + 50}`).join(" ")} />)}
